@@ -356,7 +356,7 @@ def main():
         else:
             print(f'OUTPUT folder for storing {leapp.name} Profile file does not exist!\n'
                   'Run the program again.')
-            return
+            sys.exit(1)
 
     if args.load_case_data:
         case_data_filename = args.load_case_data
@@ -367,21 +367,21 @@ def main():
             except:
                 case_data_load_error = "File was not a valid case data file: invalid format"
                 print(case_data_load_error)
-                return
+                sys.exit(1)
 
         if not case_data_load_error:
             if isinstance(case_data, dict):
                 if case_data.get("leapp") != "case_data":
                     case_data_load_error = "File was not a valid case data file"
                     print(case_data_load_error)
-                    return
+                    sys.exit(1)
                 else:
                     print(f'Case Data loaded: {case_data_filename}')
                     casedata = case_data.get('case_data_values', {})
             else:
                 case_data_load_error = "File was not a valid case data file: invalid format"
                 print(case_data_load_error)
-                return
+                sys.exit(1)
 
     if args.load_profile:
         profile_filename = args.load_profile
@@ -392,14 +392,14 @@ def main():
             except:
                 profile_load_error = "File was not a valid case data file: invalid format"
                 print(profile_load_error)
-                return
+                sys.exit(1)
 
         if not profile_load_error:
             if isinstance(profile, dict):
                 if profile.get("leapp") != leapp.name.lower() or profile.get("format_version") != 1:
                     profile_load_error = "File was not a valid profile file: incorrect LEAPP or version"
                     print(profile_load_error)
-                    return
+                    sys.exit(1)
                 else:
                     profile_plugins = set(profile.get("plugins", []))
                     selected_plugins = [selected_plugin for selected_plugin in available_plugins
@@ -411,7 +411,7 @@ def main():
             else:
                 profile_load_error = "File was not a valid profile file: invalid format"
                 print(profile_load_error)
-                return
+                sys.exit(1)
 
     input_path = args.input_path
     wrap_text = args.wrap_text
@@ -438,7 +438,7 @@ def main():
                                       args.bitlocker_key, look_beside=not args.no_find_members)
         except ValueError as exc:
             print(exc)
-            return
+            sys.exit(1)
         image_password = raw_input.keys
         input_path = raw_input.input_path
         # what was found beside the image given, and any image given twice
@@ -465,6 +465,8 @@ def main():
         # _lava_data.lava exists only after finalize; recording earlier is a no-op.
         lava_project_path = os.path.join(out_params.output_folder_base, lava_json_name)
         history.record_recent_run(leapp.name.lower(), leapp.version, lava_project_path)
+    else:
+        sys.exit(1)
 
 def staged_file_record(seeker, staged, file_info, hash_files):
     """(SHA-256 or None, kind) for one staged path, as _file_path_list records it.
