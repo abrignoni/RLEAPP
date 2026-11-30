@@ -11,19 +11,15 @@ __artifacts_v2__ = {
         "category": "TikTok",
         "notes": "Lists the PDFs under App, Content and Profile whose first page ends with the "
                  "provider's footer naming TikTok, whether or not another artifact parses them. A "
-                 "PDF without that footer is not listed. Section Title and Provider Notice are read "
-                 "from the first page only. 'Provider Notice' carries the return's own sentence "
-                 "when a section says it holds no data for the requested range; a blank notice does "
-                 "not mean the section had records. PDF Created is the CreationDate in each PDF's "
-                 "document metadata, converted to UTC with the offset the value carries; a value "
-                 "with no offset is stored as UTC. In the tested return they all fell within the "
-                 "same minute.",
+                 "PDF without that footer is not listed. Section Title and Provider Notice are "
+                 "read from the first page only. 'Provider Notice' carries the line that starts "
+                 "with 'Our records indicate no available data', when the first page prints one; a"
+                 " blank notice does not mean the section had records. PDF Created is the "
+                 "CreationDate in each PDF's document metadata, converted to UTC with the offset "
+                 "the value carries; a value with no offset is stored as UTC.",
         "paths": ('*/App/*.pdf', '*/Content/*.pdf', '*/Profile/*.pdf'),
         "output_types": "standard",
         "artifact_icon": "list",
-        "sample_data": {
-            "tiktok-pdf-return-2026-09": "TikTok USDS JV PDF return | 20 rows",
-        }
     },
     "tikTokReturnPdfSubscriber": {
         "name": "TikTok PDF Return - Subscriber Info",
@@ -40,18 +36,14 @@ __artifacts_v2__ = {
         "last_update_date": "2026-09-29",
         "requirements": "pdfminer.six",
         "category": "TikTok",
-        "notes": "In the tested return BSI is a two-column table; fields are paired by row "
-                 "position, so a field name not seen before is still reported under its printed "
-                 "name. Values are "
-                 "as printed, including the signup date text, which is not converted. "
-                 "Source File is kept beside Section because Section does not separate two "
-                 "returns parsed in one input.",
+        "notes": "BSI.pdf is read as a two-column table. Fields are paired by row position, so a "
+                 "field name not seen before is still reported under its printed name. Values are "
+                 "the printed text and are not converted, dates included. Glyphs that cannot be "
+                 "decoded to Unicode are shown as U+FFFD. Source File is kept beside Section "
+                 "because Section does not separate two returns parsed in one input.",
         "paths": ('*/Profile/BSI.pdf', '*/App/LocationInfo.pdf'),
         "output_types": "standard",
         "artifact_icon": "user",
-        "sample_data": {
-            "tiktok-pdf-return-2026-09": "TikTok USDS JV PDF return | 10 rows",
-        }
     },
     "tikTokReturnPdfLoginLogout": {
         "name": "TikTok PDF Return - Login Logout History",
@@ -62,34 +54,26 @@ __artifacts_v2__ = {
         "last_update_date": "2026-09-29",
         "requirements": "pdfminer.six",
         "category": "TikTok",
-        "notes": "Action is 'logout' when the record prints a 'User logout time' field and 'login' "
-                 "otherwise. Country is the country the return prints beside each IP. Country and "
-                 "IP were each uniform in the tested return.",
+        "notes": "Action is 'logout' when the record prints a 'User logout time' field and 'login'"
+                 " otherwise. Country is the country the return prints beside each IP.",
         "paths": ('*/App/LoginLogoutHistory.pdf',),
         "output_types": "standard",
         "artifact_icon": "log-in",
-        "sample_data": {
-            "tiktok-pdf-return-2026-09": "TikTok USDS JV PDF return | 10 rows",
-        }
     },
     "tikTokReturnPdfIpSessions": {
         "name": "TikTok PDF Return - IP Session History",
-        "description": "IP session records with source port (App/IPSessionHistory_*.pdf) from a "
-                       "TikTok law enforcement return.",
+        "description": "IP session records with the port the return prints as 'IP Port' "
+                       "(App/IPSessionHistory_*.pdf) from a TikTok law enforcement return.",
         "author": "@OneSixForensics, Claude",
         "creation_date": "2026-09-28",
         "last_update_date": "2026-09-29",
         "requirements": "pdfminer.six",
         "category": "TikTok",
-        "notes": "Multi-part sections are read in part order and combined. Country is the "
-                 "country the return prints beside each IP. Country was uniform across the "
-                 "tested return.",
+        "notes": "Multi-part sections are read in part order and combined. Country is the country "
+                 "the return prints beside each IP.",
         "paths": ('*/App/IPSessionHistory_*.pdf',),
         "output_types": "standard",
         "artifact_icon": "globe",
-        "sample_data": {
-            "tiktok-pdf-return-2026-09": "TikTok USDS JV PDF return | 722 rows",
-        }
     },
     "tikTokReturnPdfEventsIp": {
         "name": "TikTok PDF Return - Events IP Data",
@@ -100,19 +84,13 @@ __artifacts_v2__ = {
         "last_update_date": "2026-09-29",
         "requirements": "pdfminer.six",
         "category": "TikTok",
-        "notes": "Event is the provider's event name as printed (observed in the tested return: "
-                 "video_play, publish, post_comment, share_video). Their meaning is not documented "
-                 "in the return and "
-                 "is not interpreted here. Multi-part sections are combined; large returns may "
-                 "exceed the HTML row limit, in which case the TSV and LAVA outputs hold the "
-                 "full table. Country is the country the return prints beside each IP. Country "
-                 "was uniform across the tested return.",
+        "notes": "Event is the provider's event name as printed. The meaning of an event name is "
+                 "not interpreted here. Multi-part sections are combined; large returns may exceed"
+                 " the HTML row limit, in which case the TSV and LAVA outputs hold the full table."
+                 " Country is the country the return prints beside each IP.",
         "paths": ('*/App/EventsIPData_*.pdf',),
         "output_types": "standard",
         "artifact_icon": "activity",
-        "sample_data": {
-            "tiktok-pdf-return-2026-09": "TikTok USDS JV PDF return | 23912 rows",
-        }
     },
     "tikTokReturnPdfVideoIp": {
         "name": "TikTok PDF Return - Video IP",
@@ -123,16 +101,12 @@ __artifacts_v2__ = {
         "last_update_date": "2026-09-29",
         "requirements": "pdfminer.six",
         "category": "TikTok",
-        "notes": "Country is the country the return prints beside each IP. Country was uniform "
-                 "across the tested return. Video ID is not limited to Content/Videos: in the "
-                 "tested return it also carried Stories and Photo post IDs, and some IDs "
-                 "appeared in no other section.",
+        "notes": "Country is the country the return prints beside each IP. Video ID is the VID the"
+                 " section prints. This artifact does not check whether it appears in "
+                 "Content/Videos or in another section.",
         "paths": ('*/Content/VideoIP.pdf',),
         "output_types": "standard",
         "artifact_icon": "globe",
-        "sample_data": {
-            "tiktok-pdf-return-2026-09": "TikTok USDS JV PDF return | 331 rows",
-        }
     },
     "tikTokReturnPdfVideos": {
         "name": "TikTok PDF Return - Videos",
@@ -145,16 +119,12 @@ __artifacts_v2__ = {
         "category": "TikTok",
         "notes": "Media is linked by the video ID, which is the name, without extension, of each "
                  "file in Content/Videos (or of the folder a file sits in). Video Link is the "
-                 "hyperlink behind the printed word 'URL'; blank where the PDF carries the word "
-                 "with no hyperlink. Video Type was uniform in the tested return. Glyphs drawn "
-                 "from a font that carries no Unicode mapping cannot be decoded; each is shown as "
-                 "U+FFFD.",
+                 "hyperlink the PDF attaches to the 'Video link' line. It is blank when that line "
+                 "has no hyperlink. Glyphs drawn from a font that carries no Unicode mapping "
+                 "cannot be decoded; each is shown as U+FFFD.",
         "paths": ('*/Content/VideoMetadata.pdf', '*/Content/Videos/*'),
         "output_types": "standard",
         "artifact_icon": "video",
-        "sample_data": {
-            "tiktok-pdf-return-2026-09": "TikTok USDS JV PDF return | 4 rows",
-        }
     },
     "tikTokReturnPdfStories": {
         "name": "TikTok PDF Return - Stories",
@@ -165,17 +135,13 @@ __artifacts_v2__ = {
         "last_update_date": "2026-09-29",
         "requirements": "pdfminer.six",
         "category": "TikTok",
-        "notes": "Media is linked by the post ID, which is the folder name in Content/Stories; "
-                 "in the tested return some rows had no folder. Caption was blank on every "
-                 "row of the tested return and is kept because the section prints the field. "
-                 "Media folders with no metadata row are listed in 'TikTok PDF Return - Media "
-                 "Files'.",
+        "notes": "Media is linked by the post ID, which is the folder name in Content/Stories. A "
+                 "row with no matching folder has a blank Media cell. Caption is the 'Post "
+                 "caption' field the section prints. Media folders with no metadata row are listed"
+                 " in 'TikTok PDF Return - Media Files'.",
         "paths": ('*/Content/StoriesMetadata.pdf', '*/Content/Stories/*'),
         "output_types": "standard",
         "artifact_icon": "image",
-        "sample_data": {
-            "tiktok-pdf-return-2026-09": "TikTok USDS JV PDF return | 318 rows",
-        }
     },
     "tikTokReturnPdfPhotoPosts": {
         "name": "TikTok PDF Return - Photo Posts",
@@ -187,19 +153,15 @@ __artifacts_v2__ = {
         "last_update_date": "2026-09-29",
         "requirements": "pdfminer.six",
         "category": "TikTok",
-        "notes": "Media is linked by the photo post ID, which is the folder name in "
-                 "Content/Photo Post. A file is put in Audio when its first bytes are an ID3 "
-                 "tag, an MPEG audio frame header or a file type box with the M4A brand; every "
-                 "other file, "
-                 "including audio in another format, is put in Images. "
-                 "Photo URL and Audio URL are the hyperlinks behind the printed word 'URL'. "
-                 "Glyphs that cannot be decoded to Unicode are shown as U+FFFD.",
+        "notes": "Media is linked by the photo post ID, which is the folder name in Content/Photo "
+                 "Post. A file is put in Audio when its first bytes are an ID3 tag, an MPEG audio "
+                 "frame header or a file type box with the M4A brand; every other file, including "
+                 "audio in another format, is put in Images. Photo URL and Audio URL are the "
+                 "hyperlinks the PDF attaches to the 'PhotoURL' and 'AudioURL' lines. Glyphs that "
+                 "cannot be decoded to Unicode are shown as U+FFFD.",
         "paths": ('*/Content/PhotoMetadata.pdf', '*/Content/Photo Post/*'),
         "output_types": "standard",
         "artifact_icon": "image",
-        "sample_data": {
-            "tiktok-pdf-return-2026-09": "TikTok USDS JV PDF return | 38 rows",
-        }
     },
     "tikTokReturnPdfComments": {
         "name": "TikTok PDF Return - Comments",
@@ -211,21 +173,18 @@ __artifacts_v2__ = {
         "last_update_date": "2026-09-29",
         "requirements": "pdfminer.six",
         "category": "TikTok",
-        "notes": "Comment image media is linked by the file name the return prints for it "
-                 "('saved as Images/...'), looked up only in the comments folder the record "
-                 "came from (Content/Video Comments or Content/Photo Comments). Source File "
-                 "is kept beside Post Type because Post Type does not separate two returns "
-                 "parsed in one input. 'ReplyToComment (as stored)' is kept verbatim: in the "
-                 "tested return it equalled the Comment text on every row that carried it, so "
-                 "it is not labelled as the parent comment. Post URL is the hyperlink behind "
-                 "the printed word 'URL'. Glyphs drawn from a font that carries no Unicode "
-                 "mapping cannot be decoded; each is shown as U+FFFD.",
+        "notes": "Comment image media is linked by the file name the return prints for it ('saved "
+                 "as Images/...'), looked up only in the comments folder the record came from "
+                 "(Content/Video Comments or Content/Photo Comments). Source File is kept beside "
+                 "Post Type because Post Type does not separate two returns parsed in one input. "
+                 "'ReplyToComment (as stored)' is the field as printed. Its meaning is not "
+                 "established, so it is not labelled as the parent comment. Post URL is the "
+                 "hyperlink the PDF attaches to the 'VideoPostURL' or 'PhotoPostURL' line. Glyphs "
+                 "drawn from a font that carries no Unicode mapping cannot be decoded; each is "
+                 "shown as U+FFFD.",
         "paths": ('*/Content/Video Comments/*', '*/Content/Photo Comments/*'),
         "output_types": "standard",
         "artifact_icon": "message-square",
-        "sample_data": {
-            "tiktok-pdf-return-2026-09": "TikTok USDS JV PDF return | 229 rows",
-        }
     },
     "tikTokReturnPdfLiveComments": {
         "name": "TikTok PDF Return - Live Comments",
@@ -236,17 +195,13 @@ __artifacts_v2__ = {
         "last_update_date": "2026-09-29",
         "requirements": "pdfminer.six",
         "category": "TikTok",
-        "notes": "Room ID, Host User ID and Device IP are split out of the printed lines. The "
-                 "tested return held one record. If a line does not match the expected layout its "
-                 "text is kept whole in Room ID or "
-                 "Comment Time rather than dropped. Glyphs that cannot be decoded to Unicode "
-                 "are shown as U+FFFD.",
+        "notes": "Room ID, Host User ID and Device IP are split out of the printed lines. If a "
+                 "line does not match the expected layout its text is kept whole in Room ID or "
+                 "Comment Time rather than dropped. Glyphs that cannot be decoded to Unicode are "
+                 "shown as U+FFFD.",
         "paths": ('*/Content/LiveComment_*.pdf',),
         "output_types": "standard",
         "artifact_icon": "message-circle",
-        "sample_data": {
-            "tiktok-pdf-return-2026-09": "TikTok USDS JV PDF return | 1 row",
-        }
     },
     "tikTokReturnPdfMedia": {
         "name": "TikTok PDF Return - Media Files",
@@ -259,24 +214,19 @@ __artifacts_v2__ = {
         "requirements": "pdfminer.six",
         "category": "TikTok",
         "notes": "Covers files the metadata sections do not reference, which the per-section "
-                 "artifacts cannot show. A file is listed only when the return folder it sits "
-                 "in also holds VideoMetadata.pdf, StoriesMetadata.pdf, PhotoMetadata.pdf or "
-                 "Photo Comments.pdf, so the same folder names in another provider's data add "
-                 "no rows. 'ID In Metadata PDF' was 'Yes' on every row of the "
-                 "tested return (no unreferenced files); a 'No' marks a file no parsed section "
-                 "lists. The tested return was delivered in zip parts, with the metadata and some "
-                 "media in the first part and the rest of the media in later parts. When a return "
-                 "comes in several parts, extract every part into one folder and parse that, or "
-                 "media in the other parts is neither linked nor listed.",
+                 "artifacts cannot show. A file is listed only when the return folder it sits in "
+                 "also holds VideoMetadata.pdf, StoriesMetadata.pdf, PhotoMetadata.pdf or Photo "
+                 "Comments.pdf. The same folder names elsewhere add no rows unless a PDF with one "
+                 "of those names sits beside them. In 'ID In Metadata PDF' a 'No' marks a file no "
+                 "parsed section lists. When a return comes in several parts, extract every part "
+                 "into one folder and parse that, or media in the other parts is neither linked "
+                 "nor listed.",
         "paths": ('*/Content/VideoMetadata.pdf', '*/Content/Videos/*',
                   '*/Content/StoriesMetadata.pdf', '*/Content/Stories/*',
                   '*/Content/PhotoMetadata.pdf', '*/Content/Photo Post/*',
                   '*/Content/Photo Comments/*'),
         "output_types": "standard",
         "artifact_icon": "film",
-        "sample_data": {
-            "tiktok-pdf-return-2026-09": "TikTok USDS JV PDF return | 410 rows",
-        }
     },
 }
 
