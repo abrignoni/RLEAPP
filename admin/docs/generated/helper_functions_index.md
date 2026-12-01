@@ -19,14 +19,14 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 158 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 159 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
 | 59 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 34 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
-| 19 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 20 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 4 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
 | 4 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
 | 4 | `ipgen` | `ipgen(report_folder, data_list_ipaddress)` | (no docstring) |
 | 4 | `utf8_in_extended_ascii` | `utf8_in_extended_ascii(input_string, *, raise_on_unexpected=False)` | Returns a tuple of bool (whether mis-encoded utf-8 is present) and str (the converted string) |
-| 3 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
 | 3 | `gather_hashes_in_file` | `gather_hashes_in_file(file_found: str, regex: Pattern)` | (no docstring) |
 | 2 | `usergen` | `usergen(report_folder, data_list_usernames)` | (no docstring) |
 | 1 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
