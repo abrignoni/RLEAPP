@@ -12,9 +12,10 @@ __artifacts_v2__ = {
     'rocketChatServerMessages': {
         'name': 'Rocket.Chat Server - Messages',
         'description': (
-            'Messages in a Rocket.Chat server database backup (mongodump archive), live and deleted:'
-            ' room, sender, text, edits, threads, reactions, pins, stars and attached files, with '
-            'the file itself when the archive holds it.'
+            'Messages in a Rocket.Chat server database backup (mongodump archive), live ones and '
+            "deleted ones still in the server's trash collection: room, sender, text, edit time and "
+            'editor, threads, reactions, pins, stars and attached files, with the file itself when '
+            'the archive holds it.'
         ),
         'author': '@AlexisBrignoni, Claude',
         'creation_date': '2026-12-01',
@@ -32,55 +33,65 @@ __artifacts_v2__ = {
             ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
             " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
             'other file matched by the pattern is skipped and logged. Only files named *.archive or '
-            '*.archive.gz are looked at, so a dump saved under another name (rocketchatctl writes '
-            'dump_<date>.gz) has to be renamed first. Every database in the archive that holds '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
             'Rocket.Chat collections is read. Collection names follow packages/models/src '
             '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
             'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
             'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
             'dates, which MongoDB stores as milliseconds since 1970 in UTC. Rows marked "Deleted '
             '(rocketchat__trash)" in Record Origin come from the rocketchat__trash collection: when '
-            'Rocket.Chat deletes a record it first copies it there with _deletedAt and '
-            '__collection__ added (packages/models/src/models/BaseRaw.ts lines 330 to 340 at the '
-            'same commit), and that collection carries a TTL index that removes a record 30 days '
-            'after _deletedAt (Trash.ts line 18), so deletions older than that, measured at the time'
-            ' of the dump, are gone. The sample is a Rocket.Chat 9.0.0 server with MongoDB 8.0.38, '
-            'dumped with mongodump 100.20.1 after a scripted session through the REST API (corpus '
-            'keys rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip); '
-            'every row count below is from that sample. Room Type is t as stored with its meaning in'
-            ' brackets: RoomType.ts allows c, d, p and l, which the type guards in IRoom.ts '
+            'Rocket.Chat deletes a record of a model that was given the trash collection (messages, '
+            'rooms, subscriptions and users among them, apps/meteor/server/models.ts), it first '
+            'copies it there with _deletedAt and __collection__ added '
+            '(packages/models/src/models/BaseRaw.ts lines 330 to 340 at the same commit). That '
+            'collection carries a TTL index that removes a record 30 days after _deletedAt (Trash.ts'
+            ' line 18). A deletion older than that at the time of the dump is not expected to be '
+            "there; this was not exercised, as the sample's deletions were seconds old. The sample "
+            'is a Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 after'
+            ' a scripted session through the REST API (corpus keys '
+            'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip); every '
+            'row count below is from that sample. Room Type is the meaning with t as stored in '
+            'brackets: RoomType.ts allows c, d, p and l, which the type guards in IRoom.ts '
             '(packages/core-typings/src) name public (line 192), private (193), direct message (204)'
             ' and omnichannel (384); a value outside those is shown as stored. One row per document '
             'of rocketchat_message, and per document of rocketchat__trash whose __collection__ is '
             'message. Sent is ts, Edited is editedAt and Edited By is editedBy.username; in the '
-            'sample the one edited message holds only its new text, because the server kept no edit '
-            'history (Message_KeepHistory was left at its default). Deleted is _deletedAt of a trash'
-            ' row. Sender and Sender Name are u.username and u.name as copied into the message when '
-            'it was written. Message is msg. Message Type is t as stored and is blank for an '
-            'ordinary message; in the sample the server wrote uj in the general channel as each user'
-            ' account was created (each uj row falls within the request that created that user; '
-            'users added to field-team when it was created got none), ul when a user left a room, '
-            'room_changed_topic and room_changed_description when those were set (their msg is the '
-            'new value), message_pinned for a pin and discussion-created for a discussion. Thread '
-            'Parent is tmid, the Message ID of the message a thread reply belongs to, and Thread '
-            'Replies is tcount on that parent. Reactions lists each emoji with the usernames under '
-            'it. Pinned shows yes for a stored pinned true. Starred By lists the users in starred, '
-            'resolved through users; Mentions lists mentions[].username. Attachment lists the names '
-            'in file and files. Media is the file itself, read from the GridFS bucket '
-            'rocketchat_uploads (the .files and .chunks collections) by the file _id the message '
-            'records, which is also the _id of the rocketchat_uploads record and of the GridFS file '
-            'in the sample. A file is only in the archive when the server stored uploads in GridFS, '
-            'the default (FileUpload_Storage_Type, apps/meteor/server/settings/file-upload.ts line '
-            '89); a FileSystem or AmazonS3 store leaves Media blank. Deleting a message with a file '
-            'removed the upload record and the file outright: in the sample the deleted photo '
-            'message is in the trash with its Attachment name, and its Media is blank. Room is the '
-            "room's fname, then name, then for a direct message the usernames of its members, looked"
-            ' up in rocketchat_room and in the trash. The 2 files shown in the sample are byte for '
-            'byte the files that were uploaded. In the sample 24 live and 5 deleted message rows: a '
-            'text message and a photo message deleted by their senders, the only message of a room '
-            'that was then deleted, and the direct message and the general channel join message of a'
-            ' user who was then deleted. Messages in end-to-end encrypted rooms are held as '
-            'ciphertext on the server; no encrypted room was in the sample.'
+            'sample the one edited message holds only its new text, and no copy of the old text is '
+            'in the archive. Message_KeepHistory was at its default, false '
+            '(apps/meteor/server/settings/message.ts line 162); what the collection holds when that '
+            'setting is on was not exercised. Deleted is _deletedAt of a trash row. Sender and '
+            'Sender Name are u.username and u.name as stored on the message. The server can rewrite '
+            'u.username on existing messages (Messages.ts line 1251), so it is not necessarily the '
+            'name at sending time. Message is msg. Message Type is t as stored and is blank for an '
+            'ordinary message; in the sample the server wrote uj in the general channel as each of '
+            'the 4 scripted user accounts was created (each uj row falls within the request that '
+            'created that user; users added to field-team when it was created got none), ul when a '
+            'user left a room, room_changed_topic and room_changed_description when those were set '
+            '(their msg is the new value), message_pinned for a pin and discussion-created for a '
+            'discussion. Thread Parent is tmid, the Message ID of the message a thread reply belongs'
+            ' to, and Thread Replies is tcount on that parent. Reactions lists each emoji with the '
+            'usernames under it. Pinned shows yes for a stored pinned true. Starred By lists the '
+            'users in starred, resolved through users; Mentions lists mentions[].username. '
+            'Attachment lists the names in file and files. Media is the file itself, read from the '
+            'GridFS bucket rocketchat_uploads (the .files and .chunks collections) by the file _id '
+            'the message records, which is also the _id of the rocketchat_uploads record and of the '
+            'GridFS file in the sample. A file is only in the archive when the server stored uploads'
+            ' in GridFS, the default (FileUpload_Storage_Type, apps/meteor/server/settings/file-'
+            'upload.ts line 89); a FileSystem or AmazonS3 store leaves Media blank. Deleting a '
+            'message with a file removed the upload record and the file outright: in the sample the '
+            'deleted photo message is in the trash with its Attachment name, and its Media is blank.'
+            " Room is the room's fname, then name, then for a direct message the usernames of its "
+            'members, looked up in rocketchat_room and in the trash. The 2 files shown in the sample'
+            ' are byte for byte the files that were uploaded. In the sample 24 live and 5 deleted '
+            'message rows: a text message and a photo message deleted by their senders, the only '
+            'message of a room that was then deleted, and the direct message and the general channel'
+            ' join message of a user who was then deleted. No encrypted room was in the sample. The '
+            'typings give an end-to-end encrypted message the type e2e and a content.ciphertext '
+            'field (IMessage/IMessage.ts lines 124, 242 and 378); how such a message shows here was '
+            'not exercised.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 29 rows (24 live, 5 deleted)',
@@ -103,8 +114,9 @@ __artifacts_v2__ = {
     'rocketChatServerRooms': {
         'name': 'Rocket.Chat Server - Rooms',
         'description': (
-            'Rooms in a Rocket.Chat server database backup (mongodump archive), live and deleted: '
-            'type, name, creator, members of direct messages, counts, topic and description.'
+            'Rooms in a Rocket.Chat server database backup (mongodump archive), live ones and '
+            "deleted ones still in the server's trash collection: type, name, creator, members of "
+            'direct messages, counts, topic and description.'
         ),
         'author': '@AlexisBrignoni, Claude',
         'creation_date': '2026-12-01',
@@ -122,39 +134,45 @@ __artifacts_v2__ = {
             ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
             " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
             'other file matched by the pattern is skipped and logged. Only files named *.archive or '
-            '*.archive.gz are looked at, so a dump saved under another name (rocketchatctl writes '
-            'dump_<date>.gz) has to be renamed first. Every database in the archive that holds '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
             'Rocket.Chat collections is read. Collection names follow packages/models/src '
             '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
             'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
             'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
             'dates, which MongoDB stores as milliseconds since 1970 in UTC. Rows marked "Deleted '
             '(rocketchat__trash)" in Record Origin come from the rocketchat__trash collection: when '
-            'Rocket.Chat deletes a record it first copies it there with _deletedAt and '
-            '__collection__ added (packages/models/src/models/BaseRaw.ts lines 330 to 340 at the '
-            'same commit), and that collection carries a TTL index that removes a record 30 days '
-            'after _deletedAt (Trash.ts line 18), so deletions older than that, measured at the time'
-            ' of the dump, are gone. The sample is a Rocket.Chat 9.0.0 server with MongoDB 8.0.38, '
-            'dumped with mongodump 100.20.1 after a scripted session through the REST API (corpus '
-            'keys rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip); '
-            'every row count below is from that sample. Room Type is t as stored with its meaning in'
-            ' brackets: RoomType.ts allows c, d, p and l, which the type guards in IRoom.ts '
+            'Rocket.Chat deletes a record of a model that was given the trash collection (messages, '
+            'rooms, subscriptions and users among them, apps/meteor/server/models.ts), it first '
+            'copies it there with _deletedAt and __collection__ added '
+            '(packages/models/src/models/BaseRaw.ts lines 330 to 340 at the same commit). That '
+            'collection carries a TTL index that removes a record 30 days after _deletedAt (Trash.ts'
+            ' line 18). A deletion older than that at the time of the dump is not expected to be '
+            "there; this was not exercised, as the sample's deletions were seconds old. The sample "
+            'is a Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 after'
+            ' a scripted session through the REST API (corpus keys '
+            'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip); every '
+            'row count below is from that sample. Room Type is the meaning with t as stored in '
+            'brackets: RoomType.ts allows c, d, p and l, which the type guards in IRoom.ts '
             '(packages/core-typings/src) name public (line 192), private (193), direct message (204)'
             ' and omnichannel (384); a value outside those is shown as stored. One row per document '
             'of rocketchat_room, and per trash document whose __collection__ is room. Created is ts;'
             ' IRoom does not say what ts marks. In the sample it falls within the request that '
-            'created the room for all 7 rooms the script created; general was created when the '
-            'server was set up. Last Message is lm. Deleted is _deletedAt. Name is name and Display '
-            "Name is fname; a discussion's name is a generated id and its fname the title given to "
-            'it. Creator is u.username; a direct message room has none. Members is the usernames '
-            'list, which in the sample only direct message rooms hold. Users is usersCount and '
-            'Messages is msgs. Topic and Description are topic and description as stored; the '
-            "discussion's topic held the name of the room it was started in. Parent Room is prid, "
-            'the room a discussion was started in, shown by its name. Read Only shows yes for a '
-            'stored ro true; no room in the sample was read only, so it is blank on every row. In '
-            'the sample 6 live rooms (the default general channel, a channel, a discussion, a '
-            'private group, a direct message and a group direct message) and 2 deleted ones: a '
-            'channel deleted by its owner and the direct message of a deleted user.'
+            'created the room for all 7 rooms the script created; general was not made by the '
+            'script: its ts is 65 seconds before the first scripted step. Last Message is lm. '
+            "Deleted is _deletedAt. Name is name and Display Name is fname; a discussion's name is a"
+            ' generated id and its fname the title given to it. Creator is u.username; a direct '
+            'message room has none. Members is the usernames list, which in the sample only direct '
+            'message rooms hold. Users is usersCount and Messages is msgs. Topic and Description are'
+            " topic and description as stored; the discussion's topic held the name of the room it "
+            'was started in. Parent Room is prid, the room a discussion was started in, shown by its'
+            ' name. Read Only shows yes for a stored ro true; no room in the sample was read only, '
+            'so it is blank on every row. In the sample 6 live rooms (the default general channel, a'
+            ' channel, a discussion, a private group, a direct message and a group direct message) '
+            'and 2 deleted ones: a channel deleted by its owner and the direct message of a deleted '
+            'user.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 8 rows (6 live, 2 deleted)',
@@ -168,7 +186,8 @@ __artifacts_v2__ = {
         'name': 'Rocket.Chat Server - Room Memberships',
         'description': (
             'Who belonged to which room in a Rocket.Chat server database backup (mongodump archive),'
-            ' including memberships that ended: join time, last seen, unread count.'
+            " including ended memberships still in the server's trash collection: join time, last "
+            'seen, unread count.'
         ),
         'author': '@AlexisBrignoni, Claude',
         'creation_date': '2026-12-01',
@@ -186,23 +205,28 @@ __artifacts_v2__ = {
             ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
             " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
             'other file matched by the pattern is skipped and logged. Only files named *.archive or '
-            '*.archive.gz are looked at, so a dump saved under another name (rocketchatctl writes '
-            'dump_<date>.gz) has to be renamed first. Every database in the archive that holds '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
             'Rocket.Chat collections is read. Collection names follow packages/models/src '
             '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
             'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
             'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
             'dates, which MongoDB stores as milliseconds since 1970 in UTC. Rows marked "Deleted '
             '(rocketchat__trash)" in Record Origin come from the rocketchat__trash collection: when '
-            'Rocket.Chat deletes a record it first copies it there with _deletedAt and '
-            '__collection__ added (packages/models/src/models/BaseRaw.ts lines 330 to 340 at the '
-            'same commit), and that collection carries a TTL index that removes a record 30 days '
-            'after _deletedAt (Trash.ts line 18), so deletions older than that, measured at the time'
-            ' of the dump, are gone. The sample is a Rocket.Chat 9.0.0 server with MongoDB 8.0.38, '
-            'dumped with mongodump 100.20.1 after a scripted session through the REST API (corpus '
-            'keys rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip); '
-            'every row count below is from that sample. Room Type is t as stored with its meaning in'
-            ' brackets: RoomType.ts allows c, d, p and l, which the type guards in IRoom.ts '
+            'Rocket.Chat deletes a record of a model that was given the trash collection (messages, '
+            'rooms, subscriptions and users among them, apps/meteor/server/models.ts), it first '
+            'copies it there with _deletedAt and __collection__ added '
+            '(packages/models/src/models/BaseRaw.ts lines 330 to 340 at the same commit). That '
+            'collection carries a TTL index that removes a record 30 days after _deletedAt (Trash.ts'
+            ' line 18). A deletion older than that at the time of the dump is not expected to be '
+            "there; this was not exercised, as the sample's deletions were seconds old. The sample "
+            'is a Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 after'
+            ' a scripted session through the REST API (corpus keys '
+            'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip); every '
+            'row count below is from that sample. Room Type is the meaning with t as stored in '
+            'brackets: RoomType.ts allows c, d, p and l, which the type guards in IRoom.ts '
             '(packages/core-typings/src) name public (line 192), private (193), direct message (204)'
             ' and omnichannel (384); a value outside those is shown as stored. One row per document '
             'of rocketchat_subscription, the record Rocket.Chat keeps for each user in each room, '
@@ -232,8 +256,9 @@ __artifacts_v2__ = {
     'rocketChatServerUsers': {
         'name': 'Rocket.Chat Server - Users',
         'description': (
-            'User accounts in a Rocket.Chat server database backup (mongodump archive), live and '
-            'deleted: username, name, email addresses, creation and last login, status, roles.'
+            'User accounts in a Rocket.Chat server database backup (mongodump archive), live ones '
+            "and deleted ones still in the server's trash collection: username, name, email "
+            'addresses, creation and last login, status, roles.'
         ),
         'author': '@AlexisBrignoni, Claude',
         'creation_date': '2026-12-01',
@@ -251,34 +276,39 @@ __artifacts_v2__ = {
             ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
             " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
             'other file matched by the pattern is skipped and logged. Only files named *.archive or '
-            '*.archive.gz are looked at, so a dump saved under another name (rocketchatctl writes '
-            'dump_<date>.gz) has to be renamed first. Every database in the archive that holds '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
             'Rocket.Chat collections is read. Collection names follow packages/models/src '
             '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
             'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
             'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
             'dates, which MongoDB stores as milliseconds since 1970 in UTC. Rows marked "Deleted '
             '(rocketchat__trash)" in Record Origin come from the rocketchat__trash collection: when '
-            'Rocket.Chat deletes a record it first copies it there with _deletedAt and '
-            '__collection__ added (packages/models/src/models/BaseRaw.ts lines 330 to 340 at the '
-            'same commit), and that collection carries a TTL index that removes a record 30 days '
-            'after _deletedAt (Trash.ts line 18), so deletions older than that, measured at the time'
-            ' of the dump, are gone. The sample is a Rocket.Chat 9.0.0 server with MongoDB 8.0.38, '
-            'dumped with mongodump 100.20.1 after a scripted session through the REST API (corpus '
-            'keys rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip); '
-            'every row count below is from that sample. One row per document of users, and per trash'
-            ' document whose __collection__ is users. Created is createdAt, Last Login is lastLogin '
+            'Rocket.Chat deletes a record of a model that was given the trash collection (messages, '
+            'rooms, subscriptions and users among them, apps/meteor/server/models.ts), it first '
+            'copies it there with _deletedAt and __collection__ added '
+            '(packages/models/src/models/BaseRaw.ts lines 330 to 340 at the same commit). That '
+            'collection carries a TTL index that removes a record 30 days after _deletedAt (Trash.ts'
+            ' line 18). A deletion older than that at the time of the dump is not expected to be '
+            "there; this was not exercised, as the sample's deletions were seconds old. The sample "
+            'is a Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 after'
+            ' a scripted session through the REST API (corpus keys '
+            'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip); every '
+            'row count below is from that sample. One row per document of users, and per trash '
+            'document whose __collection__ is users. Created is createdAt, Last Login is lastLogin '
             'and Deleted is _deletedAt. Emails lists emails[].address, with (verified) after an '
             'address whose stored verified flag is true. Status is status as stored (offline for '
             'every scripted user when the dump was taken), Status Text the custom text the user set '
             '(one user set one), Roles the roles list, Active the stored active flag (yes or no; '
             'Active held yes on every row of the sample, the deleted user included) and Type the '
-            'stored type (user, or bot for the built-in rocket.cat account). UTC Offset is utcOffset'
-            ' as stored (IUser.ts line 228, which does not give its unit); in the sample only the '
-            'two accounts created at setup carry it, 0 on both. The services field is not reported: '
-            'it holds the password hash and login tokens. In the sample 5 live users (rocket.cat, '
-            "the admin and three users) and 1 deleted user; the deleted user's trash row keeps its "
-            'username, name, email and roles.'
+            'stored type: in the sample user, and bot for the built-in rocket.cat account. UTC '
+            'Offset is utcOffset as stored (IUser.ts line 228, which does not give its unit); in the'
+            ' sample only the two accounts created at setup carry it, 0 on both. The services field '
+            'is not reported: it holds the password hash and login tokens. In the sample 5 live '
+            "users (rocket.cat, the admin and three users) and 1 deleted user; the deleted user's "
+            'trash row keeps its username, name, email and roles.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 6 rows (5 live, 1 deleted)',
@@ -311,34 +341,33 @@ __artifacts_v2__ = {
             ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
             " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
             'other file matched by the pattern is skipped and logged. Only files named *.archive or '
-            '*.archive.gz are looked at, so a dump saved under another name (rocketchatctl writes '
-            'dump_<date>.gz) has to be renamed first. Every database in the archive that holds '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
             'Rocket.Chat collections is read. Collection names follow packages/models/src '
             '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
             'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
             'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
-            'dates, which MongoDB stores as milliseconds since 1970 in UTC. Rows marked "Deleted '
-            '(rocketchat__trash)" in Record Origin come from the rocketchat__trash collection: when '
-            'Rocket.Chat deletes a record it first copies it there with _deletedAt and '
-            '__collection__ added (packages/models/src/models/BaseRaw.ts lines 330 to 340 at the '
-            'same commit), and that collection carries a TTL index that removes a record 30 days '
-            'after _deletedAt (Trash.ts line 18), so deletions older than that, measured at the time'
-            ' of the dump, are gone. The sample is a Rocket.Chat 9.0.0 server with MongoDB 8.0.38, '
-            'dumped with mongodump 100.20.1 after a scripted session through the REST API (corpus '
-            'keys rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip); '
-            'every row count below is from that sample. One row per document of rocketchat_uploads, '
-            'then one row per file of the GridFS bucket rocketchat_uploads that no upload record '
-            'names (Record Origin "GridFS only"; none in the sample). Uploaded is uploadedAt, or for'
-            ' a GridFS-only file its uploadDate. Uploader is userId resolved through users and the '
-            'trash. File Name, Type, Size and Description are name, type, size and description as '
-            'stored. Stored In is store, the upload store that holds the bytes: GridFS:Uploads in '
-            'the sample. Media is the file assembled from rocketchat_uploads.chunks in chunk order, '
-            'checked against the length in rocketchat_uploads.files; a file whose chunks are missing'
-            ' or do not add up to that length is logged and left blank. Media is blank when the '
+            'dates, which MongoDB stores as milliseconds since 1970 in UTC. The sample is a '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 after a '
+            'scripted session through the REST API (corpus keys rocketchat_server_9_0_0_known_data '
+            'and rocketchat_server_9_0_0_known_data_gzip); every row count below is from that '
+            'sample. One row per document of rocketchat_uploads, then one row per file of the GridFS'
+            ' bucket rocketchat_uploads that no upload record names (Record Origin "GridFS only"; '
+            'none in the sample). Uploaded is uploadedAt, or for a GridFS-only file its uploadDate. '
+            'Uploader is userId resolved through users and the trash. File Name, Type, Size and '
+            'Description are name, type, size and description as stored. Stored In is store, the '
+            'upload store that holds the bytes: GridFS:Uploads in the sample. Media is the file '
+            'assembled from rocketchat_uploads.chunks in chunk order, checked against the length in '
+            'rocketchat_uploads.files; a file with no chunks, a gap in its chunk numbers, or chunks '
+            'that do not add up to that length is logged and left blank. Media is blank when the '
             'store is not GridFS, because the bytes are then outside the database. Upload records '
-            'are not copied to the trash: in the sample the upload of a message that was deleted is '
-            'gone from both collections, so 2 of the 3 uploads made are here, and both files are '
-            'byte for byte the files uploaded.'
+            'are not copied to the trash: the server builds the uploads model without it '
+            '(apps/meteor/server/models.ts line 165). In the sample the upload of the deleted '
+            'message is gone from rocketchat_uploads and from the GridFS bucket and is not in the '
+            'trash, so 2 of the 3 uploads made are here, and both files are byte for byte the files '
+            'uploaded.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 2 rows',
@@ -370,35 +399,32 @@ __artifacts_v2__ = {
             ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
             " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
             'other file matched by the pattern is skipped and logged. Only files named *.archive or '
-            '*.archive.gz are looked at, so a dump saved under another name (rocketchatctl writes '
-            'dump_<date>.gz) has to be renamed first. Every database in the archive that holds '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
             'Rocket.Chat collections is read. Collection names follow packages/models/src '
             '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
             'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
             'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
-            'dates, which MongoDB stores as milliseconds since 1970 in UTC. Rows marked "Deleted '
-            '(rocketchat__trash)" in Record Origin come from the rocketchat__trash collection: when '
-            'Rocket.Chat deletes a record it first copies it there with _deletedAt and '
-            '__collection__ added (packages/models/src/models/BaseRaw.ts lines 330 to 340 at the '
-            'same commit), and that collection carries a TTL index that removes a record 30 days '
-            'after _deletedAt (Trash.ts line 18), so deletions older than that, measured at the time'
-            ' of the dump, are gone. The sample is a Rocket.Chat 9.0.0 server with MongoDB 8.0.38, '
-            'dumped with mongodump 100.20.1 after a scripted session through the REST API (corpus '
-            'keys rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip); '
-            'every row count below is from that sample. One row per document of rocketchat_sessions,'
-            ' following ISession.ts (packages/core-typings/src). Login is loginAt, Last Activity '
-            'lastActivityAt, Logout logoutAt and Closed closedAt. User is userId resolved through '
-            'users and the trash, which names a deleted user too. IP is ip and Host is host as the '
-            'server recorded them; in the sample IP held one value on every row, 172.18.0.1, the '
-            'gateway of the Docker network the server ran on, which the test client came through '
-            'from the same machine, so it shows what the server saw, which behind a proxy may not be'
-            " the user's own address. Device is device.name, device.version and device.os.name when "
-            'present. Type is type (session, computed-session or user_daily per ISession.ts). Host '
-            'held one value on every row, localhost:3000, the address the script called, and Type '
-            'held session on every row. In the sample 5 rows of type session, one per login the '
-            'script made, and Last Activity, Logout, Closed and Device are blank on every row: the '
-            'script logged in over the REST API, sent no device details and never logged out. The '
-            'session id and login token are not reported.'
+            'dates, which MongoDB stores as milliseconds since 1970 in UTC. The sample is a '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 after a '
+            'scripted session through the REST API (corpus keys rocketchat_server_9_0_0_known_data '
+            'and rocketchat_server_9_0_0_known_data_gzip); every row count below is from that '
+            'sample. One row per document of rocketchat_sessions, following ISession.ts '
+            '(packages/core-typings/src). Login is loginAt, Last Activity lastActivityAt, Logout '
+            'logoutAt and Closed closedAt. User is userId resolved through users and the trash, '
+            'which names a deleted user too. IP is ip and Host is host as the server recorded them; '
+            'in the sample IP held one value on every row, 172.18.0.1, the gateway of the Docker '
+            "network the server container ran on (recorded in the sample's kit), because the script "
+            'ran on the machine hosting that container. It is the address the server saw, which '
+            "behind a proxy or container network is not the user's own. Device is device.name, "
+            'device.version and device.os.name when present. Type is type (session, computed-session'
+            ' or user_daily per ISession.ts). Host held one value on every row, localhost:3000, the '
+            'address the script called, and Type held session on every row. In the sample 5 rows of '
+            'type session, one per login the script made, and Last Activity, Logout, Closed and '
+            "Device are blank on every row. The script logged in over the REST API with Python's "
+            'urllib and never logged out. The session id and login token are not reported.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 5 rows',
@@ -430,42 +456,41 @@ __artifacts_v2__ = {
             ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
             " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
             'other file matched by the pattern is skipped and logged. Only files named *.archive or '
-            '*.archive.gz are looked at, so a dump saved under another name (rocketchatctl writes '
-            'dump_<date>.gz) has to be renamed first. Every database in the archive that holds '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
             'Rocket.Chat collections is read. Collection names follow packages/models/src '
             '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
             'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
-            'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
-            'dates, which MongoDB stores as milliseconds since 1970 in UTC. Rows marked "Deleted '
-            '(rocketchat__trash)" in Record Origin come from the rocketchat__trash collection: when '
-            'Rocket.Chat deletes a record it first copies it there with _deletedAt and '
-            '__collection__ added (packages/models/src/models/BaseRaw.ts lines 330 to 340 at the '
-            'same commit), and that collection carries a TTL index that removes a record 30 days '
-            'after _deletedAt (Trash.ts line 18), so deletions older than that, measured at the time'
-            ' of the dump, are gone. The sample is a Rocket.Chat 9.0.0 server with MongoDB 8.0.38, '
-            'dumped with mongodump 100.20.1 after a scripted session through the REST API (corpus '
-            'keys rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip); '
-            'every row count below is from that sample. One row per collection in the archive, from '
-            'every database it holds, Rocket.Chat or not. Server Version and Tool Version are '
-            'server_version and tool_version from the archive header, the MongoDB server the dump '
-            'was taken from and the mongodump that wrote it; they are the same on every row of one '
-            'archive and are listed so they stay with the rows. Documents and Bytes are counted '
-            "while reading. Complete is yes when the collection's EOF header was read, and no when "
-            'the file ended first, which is what a cut-off copy looks like. Checksum is the CRC-64 '
-            "(ECMA-182 polynomial, as Go's hash/crc64 computes it) of the collection's documents "
-            'compared with the one in its EOF header: match, mismatch, or not checked for a '
-            'collection over 64 MiB, which would take minutes in pure Python. In the sample both '
+            'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. The sample is a '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 after a '
+            'scripted session through the REST API (corpus keys rocketchat_server_9_0_0_known_data '
+            'and rocketchat_server_9_0_0_known_data_gzip); every row count below is from that '
+            'sample. One row per collection whose data the reader reached, from every database, '
+            "Rocket.Chat or not. A collection named in the archive's list but cut off before its "
+            'first header gets no row. Server Version and Tool Version are server_version and '
+            'tool_version from the archive header, the MongoDB server the dump was taken from and '
+            'the mongodump that wrote it; they are the same on every row of one archive and are '
+            'listed so they stay with the rows. Documents and Bytes are counted while reading. '
+            "Complete is yes when the collection's EOF header was read, and no when the file ended "
+            'first, which is what a cut-off copy looks like. Only a collection the reader had '
+            'started shows no; later ones are absent. Checksum is the CRC-64 (ECMA-182 polynomial, '
+            "as Go's hash/crc64 computes it) of the collection's documents compared with the one in "
+            'its EOF header: match, mismatch, not checked (incomplete) for a collection with no EOF '
+            'header, or not checked (over 64 MiB). The pure Python checksum ran at about 11 MiB a '
+            'second on the test machine, so larger collections are skipped. In the sample both '
             'archives held the 84 collections of the rocketchat database, every collection was '
             'complete and every checksum matched; the plain archive, taken without --db, also held '
-            'admin.system.version. So in each run Complete held yes and Checksum held match on every'
-            ' row, and Archive, Server Version and Tool Version held one value on every row, because'
-            ' each run read one archive; Archive names the file so that rows from several archives '
-            'in one case stay apart. Parsed By names the artifact that reports the collection; the '
-            'rest are not reported, among them rocketchat_settings (server configuration, 860 '
-            'documents), rocketchat_permissions and rocketchat_roles (access rules), the '
-            'rocketchat_avatars bucket (profile pictures), and the livechat, federation, cron, '
-            'statistics and migration collections, which are configuration or bookkeeping or were '
-            'empty in the sample.'
+            'admin.system.version. In the gzip archive, taken with --db rocketchat, Database held '
+            'one value on every row. So in each run Complete held yes and Checksum held match on '
+            'every row, and Archive, Server Version and Tool Version held one value on every row, '
+            'because each run read one archive; Archive is the file name without its folder. Parsed '
+            'By names the artifact that reports the collection; the rest are not reported, among '
+            'them rocketchat_settings (server configuration, 860 documents), rocketchat_permissions '
+            'and rocketchat_roles (access rules), the rocketchat_avatars bucket (profile pictures), '
+            'and the livechat, federation, cron, statistics and migration collections, which are '
+            'configuration or bookkeeping or were empty in the sample.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 85 rows (84 rocketchat, 1 admin)',
@@ -748,7 +773,10 @@ class _Archive:  # pylint: disable=too-many-instance-attributes
         wanted = [f for f in files_ids if (db, f) not in self._media]
         reads = []
         for f in wanted:
-            for n, off, length in self.chunks.get((db, f), []):
+            found = self.chunks.get((db, f), [])
+            if not found:
+                logfunc(f'Rocket.Chat archive: GridFS file {f} has no chunks in the archive')
+            for n, off, length in found:
                 reads.append((off, length, f, n))
             self._media[(db, f)] = None
         if reads:
