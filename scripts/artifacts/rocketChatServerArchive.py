@@ -953,10 +953,10 @@ def rocketChatServerMessages(context):  # pylint: disable=too-many-locals
                                      if isinstance(x, dict))
                 data_list.append((
                     _dt(m.get('ts')), _dt(m.get('editedAt')), _dt(m.get('_deletedAt')),
-                    lk.room_label(rid), lk.room_type(rid),
-                    user.get('username', ''), user.get('name', ''),
+                    user.get('username', ''), lk.room_label(rid),
                     _text(m.get('msg')),
                     media[0] if len(media) == 1 else (media or ''),
+                    lk.room_type(rid), user.get('name', ''),
                     ', '.join(names), m.get('t', ''),
                     m.get('tmid', ''), _text(m.get('tcount')), reactions,
                     _yes(m.get('pinned')), starred, mentions,
@@ -965,7 +965,7 @@ def rocketChatServerMessages(context):  # pylint: disable=too-many-locals
                 ))
     data_headers = (
         ('Sent', 'datetime'), ('Edited', 'datetime'), ('Deleted', 'datetime'),
-        'Room', 'Room Type', 'Sender', 'Sender Name', 'Message', ('Media', 'media'),
+        'Sender', 'Room', 'Message', ('Media', 'media'), 'Room Type', 'Sender Name',
         'Attachment', 'Message Type', 'Thread Parent', 'Thread Replies', 'Reactions', 'Pinned',
         'Starred By', 'Mentions', 'Edited By', 'Record Origin', 'Message ID', 'Room ID',
     )
