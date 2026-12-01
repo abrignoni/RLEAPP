@@ -1,0 +1,188 @@
+"""The Rocket.Chat server archive reader (scripts/artifacts/rocketChatServerArchive.py).
+
+The module reads mongodump archives with a BSON reader of its own. These tests build small
+archives by hand, following common/archive/spec.md of mongodb/mongo-tools, and pin that the
+reader takes plain and gzip files, reports a cut-off file as incomplete while keeping what it
+read, catches a changed byte through the collection checksum, refuses a file that is not an
+archive, and assembles GridFS files from their chunks in order.
+"""
+import gzip
+import os
+import pathlib
+import struct
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timezone
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.artifacts import rocketChatServerArchive as rc  # pylint: disable=wrong-import-position
+
+
+def _cstr(s):
+    return s.encode() + b'\x00'
+
+
+def _bson(doc):
+    out = b''
+    for key, value in doc.items():
+        if isinstance(value, bool):
+            out += b'\x08' + _cstr(key) + (b'\x01' if value else b'\x00')
+        elif isinstance(value, rc.BsonDate):
+            out += b'\x09' + _cstr(key) + struct.pack('<q', int(value))
+        elif isinstance(value, int):
+            out += b'\x12' + _cstr(key) + struct.pack('<q', value)
+        elif isinstance(value, str):
+            raw = value.encode()
+            out += b'\x02' + _cstr(key) + struct.pack('<i', len(raw) + 1) + raw + b'\x00'
+        elif isinstance(value, bytes):
+            out += b'\x05' + _cstr(key) + struct.pack('<i', len(value)) + b'\x00' + value
+        elif isinstance(value, dict):
+            out += b'\x03' + _cstr(key) + _bson(value)
+        elif isinstance(value, list):
+            out += b'\x04' + _cstr(key) + _bson({str(i): v for i, v in enumerate(value)})
+        else:
+            raise TypeError(type(value))
+    return struct.pack('<i', len(out) + 5) + out + b'\x00'
+
+
+TERM = b'\xff\xff\xff\xff'
+
+
+def _archive(collections, cut_after_docs=None):
+    """collections: {(db, coll): [doc, ...]}; returns the archive bytes."""
+    out = struct.pack('<I', rc._MAGIC)  # pylint: disable=protected-access
+    out += _bson({'concurrent_collections': 1, 'version': '0.1', 'server_version': '8.0.0',
+                  'tool_version': '100.0.0'})
+    for (db, coll) in collections:
+        out += _bson({'db': db, 'collection': coll, 'metadata': '{}', 'size': 0, 'type': ''})
+    out += TERM
+    for (db, coll), docs in collections.items():
+        encoded = [_bson(d) for d in docs]
+        out += _bson({'db': db, 'collection': coll, 'EOF': False, 'CRC': 0})
+        for i, e in enumerate(encoded):
+            out += e
+            if cut_after_docs is not None and i + 1 == cut_after_docs:
+                return out
+        out += TERM
+        crc = 0
+        for e in encoded:
+            crc = rc._crc_update(crc, e)  # pylint: disable=protected-access
+        signed = crc - (1 << 64) if crc >= 1 << 63 else crc
+        out += _bson({'db': db, 'collection': coll, 'EOF': True, 'CRC': signed}) + TERM
+    return out
+
+
+MESSAGES = [
+    {'_id': 'm1', 'rid': 'r1', 'msg': 'hello', 'ts': rc.BsonDate(1796153624640),
+     'u': {'_id': 'u1', 'username': 'alice'}},
+    {'_id': 'm2', 'rid': 'r1', 'msg': 'second', 'ts': rc.BsonDate(1796153626182),
+     'u': {'_id': 'u2', 'username': 'bob'}},
+]
+
+
+class RocketChatArchiveReader(unittest.TestCase):
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        self.addCleanup(directory.cleanup)
+        self.tmp = directory.name
+
+    def _write(self, name, data, compress=False):
+        path = os.path.join(self.tmp, name)
+        with (gzip.open(path, 'wb') if compress else open(path, 'wb')) as f:
+            f.write(data)
+        return path
+
+    def test_crc_matches_the_crc64_ecma_check_value(self):
+        # CRC-64/XZ (Go's hash/crc64 with the ECMA table) of "123456789" is 0x995DC9BBDF1939FA.
+        self.assertEqual(rc._crc_update(0, b'123456789'), 0x995DC9BBDF1939FA)  # pylint: disable=protected-access
+
+    def test_plain_and_gzip_read_the_same(self):
+        data = _archive({('rocketchat', 'rocketchat_message'): MESSAGES})
+        for compress in (False, True):
+            arc = rc._Archive(self._write(f'a{compress}.archive', data, compress))  # pylint: disable=protected-access
+            self.assertTrue(arc.ok, arc.error)
+            self.assertEqual(arc.error, '')
+            self.assertEqual(arc.gzip, compress)
+            self.assertEqual(arc.header['server_version'], '8.0.0')
+            ns = arc.namespaces[('rocketchat', 'rocketchat_message')]
+            self.assertTrue(ns.complete)
+            self.assertEqual(ns.docs, 2)
+            self.assertEqual(ns.crc, ns.crc_expected)
+            msgs = arc.get('rocketchat', 'rocketchat_message')
+            self.assertEqual([m['msg'] for m in msgs], ['hello', 'second'])
+            self.assertEqual(rc._dt(msgs[0]['ts']),  # pylint: disable=protected-access
+                             datetime(2026, 12, 1, 19, 33, 44, 640000, tzinfo=timezone.utc))
+
+    def test_a_changed_byte_fails_the_checksum(self):
+        data = _archive({('rocketchat', 'rocketchat_message'): MESSAGES})
+        tampered = data.replace(b'hello', b'jello')
+        self.assertNotEqual(data, tampered)
+        arc = rc._Archive(self._write('t.archive', tampered))  # pylint: disable=protected-access
+        ns = arc.namespaces[('rocketchat', 'rocketchat_message')]
+        self.assertTrue(ns.complete)
+        self.assertNotEqual(ns.crc, ns.crc_expected)
+
+    def test_a_cut_off_file_is_incomplete_and_keeps_what_was_read(self):
+        data = _archive({('rocketchat', 'rocketchat_message'): MESSAGES}, cut_after_docs=1)
+        arc = rc._Archive(self._write('cut.archive', data + b'\x40\x00'))  # pylint: disable=protected-access
+        self.assertTrue(arc.ok)
+        self.assertNotEqual(arc.error, '')
+        ns = arc.namespaces[('rocketchat', 'rocketchat_message')]
+        self.assertFalse(ns.complete)
+        self.assertEqual([m['msg'] for m in arc.get('rocketchat', 'rocketchat_message')], ['hello'])
+
+    def test_a_file_that_is_not_an_archive_is_refused(self):
+        arc = rc._Archive(self._write('x.archive', b'SQLite format 3\x00' + b'\x00' * 64))  # pylint: disable=protected-access
+        self.assertFalse(arc.ok)
+        self.assertIn('not a mongodump archive', arc.error)
+
+    def test_gridfs_chunks_assemble_in_order_and_a_short_file_is_refused(self):
+        files = [{'_id': 'f1', 'length': 6}, {'_id': 'f2', 'length': 99}]
+        chunks = [
+            {'_id': 'c2', 'files_id': 'f1', 'n': 1, 'data': b'def'},
+            {'_id': 'c1', 'files_id': 'f1', 'n': 0, 'data': b'abc'},
+            {'_id': 'c3', 'files_id': 'f2', 'n': 0, 'data': b'short'},
+        ]
+        data = _archive({('rocketchat', 'rocketchat_uploads.files'): files,
+                         ('rocketchat', 'rocketchat_uploads.chunks'): chunks})
+        for compress in (False, True):
+            arc = rc._Archive(self._write(f'g{compress}.archive', data, compress))  # pylint: disable=protected-access
+            got = dict(arc.iter_media('rocketchat', ['f1', 'f2', 'f3']))
+            self.assertEqual(got, {'f1': b'abcdef'})
+
+    def test_chunks_without_a_files_record_are_not_reported(self):
+        # A cut-off archive can hold a file's chunks but not its .files record (and length).
+        chunks = [{'_id': 'c1', 'files_id': 'f1', 'n': 0, 'data': b'abc'}]
+        data = _archive({('rocketchat', 'rocketchat_uploads.chunks'): chunks})
+        arc = rc._Archive(self._write('nofiles.archive', data))  # pylint: disable=protected-access
+        self.assertEqual(dict(arc.iter_media('rocketchat', ['f1'])), {})
+
+    def test_an_element_that_does_not_advance_raises(self):
+        # 11-byte document: string element, empty key, length -6, which would point back
+        # at the same element forever.
+        crafted = struct.pack('<i', 11) + b'\x02\x00' + struct.pack('<i', -6) + b'\x00'
+        self.assertEqual(len(crafted), 11)
+        with self.assertRaises(rc.BsonError):
+            rc._decode_doc(crafted)  # pylint: disable=protected-access
+        archive = struct.pack('<I', rc._MAGIC) + crafted  # pylint: disable=protected-access
+        arc = rc._Archive(self._write('hang.archive', archive))  # pylint: disable=protected-access
+        self.assertFalse(arc.ok)
+        self.assertNotEqual(arc.error, '')
+
+    def test_dates_before_1970_convert(self):
+        self.assertEqual(rc._dt(rc.BsonDate(-1000)),  # pylint: disable=protected-access
+                         datetime(1969, 12, 31, 23, 59, 59, tzinfo=timezone.utc))
+        self.assertEqual(rc._dt(5), '')  # pylint: disable=protected-access
+
+    def test_an_unknown_bson_type_raises(self):
+        bad = struct.pack('<i', 8) + b'\x99a\x00' + b'\x00'
+        with self.assertRaises(rc.BsonError):
+            rc._decode_doc(bad)  # pylint: disable=protected-access
+
+
+if __name__ == '__main__':
+    unittest.main()
