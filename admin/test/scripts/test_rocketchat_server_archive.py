@@ -86,7 +86,9 @@ MESSAGES = [
 class RocketChatArchiveReader(unittest.TestCase):
 
     def setUp(self):
-        self.tmp = tempfile.mkdtemp()
+        directory = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        self.addCleanup(directory.cleanup)
+        self.tmp = directory.name
 
     def _write(self, name, data, compress=False):
         path = os.path.join(self.tmp, name)
@@ -149,8 +151,27 @@ class RocketChatArchiveReader(unittest.TestCase):
                          ('rocketchat', 'rocketchat_uploads.chunks'): chunks})
         for compress in (False, True):
             arc = rc._Archive(self._write(f'g{compress}.archive', data, compress))  # pylint: disable=protected-access
-            got = arc.media_bytes('rocketchat', ['f1', 'f2', 'f3'])
-            self.assertEqual(got, {'f1': b'abcdef', 'f2': None, 'f3': None})
+            got = dict(arc.iter_media('rocketchat', ['f1', 'f2', 'f3']))
+            self.assertEqual(got, {'f1': b'abcdef'})
+
+    def test_chunks_without_a_files_record_are_not_reported(self):
+        # A cut-off archive can hold a file's chunks but not its .files record (and length).
+        chunks = [{'_id': 'c1', 'files_id': 'f1', 'n': 0, 'data': b'abc'}]
+        data = _archive({('rocketchat', 'rocketchat_uploads.chunks'): chunks})
+        arc = rc._Archive(self._write('nofiles.archive', data))  # pylint: disable=protected-access
+        self.assertEqual(dict(arc.iter_media('rocketchat', ['f1'])), {})
+
+    def test_an_element_that_does_not_advance_raises(self):
+        # 11-byte document: string element, empty key, length -6, which would point back
+        # at the same element forever.
+        crafted = struct.pack('<i', 11) + b'\x02\x00' + struct.pack('<i', -6) + b'\x00'
+        self.assertEqual(len(crafted), 11)
+        with self.assertRaises(rc.BsonError):
+            rc._decode_doc(crafted)  # pylint: disable=protected-access
+        archive = struct.pack('<I', rc._MAGIC) + crafted  # pylint: disable=protected-access
+        arc = rc._Archive(self._write('hang.archive', archive))  # pylint: disable=protected-access
+        self.assertFalse(arc.ok)
+        self.assertNotEqual(arc.error, '')
 
     def test_dates_before_1970_convert(self):
         self.assertEqual(rc._dt(rc.BsonDate(-1000)),  # pylint: disable=protected-access

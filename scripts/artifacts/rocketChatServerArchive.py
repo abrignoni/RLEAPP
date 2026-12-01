@@ -75,23 +75,27 @@ __artifacts_v2__ = {
             ' to, and Thread Replies is tcount on that parent. Reactions lists each emoji with the '
             'usernames under it. Pinned shows yes for a stored pinned true. Starred By lists the '
             'users in starred, resolved through users; Mentions lists mentions[].username. '
-            'Attachment lists the names in file and files. Media is the file itself, read from the '
-            'GridFS bucket rocketchat_uploads (the .files and .chunks collections) by the file _id '
-            'the message records, which is also the _id of the rocketchat_uploads record and of the '
-            'GridFS file in the sample. A file is only in the archive when the server stored uploads'
-            ' in GridFS, the default (FileUpload_Storage_Type, apps/meteor/server/settings/file-'
-            'upload.ts line 89); a FileSystem or AmazonS3 store leaves Media blank. Deleting a '
-            'message with a file removed the upload record and the file outright: in the sample the '
-            'deleted photo message is in the trash with its Attachment name, and its Media is blank.'
-            " Room is the room's fname, then name, then for a direct message the usernames of its "
-            'members, looked up in rocketchat_room and in the trash. The 2 files shown in the sample'
-            ' are byte for byte the files that were uploaded. In the sample 24 live and 5 deleted '
-            'message rows: a text message and a photo message deleted by their senders, the only '
-            'message of a room that was then deleted, and the direct message and the general channel'
-            ' join message of a user who was then deleted. No encrypted room was in the sample. The '
-            'typings give an end-to-end encrypted message the type e2e and a content.ciphertext '
-            'field (IMessage/IMessage.ts lines 124, 242 and 378); how such a message shows here was '
-            'not exercised.'
+            'Attachment lists the names in file and files. Media is the file itself, its type '
+            'detected from its bytes, read from the GridFS bucket rocketchat_uploads (the .files and'
+            ' .chunks collections) by the file _id the message records, which is also the _id of the'
+            ' rocketchat_uploads record and of the GridFS file in the sample. A file is only in the '
+            'archive when the server stored uploads in GridFS, the default (FileUpload_Storage_Type,'
+            ' apps/meteor/server/settings/file-upload.ts line 89); a FileSystem or AmazonS3 store '
+            'leaves Media blank. Deleting a message with a file removed the upload record and the '
+            'file outright: in the sample the deleted photo message is in the trash with its '
+            "Attachment name, and its Media is blank. Room is the room's fname, then name, then for "
+            'a direct message the usernames of its members, looked up in rocketchat_room and in the '
+            'trash. The 2 files shown in the sample are byte for byte the files that were uploaded. '
+            'In the sample 24 live and 5 deleted message rows: a text message and a photo message '
+            'deleted by their senders, the only message of a room that was then deleted, and the '
+            'direct message and the general channel join message of a user who was then deleted. No '
+            'encrypted room was in the sample. The typings give an end-to-end encrypted message the '
+            'type e2e and a content.ciphertext field (IMessage/IMessage.ts lines 124, 242 and 378); '
+            "how such a message shows here was not exercised. Archive is the archive's path in the "
+            'extraction, with the database name in brackets when it is not rocketchat; it keeps rows'
+            ' from several archives apart. Archive held one value on every row of the sample. '
+            'Conversation Key is Archive and Room ID together; the conversation view groups by it, '
+            'so one room found in two archives shows as two conversations.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 29 rows (24 live, 5 deleted)',
@@ -102,7 +106,7 @@ __artifacts_v2__ = {
         'artifact_icon': 'messages',
         'data_views': {
             'conversation': {
-                'conversationDiscriminatorColumn': 'Room ID',
+                'conversationDiscriminatorColumn': 'Conversation Key',
                 'conversationLabelColumn': 'Room',
                 'timeColumn': 'Sent',
                 'senderColumn': 'Sender',
@@ -172,7 +176,9 @@ __artifacts_v2__ = {
             'so it is blank on every row. In the sample 6 live rooms (the default general channel, a'
             ' channel, a discussion, a private group, a direct message and a group direct message) '
             'and 2 deleted ones: a channel deleted by its owner and the direct message of a deleted '
-            'user.'
+            "user. Archive is the archive's path in the extraction, with the database name in "
+            'brackets when it is not rocketchat; it keeps rows from several archives apart. Archive '
+            'held one value on every row of the sample.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 8 rows (6 live, 2 deleted)',
@@ -243,7 +249,9 @@ __artifacts_v2__ = {
             '21). Alert and Open (lines 20 and 15) show yes for a stored true; Open held yes on '
             'every row of the sample. Roles lists roles (line 42), such as owner. Room is resolved '
             "as in Rocket.Chat Server - Messages, falling back to the subscription's own fname and "
-            'name.'
+            "name. Archive is the archive's path in the extraction, with the database name in "
+            'brackets when it is not rocketchat; it keeps rows from several archives apart. Archive '
+            'held one value on every row of the sample.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 20 rows (14 live, 6 removed)',
@@ -308,7 +316,9 @@ __artifacts_v2__ = {
             ' sample only the two accounts created at setup carry it, 0 on both. The services field '
             'is not reported: it holds the password hash and login tokens. In the sample 5 live '
             "users (rocket.cat, the admin and three users) and 1 deleted user; the deleted user's "
-            'trash row keeps its username, name, email and roles.'
+            "trash row keeps its username, name, email and roles. Archive is the archive's path in "
+            'the extraction, with the database name in brackets when it is not rocketchat; it keeps '
+            'rows from several archives apart. Archive held one value on every row of the sample.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 6 rows (5 live, 1 deleted)',
@@ -360,14 +370,18 @@ __artifacts_v2__ = {
             'Description are name, type, size and description as stored. Stored In is store, the '
             'upload store that holds the bytes: GridFS:Uploads in the sample. Media is the file '
             'assembled from rocketchat_uploads.chunks in chunk order, checked against the length in '
-            'rocketchat_uploads.files; a file with no chunks, a gap in its chunk numbers, or chunks '
-            'that do not add up to that length is logged and left blank. Media is blank when the '
-            'store is not GridFS, because the bytes are then outside the database. Upload records '
-            'are not copied to the trash: the server builds the uploads model without it '
+            'rocketchat_uploads.files, with its type detected from its bytes (Type is the type the '
+            'server stored); a file with no .files record, no chunks, a gap in its chunk numbers, or'
+            ' chunks that do not add up to that length is logged and left blank, so a file cut off '
+            'by a truncated archive is not shown as whole. Media is blank when the store is not '
+            'GridFS, because the bytes are then outside the database. Upload records are not copied '
+            'to the trash: the server builds the uploads model without it '
             '(apps/meteor/server/models.ts line 165). In the sample the upload of the deleted '
             'message is gone from rocketchat_uploads and from the GridFS bucket and is not in the '
             'trash, so 2 of the 3 uploads made are here, and both files are byte for byte the files '
-            'uploaded.'
+            "uploaded. Archive is the archive's path in the extraction, with the database name in "
+            'brackets when it is not rocketchat; it keeps rows from several archives apart. Archive '
+            'held one value on every row of the sample.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 2 rows',
@@ -424,7 +438,10 @@ __artifacts_v2__ = {
             'address the script called, and Type held session on every row. In the sample 5 rows of '
             'type session, one per login the script made, and Last Activity, Logout, Closed and '
             "Device are blank on every row. The script logged in over the REST API with Python's "
-            'urllib and never logged out. The session id and login token are not reported.'
+            'urllib and never logged out. The session id and login token are not reported. Archive '
+            "is the archive's path in the extraction, with the database name in brackets when it is "
+            'not rocketchat; it keeps rows from several archives apart. Archive held one value on '
+            'every row of the sample.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 5 rows',
@@ -485,12 +502,12 @@ __artifacts_v2__ = {
             'admin.system.version. In the gzip archive, taken with --db rocketchat, Database held '
             'one value on every row. So in each run Complete held yes and Checksum held match on '
             'every row, and Archive, Server Version and Tool Version held one value on every row, '
-            'because each run read one archive; Archive is the file name without its folder. Parsed '
-            'By names the artifact that reports the collection; the rest are not reported, among '
-            'them rocketchat_settings (server configuration, 860 documents), rocketchat_permissions '
-            'and rocketchat_roles (access rules), the rocketchat_avatars bucket (profile pictures), '
-            'and the livechat, federation, cron, statistics and migration collections, which are '
-            'configuration or bookkeeping or were empty in the sample.'
+            "because each run read one archive; Archive is the archive's path in the extraction. "
+            'Parsed By names the artifact that reports the collection; the rest are not reported, '
+            'among them rocketchat_settings (server configuration, 860 documents), '
+            'rocketchat_permissions and rocketchat_roles (access rules), the rocketchat_avatars '
+            'bucket (profile pictures), and the livechat, federation, cron, statistics and migration'
+            ' collections, which are configuration or bookkeeping or were empty in the sample.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 85 rows (84 rocketchat, 1 admin)',
@@ -557,8 +574,14 @@ def _decode_doc(buf, pos=0, as_array=False):
     p = pos + 4
     while p < end - 1:
         etype = buf[p]
-        key, p = _cstring(buf, p + 1)
-        value, p = _decode_value(buf, p, etype)
+        start = p
+        try:
+            key, p = _cstring(buf, p + 1)
+            value, p = _decode_value(buf, p, etype)
+        except (IndexError, struct.error) as ex:
+            raise BsonError(f'element runs past the buffer: {ex}') from ex
+        if not start < p <= end - 1:
+            raise BsonError(f'element at offset {start} does not end inside its document')
         if as_array:
             out.append(value)
         else:
@@ -571,6 +594,8 @@ def _decode_value(buf, p, etype):  # pylint: disable=too-many-return-statements,
         return struct.unpack_from('<d', buf, p)[0], p + 8
     if etype in (0x02, 0x0D, 0x0E):
         n = struct.unpack_from('<i', buf, p)[0]
+        if n < 1:
+            raise BsonError(f'bad string length {n}')
         return buf[p + 4:p + 3 + n].decode('utf-8', 'replace'), p + 4 + n
     if etype == 0x03:
         return _decode_doc(buf, p)
@@ -578,6 +603,8 @@ def _decode_value(buf, p, etype):  # pylint: disable=too-many-return-statements,
         return _decode_doc(buf, p, as_array=True)
     if etype == 0x05:
         n = struct.unpack_from('<i', buf, p)[0]
+        if n < 0:
+            raise BsonError(f'bad binary length {n}')
         return bytes(buf[p + 5:p + 5 + n]), p + 5 + n
     if etype in (0x06, 0x0A, 0x7F, 0xFF):
         return None, p
@@ -593,9 +620,13 @@ def _decode_value(buf, p, etype):  # pylint: disable=too-many-return-statements,
         return f'/{pattern}/{flags}', p
     if etype == 0x0C:
         n = struct.unpack_from('<i', buf, p)[0]
+        if n < 1:
+            raise BsonError(f'bad string length {n}')
         return buf[p + 4:p + 3 + n].decode('utf-8', 'replace'), p + 4 + n + 12
     if etype == 0x0F:
         n = struct.unpack_from('<i', buf, p)[0]
+        if n < 14:
+            raise BsonError(f'bad code-with-scope length {n}')
         return '(code with scope)', p + n
     if etype == 0x10:
         return struct.unpack_from('<i', buf, p)[0], p + 4
@@ -676,7 +707,6 @@ class _Archive:  # pylint: disable=too-many-instance-attributes
         self.docs = {}       # (db, coll) -> list of documents
         self.chunks = {}     # (db, files_id) -> list of (n, offset, length)
         self.error = ''
-        self._media = {}     # (db, files_id) -> bytes or None
         self._read()
 
     def _read_doc_or_term(self, stream):
@@ -768,45 +798,55 @@ class _Archive:  # pylint: disable=too-many-instance-attributes
             self.chunks.setdefault((db, str(files_id)), []).append(
                 (doc.get('n', 0), start, len(data)))
 
-    def media_bytes(self, db, files_ids):
-        """Assemble GridFS files of the uploads bucket; returns {files_id: bytes or None}."""
-        wanted = [f for f in files_ids if (db, f) not in self._media]
-        reads = []
-        for f in wanted:
+    def iter_media(self, db, files_ids):
+        """Yield (files_id, bytes) for each GridFS file of the uploads bucket that is whole.
+
+        Reads the chunks of all the requested files in one forward pass over the archive and
+        hands each file over as soon as its last chunk is read, so nothing is kept afterwards.
+        A file is whole only when its .files record is in the archive, its chunk numbers run
+        0..n-1 with no gap, and their bytes add up to the length that record gives.
+        """
+        lengths = {str(d.get('_id')): d.get('length')
+                   for d in self.docs.get((db, _BUCKET + '.files'), [])}
+        reads, remaining = [], {}
+        for f in dict.fromkeys(files_ids):
             found = self.chunks.get((db, f), [])
+            if not isinstance(lengths.get(f), int):
+                logfunc(f'Rocket.Chat archive: GridFS file {f} has no .files record with a length; '
+                        'not reported')
+                continue
             if not found:
                 logfunc(f'Rocket.Chat archive: GridFS file {f} has no chunks in the archive')
-            for n, off, length in found:
-                reads.append((off, length, f, n))
-            self._media[(db, f)] = None
-        if reads:
-            reads.sort()
-            parts = {}
-            raw, _ = _open_stream(self.path)
-            try:
-                for off, length, f, n in reads:  # forward seeks only
-                    raw.seek(off)
-                    doc = _decode_doc(raw.read(length))[0]
-                    parts.setdefault(f, []).append((n, doc.get('data') or b''))
-            except (BsonError, struct.error, ValueError, OSError, EOFError) as ex:
-                logfunc(f'Rocket.Chat archive: reading GridFS chunks failed: {ex}')
-                parts = {}
-            finally:
-                raw.close()
-            lengths = {str(d.get('_id')): d.get('length')
-                       for d in self.docs.get((db, _BUCKET + '.files'), [])}
-            for f, pieces in parts.items():
-                pieces.sort(key=lambda t: t[0])
-                if [n for n, _ in pieces] != list(range(len(pieces))):
-                    logfunc(f'Rocket.Chat archive: GridFS file {f} has missing chunks')
+                continue
+            remaining[f] = len(found)
+            reads.extend((off, length, f, n) for n, off, length in found)
+        if not reads:
+            return
+        reads.sort()
+        parts = {}
+        raw, _ = _open_stream(self.path)
+        try:
+            for off, length, f, n in reads:  # forward seeks only
+                raw.seek(off)
+                doc = _decode_doc(raw.read(length))[0]
+                parts.setdefault(f, []).append((n, doc.get('data') or b''))
+                remaining[f] -= 1
+                if remaining[f]:
+                    continue
+                pieces = sorted(parts.pop(f), key=lambda t: t[0])
+                if [k for k, _ in pieces] != list(range(len(pieces))):
+                    logfunc(f'Rocket.Chat archive: GridFS file {f} has missing chunks; not reported')
                     continue
                 data = b''.join(d for _, d in pieces)
-                if lengths.get(f) is not None and lengths[f] != len(data):
-                    logfunc(f'Rocket.Chat archive: GridFS file {f} is {len(data)} bytes, '
-                            f'its record says {lengths[f]}')
+                if lengths[f] != len(data):
+                    logfunc(f'Rocket.Chat archive: GridFS file {f} is {len(data)} bytes, its '
+                            f'record says {lengths[f]}; not reported')
                     continue
-                self._media[(db, f)] = data
-        return {f: self._media.get((db, f)) for f in files_ids}
+                yield f, data
+        except (BsonError, struct.error, ValueError, OSError, EOFError) as ex:
+            logfunc(f'Rocket.Chat archive: reading GridFS chunks failed: {ex}')
+        finally:
+            raw.close()
 
     def rc_databases(self):
         dbs = sorted({db for (db, coll) in self.namespaces if coll.startswith('rocketchat_')})
@@ -910,13 +950,27 @@ def _source(archives, context):
     return '\n'.join(context.get_relative_path(a.path) for a in archives)
 
 
-def _media_ref(arc, db, file_id, name, ctype):
-    if not file_id:
-        return ''
-    data = arc.media_bytes(db, [file_id]).get(file_id)
-    if not data:
-        return ''
-    return check_in_embedded_media(arc.path, data, name or file_id, force_type=ctype or None) or ''
+def _message_files(m):
+    files = [f for f in (m.get('files') or []) if isinstance(f, dict)]
+    head = m.get('file')
+    if isinstance(head, dict) and not any(f.get('_id') == head.get('_id') for f in files):
+        files.insert(0, head)
+    return files
+
+
+def _media_refs(arc, db, names):
+    """Check in every whole GridFS file named in names ({files_id: file name}); {files_id: ref}."""
+    refs = {}
+    for fid, data in arc.iter_media(db, list(names)):
+        ref = check_in_embedded_media(arc.path, data, names[fid] or fid)
+        if ref:
+            refs[fid] = ref
+    return refs
+
+
+def _archive_label(arc, db, context):
+    label = context.get_relative_path(arc.path)
+    return label if db == 'rocketchat' else f'{label} ({db})'
 
 
 # ---------------------------------------------------------------- artifacts
@@ -928,22 +982,22 @@ def rocketChatServerMessages(context):  # pylint: disable=too-many-locals
     for arc in archives:
         for db in arc.rc_databases():
             lk = _Lookups(arc, db)
+            label = _archive_label(arc, db, context)
             uploads = {str(u.get('_id')): u for u in arc.get(db, 'rocketchat_uploads')}
-            for origin, m in _with_trash(arc, db, 'rocketchat_message', 'message', lk):
+            messages = list(_with_trash(arc, db, 'rocketchat_message', 'message', lk))
+            wanted = {}
+            for _, m in messages:
+                for f in _message_files(m):
+                    fid = str(f.get('_id', ''))
+                    if str(uploads.get(fid, {}).get('store', 'GridFS')).startswith('GridFS'):
+                        wanted[fid] = f.get('name', '')
+            refs = _media_refs(arc, db, wanted)
+            for origin, m in messages:
                 rid = m.get('rid', '')
                 user = m.get('u') or {}
-                files = list(m.get('files') or [])
-                if m.get('file') and not any(f.get('_id') == m['file'].get('_id') for f in files):
-                    files.insert(0, m['file'])
-                media, names = [], []
-                for f in files:
-                    fid = str(f.get('_id', ''))
-                    names.append(f.get('name', '') or fid)
-                    up = uploads.get(fid, {})
-                    if str(up.get('store', 'GridFS')).startswith('GridFS'):
-                        ref = _media_ref(arc, db, fid, f.get('name'), f.get('type'))
-                        if ref:
-                            media.append(ref)
+                files = _message_files(m)
+                names = [f.get('name', '') or str(f.get('_id', '')) for f in files]
+                media = [refs[str(f.get('_id', ''))] for f in files if str(f.get('_id', '')) in refs]
                 reactions = '; '.join(
                     f"{emoji}: {', '.join(str(u) for u in (r or {}).get('usernames', []))}"
                     for emoji, r in (m.get('reactions') or {}).items())
@@ -961,13 +1015,14 @@ def rocketChatServerMessages(context):  # pylint: disable=too-many-locals
                     m.get('tmid', ''), _text(m.get('tcount')), reactions,
                     _yes(m.get('pinned')), starred, mentions,
                     (m.get('editedBy') or {}).get('username', ''),
-                    origin, str(m.get('_id', '')), rid,
+                    origin, str(m.get('_id', '')), rid, label, f'{label} | {rid}',
                 ))
     data_headers = (
         ('Sent', 'datetime'), ('Edited', 'datetime'), ('Deleted', 'datetime'),
         'Sender', 'Room', 'Message', ('Media', 'media'), 'Room Type', 'Sender Name',
         'Attachment', 'Message Type', 'Thread Parent', 'Thread Replies', 'Reactions', 'Pinned',
         'Starred By', 'Mentions', 'Edited By', 'Record Origin', 'Message ID', 'Room ID',
+        'Archive', 'Conversation Key',
     )
     return data_headers, data_list, _source(archives, context)
 
@@ -979,6 +1034,7 @@ def rocketChatServerRooms(context):
     for arc in archives:
         for db in arc.rc_databases():
             lk = _Lookups(arc, db)
+            label = _archive_label(arc, db, context)
             for origin, r in _with_trash(arc, db, 'rocketchat_room', 'room', lk):
                 data_list.append((
                     _dt(r.get('ts')), _dt(r.get('lm')), _dt(r.get('_deletedAt')),
@@ -988,13 +1044,13 @@ def rocketChatServerRooms(context):
                     _text(r.get('usersCount')), _text(r.get('msgs')),
                     _text(r.get('topic')), _text(r.get('description')),
                     lk.room_label(r['prid']) if r.get('prid') else '',
-                    _yes(r.get('ro')), origin, str(r.get('_id', '')),
+                    _yes(r.get('ro')), origin, str(r.get('_id', '')), label,
                 ))
     data_headers = (
         ('Created', 'datetime'), ('Last Message', 'datetime'), ('Deleted', 'datetime'),
         'Name', 'Display Name', 'Room Type', 'Creator', 'Members', ('Users', 'number'),
         ('Messages', 'number'), 'Topic', 'Description', 'Parent Room', 'Read Only',
-        'Record Origin', 'Room ID',
+        'Record Origin', 'Room ID', 'Archive',
     )
     return data_headers, data_list, _source(archives, context)
 
@@ -1006,6 +1062,7 @@ def rocketChatServerMemberships(context):
     for arc in archives:
         for db in arc.rc_databases():
             lk = _Lookups(arc, db)
+            label = _archive_label(arc, db, context)
             for origin, s in _with_trash(arc, db, 'rocketchat_subscription', 'subscription', lk):
                 rid = s.get('rid', '')
                 data_list.append((
@@ -1014,12 +1071,12 @@ def rocketChatServerMemberships(context):
                     lk.room_label(rid, fallback=s), lk.room_type(rid, s.get('t', '')),
                     _text(s.get('unread')), _yes(s.get('alert')), _yes(s.get('open')),
                     ', '.join(str(x) for x in (s.get('roles') or [])),
-                    origin, rid, str(s.get('_id', '')),
+                    origin, rid, str(s.get('_id', '')), label,
                 ))
     data_headers = (
         ('Joined', 'datetime'), ('Last Seen', 'datetime'), ('Removed', 'datetime'),
         'User', 'Room', 'Room Type', ('Unread', 'number'), 'Alert', 'Open', 'Roles',
-        'Record Origin', 'Room ID', 'Subscription ID',
+        'Record Origin', 'Room ID', 'Subscription ID', 'Archive',
     )
     return data_headers, data_list, _source(archives, context)
 
@@ -1031,6 +1088,7 @@ def rocketChatServerUsers(context):
     for arc in archives:
         for db in arc.rc_databases():
             lk = _Lookups(arc, db)
+            label = _archive_label(arc, db, context)
             for origin, u in _with_trash(arc, db, 'users', 'users', lk):
                 emails = ', '.join(
                     f"{e.get('address', '')}{' (verified)' if e.get('verified') else ''}"
@@ -1043,12 +1101,12 @@ def rocketChatServerUsers(context):
                     ', '.join(str(x) for x in (u.get('roles') or [])),
                     'yes' if active is True else ('no' if active is False else ''),
                     u.get('type', ''), _text(u.get('utcOffset')),
-                    origin, str(u.get('_id', '')),
+                    origin, str(u.get('_id', '')), label,
                 ))
     data_headers = (
         ('Created', 'datetime'), ('Last Login', 'datetime'), ('Deleted', 'datetime'),
         'Username', 'Name', 'Emails', 'Status', 'Status Text', 'Roles', 'Active', 'Type',
-        'UTC Offset', 'Record Origin', 'User ID',
+        'UTC Offset', 'Record Origin', 'User ID', 'Archive',
     )
     return data_headers, data_list, _source(archives, context)
 
@@ -1060,33 +1118,34 @@ def rocketChatServerUploads(context):  # pylint: disable=too-many-locals
     for arc in archives:
         for db in arc.rc_databases():
             lk = _Lookups(arc, db)
-            named = set()
-            for up in arc.get(db, 'rocketchat_uploads'):
+            label = _archive_label(arc, db, context)
+            records = arc.get(db, 'rocketchat_uploads')
+            named = {str(up.get('_id', '')) for up in records}
+            orphans = [gf for gf in arc.get(db, _BUCKET + '.files')
+                       if str(gf.get('_id', '')) not in named]
+            wanted = {str(up.get('_id', '')): up.get('name', '') for up in records
+                      if str(up.get('store', '')).startswith('GridFS')}
+            wanted.update({str(gf.get('_id', '')): gf.get('filename', '') for gf in orphans})
+            refs = _media_refs(arc, db, wanted)
+            for up in records:
                 fid = str(up.get('_id', ''))
-                named.add(fid)
-                store = str(up.get('store', ''))
-                media = ''
-                if store.startswith('GridFS'):
-                    media = _media_ref(arc, db, fid, up.get('name'), up.get('type'))
                 data_list.append((
                     _dt(up.get('uploadedAt')), lk.username(up.get('userId')),
                     lk.room_label(up.get('rid', '')), up.get('name', ''), up.get('type', ''),
-                    _text(up.get('size')), _text(up.get('description')), media, store,
-                    _ORIGIN_LIVE, fid, up.get('rid', ''),
+                    _text(up.get('size')), _text(up.get('description')), refs.get(fid, ''),
+                    str(up.get('store', '')), _ORIGIN_LIVE, fid, up.get('rid', ''), label,
                 ))
-            for gf in arc.get(db, _BUCKET + '.files'):
+            for gf in orphans:
                 fid = str(gf.get('_id', ''))
-                if fid in named:
-                    continue
                 data_list.append((
                     _dt(gf.get('uploadDate')), '', '', gf.get('filename', ''),
-                    gf.get('contentType', ''), _text(gf.get('length')), '',
-                    _media_ref(arc, db, fid, gf.get('filename'), gf.get('contentType')),
-                    'GridFS', 'GridFS only', fid, '',
+                    gf.get('contentType', ''), _text(gf.get('length')), '', refs.get(fid, ''),
+                    'GridFS', 'GridFS only', fid, '', label,
                 ))
     data_headers = (
         ('Uploaded', 'datetime'), 'Uploader', 'Room', 'File Name', 'Type', ('Size', 'number'),
         'Description', ('Media', 'media'), 'Stored In', 'Record Origin', 'File ID', 'Room ID',
+        'Archive',
     )
     return data_headers, data_list, _source(archives, context)
 
@@ -1098,6 +1157,7 @@ def rocketChatServerLogins(context):
     for arc in archives:
         for db in arc.rc_databases():
             lk = _Lookups(arc, db)
+            label = _archive_label(arc, db, context)
             for s in arc.get(db, 'rocketchat_sessions'):
                 dev = s.get('device') or {}
                 device = ' '.join(str(x) for x in (dev.get('name'), dev.get('version'),
@@ -1105,11 +1165,11 @@ def rocketChatServerLogins(context):
                 data_list.append((
                     _dt(s.get('loginAt')), _dt(s.get('lastActivityAt')), _dt(s.get('logoutAt')),
                     _dt(s.get('closedAt')), lk.username(s.get('userId')),
-                    s.get('ip', ''), s.get('host', ''), device, s.get('type', ''),
+                    s.get('ip', ''), s.get('host', ''), device, s.get('type', ''), label,
                 ))
     data_headers = (
         ('Login', 'datetime'), ('Last Activity', 'datetime'), ('Logout', 'datetime'),
-        ('Closed', 'datetime'), 'User', 'IP', 'Host', 'Device', 'Type',
+        ('Closed', 'datetime'), 'User', 'IP', 'Host', 'Device', 'Type', 'Archive',
     )
     return data_headers, data_list, _source(archives, context)
 
@@ -1127,7 +1187,7 @@ def rocketChatServerArchiveContents(context):
             else:
                 check = 'match' if ns.crc == ns.crc_expected else 'mismatch'
             data_list.append((
-                os.path.basename(arc.path), db, coll, ns.docs, ns.bytes,
+                context.get_relative_path(arc.path), db, coll, ns.docs, ns.bytes,
                 'yes' if ns.complete else 'no', check, _PARSED_BY.get(coll, ''),
                 arc.header.get('server_version', ''), arc.header.get('tool_version', ''),
             ))
