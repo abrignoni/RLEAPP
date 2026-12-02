@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If RLEAPP helped your research, training or product, please cite it as below."
+type: software
+title: "RLEAPP: Returns, Logs, Events and Protobuf Parser"
+authors:
+  - given-names: Alexis
+    family-names: Brignoni
+  - name: "RLEAPP contributors"
+repository-code: "https://github.com/abrignoni/RLEAPP"
+license: MIT
+keywords:
+  - "digital forensics"
+  - "DFIR"
+  - "service provider returns"
