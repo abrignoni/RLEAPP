@@ -586,6 +586,150 @@ __artifacts_v2__ = {
         'output_types': 'standard',
         'artifact_icon': 'login',
     },
+    'rocketChatServerEvents': {
+        'name': 'Rocket.Chat Server - Server Events',
+        'description': (
+            'Events a Rocket.Chat server recorded in its server events collection, from a database '
+            'backup (mongodump archive): logins, failed logins and setting changes, with the time, '
+            'the user, the address the server recorded, and for a setting change who or what changed'
+            ' which setting from what value to what. Other event types in the collection are listed '
+            'too.'
+        ),
+        'author': '@AlexisBrignoni, Claude',
+        'creation_date': '2026-12-01',
+        'last_update_date': '2026-12-01',
+        'requirements': 'none',
+        'category': 'Rocket.Chat',
+        'notes': (
+            'Reads a mongodump archive: the file written by mongodump --archive, which the '
+            'Rocket.Chat documentation uses to back up a Docker deployment (deploy-with-docker-and-'
+            'docker-compose.md line 287 in RocketChat/docs at '
+            '22db3da53e494fd5b89e0278047256f8de6f6f3c). The format is specified in '
+            'common/archive/spec.md of mongodb/mongo-tools at '
+            'f296d16ddf1db370a9c4ade8387e8c175f248e2c: a magic number, a header, the list of '
+            "collections, then each collection's documents in segments, each collection closed by an"
+            ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
+            " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
+            'other file matched by the pattern is skipped and logged. Only files named *.archive or '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
+            'Rocket.Chat collections is read. Collection names follow packages/models/src '
+            '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
+            'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
+            'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
+            'dates, which MongoDB stores as milliseconds since 1970 in UTC. The samples are one '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at three '
+            'points. Round 1 followed a scripted session through the REST API (corpus keys '
+            'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
+            '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
+            'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
+            'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
+            'Round 3 followed one deleted text message and one deleted photo message with edit '
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 1 and 2'
+            ' were each dumped as a plain and a gzip archive. Row counts below name their round.'
+            ' One row per document of rocketchat_server_events, the collection the ServerEvents '
+            'model names server_events (packages/models/src/models/ServerEvents.ts line 16 in '
+            'RocketChat/Rocket.Chat at 756135f4a99535b1bbc1f7e3779a1035dbd20450, the 9.0.0 tag, the '
+            "version of the sample's server; the fields follow packages/core-typings/src/"
+            'IServerEvent.ts lines 15 to 53 there, and every path below is at that commit). Rows are'
+            ' in time order within each archive. Time is ts. Event is t as stored. In 9.0.0 the '
+            'writers found in the server code are login and failed-login-attempt '
+            '(apps/meteor/server/lib/auth/restrictLoginAttempts.ts lines 147 to 173), '
+            'settings.changed (apps/meteor/server/settings/lib/auditedSettingUpdates.ts), '
+            'user.changed (apps/meteor/server/lib/auditServerEvents/userChanged.ts) and, from the '
+            'enterprise ABAC package, events named abac.* (ee/packages/abac/src/audit.ts); other parts'
+            ' of the repository were not searched. Login and failed-login-attempt rows are written '
+            'only while the setting Block_Multiple_Failed_Logins_Enabled is on '
+            '(apps/meteor/server/hooks/auth/login.ts lines 11 to 30), which it is by default '
+            '(apps/meteor/server/settings/accounts.ts line 101), and a failed login whose error is '
+            'totp-required or error-login-blocked-for-user, or that carries no error code, is not '
+            'written (login.ts lines 9 and 15). So a server with no login rows may still have had '
+            'logins. User and User ID are u.username and u._id. For an event by a user, the audit '
+            'writer copies the acting user into u (ServerEvents.ts lines 101 to 115). When u has no '
+            'username, User falls back to actor.username, and when u has no _id, User ID falls back '
+            'to actor._id, for a user actor only. For a failed login the writer takes the username '
+            'from the matched user, or else from the username field of the login request '
+            '(restrictLoginAttempts.ts lines 148 to 151), so an attempt on an account that does not '
+            'exist would show the username sent in the request, when one was sent, with no User ID; '
+            'that case was not in the sample. IP is ip: for a login, the connection\'s client address'
+            ' or else its x-real-ip header (apps/meteor/server/lib/getClientAddress.ts lines 3 to '
+            '11); for an event by a user, the address the caller put in actor.ip, which the writer '
+            'copies into ip and which is not reported separately. The audit writer stores 0.0.0.0 '
+            'when there is no user address (ServerEvents.ts lines 112 and 113), and the ABAC events '
+            'pass 0.0.0.0 for a user too (audit.ts line 47 and after); IP is left blank for 0.0.0.0, '
+            'as it is for a stored null. Actor Type is actor.type (user, system or app, with the '
+            "app's id after app), Reason is actor.reason and User Agent is actor.useragent; login "
+            'and failed-login-attempt rows have no actor. For settings.changed, Setting, Previous '
+            'Value and Current Value are the id, previous and current entries of data. Setting is '
+            'the id as stored. The two values are written as JSON, so text is quoted, an empty text '
+            'shows as "", true, false, numbers and null are not quoted, a date shows as its UTC '
+            'time in quotes and binary as quoted hex. The server masks the value of a password '
+            'setting, or of a text or code setting marked secret, before writing it. A value longer '
+            'than eight characters keeps its first three and the rest become asterisks, a shorter '
+            'value becomes all asterisks, and an empty value is left as it is '
+            '(auditedSettingUpdates.ts lines 12 to 40); the report shows the value as stored. A '
+            'settings.changed row is written only where the server changes a setting through those '
+            'audited functions; whether every way of changing a setting does was not established. '
+            'Details holds any other data entries, one key: JSON value per line. That is where '
+            'user.changed (user, user_data and operation, with credentials masked by the server per '
+            'userChanged.ts lines 5 to 18, applied at lines 34 to 122) and abac.* events would go. '
+            'Neither was in the sample, so Details held no value on any row and that path is '
+            'source-verified but unexercised. In round 1 there are 9 rows: 5 login, one per '
+            'scripted REST login, each with the gateway address of the Docker network the server '
+            "container ran on (recorded in the sample's kit), and, before them, 4 settings.changed "
+            'rows by the system actor with a blank IP (stored 0.0.0.0) and Reason updateFingerprint '
+            '(2), updateRestrictionSetting and cacheValueInSettings reset. One of those settings, '
+            'Cloud_Workspace_Supported_Versions_Token, is a secret setting '
+            '(apps/meteor/server/settings/setup-wizard.ts line 1212), and its Current Value is stored'
+            ' masked. No setting was changed by a user in round 1, so User Agent held no value on any'
+            ' of its rows. Round 2 has 31 rows: 23 login, 1 failed-login-attempt and 7 '
+            'settings.changed. Two settings.changed rows are the scripted changes of '
+            'Message_KeepHistory and E2E_Enable from false to true, with Actor Type user, the admin '
+            "account as User, the Docker gateway address as IP and the script's HTTP client (Python "
+            "urllib) as User Agent; the other 5 are the system actor's. The failed-login-attempt row"
+            ' is one test user, with the Docker gateway address, during the web client step. The '
+            'step notes do not record a failed sign-in; the next row is a login by the same user '
+            'about 30 seconds later. Of the 23 logins, 11 have the Docker gateway address, 1 has the '
+            "LAN address of the computer the browser ran on (the sign-in made at the server's LAN "
+            "address directly, recorded in the sample's kit) and 11 have a blank IP (stored null). "
+            'Five of the blank-IP rows follow a login by the same user with an IP 9 to 16 ms '
+            'earlier: after the LAN sign-in and after each of 4 logins with the gateway address made'
+            ' during the browser step, where the step notes record 3 sign-ins through the SSH '
+            'tunnel. The other 6 stand alone. What writes the blank-IP row was not established, so '
+            'one login row is not one sign-in by a person. Round 3 adds 2 login rows, one for each of'
+            ' its 2 scripted logins, with the Docker gateway address. So IP is the address the '
+            'server saw. In the sample, connections made from the Docker host (the scripts and the '
+            "SSH tunnel) show the Docker network's gateway address, the sign-in from another "
+            "computer on the LAN shows that computer's address, and IP can be blank. A reverse proxy"
+            ' was not exercised. The event id and _updatedAt are not reported; _updatedAt was the '
+            'same as ts or 1 ms later on every document in the sample. Archive is the archive\'s '
+            'path in the extraction, with the database name in parentheses when it is not '
+            'rocketchat; it keeps rows from several archives apart. Archive held one value on every '
+            'row of the sample.'
+        ),
+        'sample_data': {
+            'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 9 rows (5 login, 4 settings.changed)',
+            'rocketchat_server_9_0_0_known_data_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 9 rows (5 login, 4 settings.changed)',
+            'rocketchat_server_9_0_0_known_data_r2': (
+                'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 31 rows (23 login, 1 failed-login-attempt, 7 '
+                'settings.changed)'
+            ),
+            'rocketchat_server_9_0_0_known_data_r2_gzip': (
+                'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 31 rows (23 login, 1 failed-login-attempt, 7 '
+                'settings.changed)'
+            ),
+            'rocketchat_server_9_0_0_known_data_r3': (
+                'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 33 rows (25 login, 1 failed-login-attempt, 7 '
+                'settings.changed)'
+            ),
+        },
+        'paths': ('*.archive', '*.archive.gz'),
+        'multiline_columns': ('Details',),
+        'output_types': 'standard',
+        'artifact_icon': 'shield-check',
+    },
     'rocketChatServerArchiveContents': {
         'name': 'Rocket.Chat Server - Archive Contents',
         'description': (
@@ -648,8 +792,7 @@ __artifacts_v2__ = {
             'reported, among them rocketchat_settings (server configuration, 860 documents), '
             'rocketchat_permissions and rocketchat_roles (access rules), the rocketchat_avatars '
             'bucket (profile pictures), usersSessions (presence, empty lists in round 2), '
-            'rocketchat_server_events (9 documents in round 1 and 31 in round 2, among them login '
-            'and failed-login-attempt events; a candidate for its own artifact), and the livechat, '
+            'and the livechat, '
             'federation, cron, statistics and migration collections, which are configuration or '
             'bookkeeping or were empty in the sample.'
         ),
@@ -681,12 +824,14 @@ _CRC_LIMIT = 64 * 1024 * 1024
 _TRASH = 'rocketchat__trash'
 _BUCKET = 'rocketchat_uploads'
 _WANTED = {'rocketchat_message', 'rocketchat_room', 'rocketchat_subscription', 'users',
-           'rocketchat_uploads', 'rocketchat_sessions', _TRASH, _BUCKET + '.files'}
+           'rocketchat_uploads', 'rocketchat_sessions', 'rocketchat_server_events', _TRASH,
+           _BUCKET + '.files'}
 _PARSED_BY = {
     'rocketchat_message': 'Messages', 'rocketchat_room': 'Rooms',
     'rocketchat_subscription': 'Room Memberships', 'users': 'Users',
     'rocketchat_uploads': 'Uploads', _BUCKET + '.files': 'Uploads', _BUCKET + '.chunks': 'Uploads',
     'rocketchat_sessions': 'Logins',
+    'rocketchat_server_events': 'Server Events',
     _TRASH: 'Messages, Rooms, Room Memberships, Users',
 }
 _ROOM_TYPES = {'c': 'public', 'p': 'private', 'd': 'direct message', 'l': 'omnichannel'}
@@ -1335,6 +1480,68 @@ def rocketChatServerLogins(context):
     data_headers = (
         ('Login', 'datetime'), ('Last Activity', 'datetime'), ('Logout', 'datetime'),
         ('Closed', 'datetime'), 'User', 'IP', 'Host', 'Device', 'Type', 'Archive', 'Logout By',
+    )
+    return data_headers, data_list, _source(archives, context)
+
+
+def _plain(value):
+    """A decoded BSON value made JSON-ready: a date as its UTC time, binary as hex."""
+    if isinstance(value, BsonDate):
+        return str(_dt(value))
+    if isinstance(value, bytes):
+        return value.hex()
+    if isinstance(value, dict):
+        return {k: _plain(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_plain(v) for v in value]
+    return value
+
+
+def _json_value(value):
+    """A stored value written as JSON, so text, numbers, true/false and null stay apart."""
+    return json.dumps(_plain(value), ensure_ascii=False, default=str)
+
+
+_SETTING_KEYS = ('id', 'previous', 'current')
+
+
+@artifact_processor
+def rocketChatServerEvents(context):  # pylint: disable=too-many-locals
+    archives = _archives(context)
+    data_list = []
+    for arc in archives:
+        for db in arc.rc_databases():
+            label = _archive_label(arc, db, context)
+            events = arc.get(db, 'rocketchat_server_events')
+            for e in sorted(events, key=lambda d: int(d['ts']) if isinstance(d.get('ts'), BsonDate) else -1):
+                u = e.get('u') if isinstance(e.get('u'), dict) else {}
+                actor = e.get('actor') if isinstance(e.get('actor'), dict) else {}
+                by_user = actor if actor.get('type') == 'user' else {}
+                uid = u.get('_id') or by_user.get('_id') or ''
+                user = u.get('username') or by_user.get('username') or ''
+                ip = e.get('ip')
+                ip = '' if ip in (None, '', '0.0.0.0') else ip
+                actor_type = actor.get('type', '')
+                if actor_type == 'app' and actor.get('_id'):
+                    actor_type = f"app {actor['_id']}"
+                pairs = [d for d in (e.get('data') or []) if isinstance(d, dict) and 'key' in d]
+                setting = previous = current = ''
+                details = pairs
+                if e.get('t') == 'settings.changed':
+                    found = {d['key']: d.get('value') for d in pairs if d['key'] in _SETTING_KEYS}
+                    setting = found.get('id', '')
+                    previous = _json_value(found['previous']) if 'previous' in found else ''
+                    current = _json_value(found['current']) if 'current' in found else ''
+                    details = [d for d in pairs if d['key'] not in _SETTING_KEYS]
+                data_list.append((
+                    _dt(e.get('ts')), e.get('t', ''), user, uid, ip, actor_type,
+                    actor.get('reason', ''), actor.get('useragent', ''), setting, previous, current,
+                    '\n'.join(f"{d['key']}: {_json_value(d.get('value'))}" for d in details),
+                    label,
+                ))
+    data_headers = (
+        ('Time', 'datetime'), 'Event', 'User', 'User ID', 'IP', 'Actor Type', 'Reason',
+        'User Agent', 'Setting', 'Previous Value', 'Current Value', 'Details', 'Archive',
     )
     return data_headers, data_list, _source(archives, context)
 
