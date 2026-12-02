@@ -184,5 +184,133 @@ class RocketChatArchiveReader(unittest.TestCase):
             rc._decode_doc(bad)  # pylint: disable=protected-access
 
 
+class _Context:
+    def __init__(self, path):
+        self.path = path
+
+    def get_files_found(self):
+        return [self.path]
+
+    @staticmethod
+    def get_relative_path(path):
+        return os.path.basename(path)
+
+
+D = rc.BsonDate
+DB = 'rocketchat'
+REPORT_DATA = {
+    (DB, 'users'): [
+        {'_id': 'u1', 'username': 'alice', 'e2e': {'public_key': 'pk', 'private_key': 'sk'}},
+        {'_id': 'u2', 'username': 'bob'},
+    ],
+    (DB, 'rocketchat_room'): [
+        {'_id': 'r1', 'name': 'ops', 't': 'p', 'encrypted': True},
+        {'_id': 'r2', 'name': 'plain', 't': 'c'},
+    ],
+    (DB, 'rocketchat_subscription'): [
+        {'_id': 's1', 'rid': 'r1', 'u': {'_id': 'u1', 'username': 'alice'}, 'E2EKey': 'k'},
+        {'_id': 's2', 'rid': 'r1', 'u': {'_id': 'u2', 'username': 'bob'}, 'E2ESuggestedKey': 'k2'},
+    ],
+    (DB, 'rocketchat_message'): [
+        {'_id': 'm1', 'rid': 'r2', 'msg': 'v2', 'ts': D(1000), 'editedAt': D(3000),
+         'u': {'_id': 'u1', 'username': 'alice'}},
+        {'_id': 'h1', 'rid': 'r2', 'msg': 'v1', 'ts': D(1000), 'editedAt': D(2000),
+         '_hidden': True, 'parent': 'm1', 'u': {'_id': 'u1', 'username': 'alice'}},
+        {'_id': 'm2', 'rid': 'r2', 'msg': 'gone', 'ts': D(4000), '_hidden': True,
+         '_updatedAt': D(5000), 'u': {'_id': 'u1', 'username': 'alice'}},
+        {'_id': 'm3', 'rid': 'r1', 'msg': '', 't': 'e2e', 'ts': D(6000),
+         'content': {'algorithm': 'rc.v2.aes-sha2', 'ciphertext': 'xx'},
+         'u': {'_id': 'u2', 'username': 'bob'}},
+        {'_id': 'm4', 'rid': 'r1', 'msg': '', 'ts': D(7000), 'content': {'ciphertext': 'yy'},
+         'u': {'_id': 'u2', 'username': 'bob'}},
+        {'_id': 'm5', 'rid': 'r2', 'u': {'_id': 'u2', 'username': 'bob'}},
+    ],
+    (DB, 'rocketchat__trash'): [
+        {'_id': 't1', 'rid': 'r2', 'msg': 'trashed', 'ts': D(8000), '_deletedAt': D(9000),
+         '__collection__': 'message', 'u': {'_id': 'u2', 'username': 'bob'}},
+    ],
+    (DB, 'rocketchat_uploads'): [
+        {'_id': 'f1', 'name': 'a.png', 'store': 'GridFS:Uploads', '_hidden': True, 'rid': 'r2'},
+        {'_id': 'f2', 'name': 'b.png', 'store': 'FileSystem:Uploads', 'rid': 'r2'},
+    ],
+    (DB, 'rocketchat_sessions'): [
+        {'_id': 'x1', 'userId': 'u1', 'type': 'session', 'loginAt': D(100), 'logoutAt': D(200),
+         'logoutBy': 'u1', 'device': {'name': 'Chrome', 'version': '1', 'os': {'name': 'Mac OS'}}},
+        {'_id': 'x2', 'userId': 'u2', 'type': 'user_daily'},
+    ],
+}
+
+
+class RocketChatReportRows(unittest.TestCase):
+    """The artifact functions put each value under its header, including when fields are absent."""
+
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        cls.addClassCleanup(directory.cleanup)
+        cls.path = os.path.join(directory.name, 'server.archive')
+        with open(cls.path, 'wb') as f:
+            f.write(_archive(REPORT_DATA))
+
+    def rows(self, name):
+        headers, data, source = getattr(rc, name).__wrapped__(_Context(self.path))
+        self.assertEqual(source, 'server.archive')
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        for row in data:
+            self.assertEqual(len(row), len(names))
+        return [dict(zip(names, row)) for row in data]
+
+    def test_messages_origin_times_and_encryption(self):
+        rows = {r['Message ID']: r for r in self.rows('rocketChatServerMessages')}
+        self.assertEqual(rows['m1']['Record Origin'], 'Live')
+        self.assertEqual(rows['m1']['Version Of'], '')
+        self.assertEqual(rows['h1']['Record Origin'], 'Earlier version (edit history)')
+        self.assertEqual(rows['h1']['Version Of'], 'm1')
+        self.assertEqual(rows['h1']['Message'], 'v1')
+        self.assertEqual(rows['h1']['Edited'], rc._dt(D(2000)))  # pylint: disable=protected-access
+        self.assertEqual(rows['m2']['Record Origin'], 'Deleted (hidden, history kept)')
+        self.assertEqual(rows['m2']['Deleted'], rc._dt(D(5000)))  # pylint: disable=protected-access
+        self.assertEqual(rows['m2']['Version Of'], '')
+        self.assertEqual(rows['t1']['Record Origin'], 'Deleted (rocketchat__trash)')
+        self.assertEqual(rows['t1']['Deleted'], rc._dt(D(9000)))  # pylint: disable=protected-access
+        self.assertEqual(rows['m3']['Encryption'], 'rc.v2.aes-sha2')
+        self.assertEqual(rows['m3']['Message'], '')
+        self.assertEqual(rows['m4']['Encryption'], 'yes')
+        self.assertEqual(rows['m1']['Encryption'], '')
+        self.assertEqual(rows['m5']['Sent'], '')
+        self.assertEqual(rows['m5']['Message'], '')
+        self.assertEqual(rows['m3']['Room'], 'ops')
+        self.assertEqual(rows['m3']['Conversation Key'], 'server.archive | r1')
+
+    def test_rooms_memberships_users_encryption_state(self):
+        rooms = {r['Room ID']: r for r in self.rows('rocketChatServerRooms')}
+        self.assertEqual(rooms['r1']['Encrypted'], 'yes')
+        self.assertEqual(rooms['r2']['Encrypted'], '')
+        subs = {r['Subscription ID']: r for r in self.rows('rocketChatServerMemberships')}
+        self.assertEqual(subs['s1']['Holds Room Key'], 'yes')
+        self.assertEqual(subs['s2']['Holds Room Key'], '')
+        users = {r['User ID']: r for r in self.rows('rocketChatServerUsers')}
+        self.assertEqual(users['u1']['E2EE Keys'], 'yes')
+        self.assertEqual(users['u2']['E2EE Keys'], '')
+        self.assertNotIn('sk', [v for r in users.values() for v in r.values()])
+
+    def test_uploads_hidden_and_other_store(self):
+        ups = {r['File ID']: r for r in self.rows('rocketChatServerUploads')}
+        self.assertEqual(ups['f1']['Record Origin'], 'Deleted (hidden, history kept)')
+        self.assertEqual(ups['f2']['Record Origin'], 'Live')
+        self.assertEqual(ups['f2']['Stored In'], 'FileSystem:Uploads')
+        self.assertEqual(ups['f2']['Media'], '')
+
+    def test_logins_logout_by_and_missing_fields(self):
+        rows = {r['Type']: r for r in self.rows('rocketChatServerLogins')}
+        self.assertEqual(rows['session']['User'], 'alice')
+        self.assertEqual(rows['session']['Logout By'], 'alice')
+        self.assertEqual(rows['session']['Logout'], rc._dt(D(200)))  # pylint: disable=protected-access
+        self.assertEqual(rows['session']['Device'], 'Chrome 1 Mac OS')
+        self.assertEqual(rows['user_daily']['User'], 'bob')
+        self.assertEqual(rows['user_daily']['Logout By'], '')
+        self.assertEqual(rows['user_daily']['Login'], '')
+
+
 if __name__ == '__main__':
     unittest.main()
