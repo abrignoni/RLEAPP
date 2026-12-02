@@ -28,7 +28,9 @@ def _cstr(s):
 def _bson(doc):
     out = b''
     for key, value in doc.items():
-        if isinstance(value, bool):
+        if value is None:
+            out += b'\x0a' + _cstr(key)
+        elif isinstance(value, bool):
             out += b'\x08' + _cstr(key) + (b'\x01' if value else b'\x00')
         elif isinstance(value, rc.BsonDate):
             out += b'\x09' + _cstr(key) + struct.pack('<q', int(value))
@@ -238,6 +240,23 @@ REPORT_DATA = {
          'logoutBy': 'u1', 'device': {'name': 'Chrome', 'version': '1', 'os': {'name': 'Mac OS'}}},
         {'_id': 'x2', 'userId': 'u2', 'type': 'user_daily'},
     ],
+    (DB, 'rocketchat_server_events'): [
+        {'_id': 'e3', 't': 'login', 'ts': D(3000), 'ip': None, 'u': {'_id': 'u1', 'username': 'alice'}},
+        {'_id': 'e1', 't': 'settings.changed', 'ts': D(1000), 'ip': '0.0.0.0',
+         'actor': {'type': 'system', 'reason': 'boot'},
+         'data': [{'key': 'id', 'value': 'Some_Text'}, {'key': 'previous', 'value': ''},
+                  {'key': 'current', 'value': 'abc*****'}]},
+        {'_id': 'e2', 't': 'settings.changed', 'ts': D(2000), 'ip': '10.0.0.5',
+         'actor': {'type': 'user', '_id': 'u2', 'username': 'bob', 'ip': '10.0.0.5', 'useragent': 'UA'},
+         'data': [{'key': 'id', 'value': 'Flag'}, {'key': 'previous', 'value': False},
+                  {'key': 'current', 'value': True}], 'u': {'_id': 'u2', 'username': 'bob'}},
+        {'_id': 'e4', 't': 'failed-login-attempt', 'ts': D(4000), 'ip': '10.0.0.9',
+         'u': {'username': 'nobody'}},
+        {'_id': 'e5', 't': 'user.changed', 'ts': D(5000), 'ip': '0.0.0.0',
+         'actor': {'type': 'app', '_id': 'app1'},
+         'data': [{'key': 'user', 'value': {'_id': 'u1', 'username': 'alice'}},
+                  {'key': 'operation', 'value': {'$set': {'name': 'A', 'at': D(0)}}}]},
+    ],
 }
 
 
@@ -310,6 +329,35 @@ class RocketChatReportRows(unittest.TestCase):
         self.assertEqual(rows['user_daily']['User'], 'bob')
         self.assertEqual(rows['user_daily']['Logout By'], '')
         self.assertEqual(rows['user_daily']['Login'], '')
+
+
+    def test_server_events_values_and_placeholders(self):
+        rows = self.rows('rocketChatServerEvents')
+        self.assertEqual([r['Event'] for r in rows], ['settings.changed', 'settings.changed', 'login',
+                                                      'failed-login-attempt', 'user.changed'])
+        system, user, login, failed, changed = rows
+        self.assertEqual(system['Time'], rc._dt(D(1000)))  # pylint: disable=protected-access
+        self.assertEqual(system['IP'], '')
+        self.assertEqual(system['Actor Type'], 'system')
+        self.assertEqual(system['Reason'], 'boot')
+        self.assertEqual(system['Setting'], 'Some_Text')
+        self.assertEqual(system['Previous Value'], '""')
+        self.assertEqual(system['Current Value'], '"abc*****"')
+        self.assertEqual(system['User'], '')
+        self.assertEqual(user['User'], 'bob')
+        self.assertEqual(user['User ID'], 'u2')
+        self.assertEqual(user['IP'], '10.0.0.5')
+        self.assertEqual(user['User Agent'], 'UA')
+        self.assertEqual((user['Previous Value'], user['Current Value']), ('false', 'true'))
+        self.assertEqual(login['IP'], '')
+        self.assertEqual(login['User'], 'alice')
+        self.assertEqual(login['Actor Type'], '')
+        self.assertEqual((failed['User'], failed['User ID'], failed['IP']), ('nobody', '', '10.0.0.9'))
+        self.assertEqual(changed['Actor Type'], 'app app1')
+        self.assertEqual(changed['Setting'], '')
+        self.assertEqual(changed['Details'],
+                         'user: {"_id": "u1", "username": "alice"}\n'
+                         'operation: {"$set": {"name": "A", "at": "1970-01-01 00:00:00+00:00"}}')
 
 
 if __name__ == '__main__':
