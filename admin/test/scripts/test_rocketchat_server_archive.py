@@ -13,6 +13,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -469,6 +470,34 @@ class RocketChatRound4Rows(unittest.TestCase):
             self.assertFalse(any('SECRET' in str(v) for v in row.values()))
         (msg,) = self.rows('rocketChatServerMessages')
         self.assertEqual(msg['Via Integration'], 'in')
+
+
+    def test_contact_photos_and_error_flag(self):
+        data = dict(R4_DATA)
+        data[(DB, 'rocketchat_avatars')] = [
+            {'_id': 'A1', 'userId': 'u1', 'store': 'GridFS:Avatars', 'contactId': 'c9'}]
+        data[(DB, 'rocketchat_integration_history')] = [
+            {'_id': 'H2', 'integration': {'_id': 'I1'}, 'step': 'x', 'error': True}]
+        path = os.path.join(os.path.dirname(self.path), 'r4b.archive')
+        with open(path, 'wb') as f:
+            f.write(_archive(data))
+        ctx = _Context(path)
+        headers, rows, _ = rc.rocketChatServerIntegrationCalls.__wrapped__(ctx)
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        self.assertEqual(dict(zip(names, rows[0]))['Error'], 'yes (no error message stored)')
+        def fake_refs(_arc, _db, names_, _bucket=None):
+            return {fid: f'REF-{fid}' for fid in names_}
+        with mock.patch.object(rc, '_media_refs', side_effect=fake_refs):
+            headers, rows, _ = rc.rocketChatServerUsers.__wrapped__(ctx)
+            names = [h[0] if isinstance(h, tuple) else h for h in headers]
+            self.assertTrue(all(dict(zip(names, r))['Profile Picture'] == '' for r in rows))
+            data[(DB, 'rocketchat_avatars')] = [{'_id': 'A1', 'userId': 'u1', 'store': 'GridFS:Avatars'}]
+            with open(path, 'wb') as f:
+                f.write(_archive(data))
+            rc._CACHE.clear()  # pylint: disable=protected-access
+            headers, rows, _ = rc.rocketChatServerUsers.__wrapped__(_Context(path))
+            by_user = {dict(zip(names, r))['Username']: dict(zip(names, r)) for r in rows}
+            self.assertEqual(by_user['alice']['Profile Picture'], 'REF-A1')
 
 
 if __name__ == '__main__':

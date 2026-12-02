@@ -90,49 +90,54 @@ __artifacts_v2__ = {
             'row. Sender and Sender Name are u.username and u.name as stored on the message. The '
             'server can rewrite u.username on existing messages (Messages.ts line 1251), so it is '
             'not necessarily the name at sending time. Message is msg. Message Type is t as stored '
-            'and is blank for an ordinary message; in the sample the server wrote uj in the general '
+            'and is blank for an ordinary message; in round 1 the server wrote uj in the general '
             'channel as each of the 4 scripted user accounts was created (each uj row falls within '
             'the request that created that user; users added to field-team when it was created got '
             'none), ul when a user left a room, room_changed_topic and room_changed_description when'
             ' those were set (their msg is the new value), message_pinned for a pin and discussion-'
-            'created for a discussion. Thread Parent is tmid, the Message ID of the message a thread'
-            ' reply belongs to, and Thread Replies is tcount on that parent. Reactions lists each '
-            'emoji with the usernames under it. Pinned shows yes for a stored pinned true. Starred '
-            'By lists the users in starred, resolved through users; Mentions lists '
-            'mentions[].username. Attachment lists the names in file and files. Media is the file '
-            'itself, its type detected from its bytes where it can be (the PNG files were, the text '
-            'file was not), read from the GridFS bucket rocketchat_uploads (the .files and .chunks '
-            'collections) by the file _id the message records, which is also the _id of the '
-            'rocketchat_uploads record and of the GridFS file in the sample. A file is only in the '
-            'archive when the server stored uploads in GridFS, the default (FileUpload_Storage_Type,'
-            ' apps/meteor/server/settings/file-upload.ts line 89); a FileSystem or AmazonS3 store '
-            'leaves Media blank. In round 1, with edit history off, deleting a message with a file '
-            'removed the upload record and the file outright: the deleted photo message is in the '
-            "trash with its Attachment name, and its Media is blank. Room is the room's fname, then "
-            'name, then for a direct message the usernames of its members, looked up in '
-            'rocketchat_room and in the trash. The 2 files shown in the sample are byte for byte the'
-            ' files that were uploaded. In round 1, 24 live and 5 deleted message rows: a text '
-            'message and a photo message deleted by their senders, the only message of a room that '
-            'was then deleted, and the direct message and the general channel join message of a user'
-            ' who was then deleted. Round 2 has 29 live rows, the same 5 deleted ones and 2 earlier '
-            'versions; round 3 adds the 2 hidden deleted messages. Encryption is content.algorithm '
-            'of an E2EE message, which the typings give the type e2e and a content holding the '
-            'ciphertext (IMessage/IMessage.ts lines 124, 242 and 378). A message with ciphertext and'
-            ' no algorithm shows yes; none in the sample. Message is msg as stored, which was empty '
-            'on these rows in round 2, and the ciphertext, initialization vector and key id are not '
-            'reported. In round 2 the 3 messages sent in encrypted rooms from the web client show '
-            'rc.v2.aes-sha2 and a blank Message, and the server wrote room_e2e_enabled, with the '
-            'username of the user who turned encryption on as msg, when bob turned it on for his '
-            'direct message with alice. Encryption and Version Of are blank on every row of round 1.'
-            " Archive is the archive's path in the extraction, with the database name in brackets "
-            'when it is not rocketchat; it keeps rows from several archives apart. Archive held one '
-            'value on every row of the sample. Conversation Key is Archive and Room ID together; the'
-            ' conversation view groups by it, so one room found in two archives shows as two '
-            'conversations. Via Integration is the name of the integration whose _id is in the '
-            "message's bot field (IMessage.ts line 210): a message posted through an incoming "
-            "webhook carries it and shows the webhook's Posts As user as Sender. In round 4 one "
-            'message, posted through the incoming webhook, shows it; Via Integration is blank on '
-            'every other row and on every row of rounds 1 to 3.'
+            'created for a discussion. Round 4 adds a uj row for rocket.cat, written when the '
+            'incoming webhook first posted in general, and the types user-added-room-to-team, added-'
+            'user-to-team, removed-user-from-team and user-converted-to-channel, one row each. '
+            'Thread Parent is tmid, the Message ID of the message a thread reply belongs to, and '
+            'Thread Replies is tcount on that parent. Reactions lists each emoji with the usernames '
+            'under it. Pinned shows yes for a stored pinned true. Starred By lists the users in '
+            'starred, resolved through users; Mentions lists mentions[].username. Attachment lists '
+            'the names in file and files. Media is the file itself, its type detected from its bytes'
+            ' where it can be (the PNG files were, the text file was not), read from the GridFS '
+            'bucket rocketchat_uploads (the .files and .chunks collections) by the file _id the '
+            'message records, which is also the _id of the rocketchat_uploads record and of the '
+            'GridFS file in the sample. A file is only in the archive when the server stored uploads'
+            ' in GridFS, the default (FileUpload_Storage_Type, apps/meteor/server/settings/file-'
+            'upload.ts line 89); a FileSystem or AmazonS3 store leaves Media blank. In round 1, with'
+            ' edit history off, deleting a message with a file removed the upload record and the '
+            'file outright: the deleted photo message is in the trash with its Attachment name, and '
+            "its Media is blank. Room is the room's fname, then name, then for a direct message the "
+            'usernames of its members, looked up in rocketchat_room and in the trash. The 2 files '
+            'shown in the sample are byte for byte the files that were uploaded. In round 1, 24 live'
+            ' and 5 deleted message rows: a text message and a photo message deleted by their '
+            'senders, the only message of a room that was then deleted, and the direct message and '
+            'the general channel join message of a user who was then deleted. Round 2 has 29 live '
+            'rows, the same 5 deleted ones and 2 earlier versions; round 3 adds the 2 hidden deleted'
+            ' messages. Encryption is content.algorithm of an E2EE message, which the typings give '
+            'the type e2e and a content holding the ciphertext (IMessage/IMessage.ts lines 124, 242 '
+            'and 378). A message with ciphertext and no algorithm shows yes; none in the sample. '
+            'Message is msg as stored, which was empty on these rows in round 2, and the ciphertext,'
+            ' initialization vector and key id are not reported. In round 2 the 3 messages sent in '
+            'encrypted rooms from the web client show rc.v2.aes-sha2 and a blank Message, and the '
+            'server wrote room_e2e_enabled, with the username of the user who turned encryption on '
+            'as msg, when bob turned it on for his direct message with alice. Encryption and Version'
+            " Of are blank on every row of round 1. Archive is the archive's path in the extraction,"
+            ' with the database name in brackets when it is not rocketchat; it keeps rows from '
+            'several archives apart. Archive held one value on every row of the sample. Conversation'
+            ' Key is Archive and Room ID together; the conversation view groups by it, so one room '
+            'found in two archives shows as two conversations. Via Integration is the name of the '
+            'integration whose _id is in bot.i. The incoming webhook endpoint writes it '
+            '(apps/meteor/server/api/webhooks.ts line 314; the field is typed at '
+            'IMessage/IMessage.ts line 210); when no integration with that _id is in the archive, '
+            'the id is shown as stored, and other writers of bot were not searched. a message posted'
+            " through an incoming webhook carries it and shows the webhook's Posts As user as "
+            'Sender. In round 4 one message, posted through the incoming webhook, shows it; Via '
+            'Integration is blank on every other row and on every row of rounds 1 to 3.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 29 rows (24 live, 5 deleted)',
@@ -226,28 +231,29 @@ __artifacts_v2__ = {
             'message (204) and omnichannel (384); a value outside those is shown as stored. One row '
             'per document of rocketchat_room, and per trash document whose __collection__ is room. '
             'Created is ts; IRoom does not say what ts marks. In the sample it falls within the '
-            'request that created the room for all 7 rooms the script created; general was not made '
-            'by the script: its ts is 65 seconds before the first scripted step. Last Message is lm.'
-            " Deleted is _deletedAt. Name is name and Display Name is fname; a discussion's name is "
-            'a generated id and its fname the title given to it. Creator is u.username; a direct '
-            'message room has none. Members is the usernames list, which in the sample only direct '
-            'message rooms hold. Users is usersCount and Messages is msgs. Topic and Description are'
-            " topic and description as stored; the discussion's topic held the name of the room it "
-            'was started in. Parent Room is prid, the room a discussion was started in, shown by its'
-            ' name. Read Only shows yes for a stored ro true; no room in the sample was read only, '
-            'so it is blank on every row. In round 1, 6 live rooms (the default general channel, a '
-            'channel, a discussion, a private group, a direct message and a group direct message) '
-            'and 2 deleted ones: a channel deleted by its owner and the direct message of a deleted '
-            "user. Archive is the archive's path in the extraction, with the database name in "
-            'brackets when it is not rocketchat; it keeps rows from several archives apart. Archive '
-            'held one value on every row of the sample. Encrypted shows yes for a stored encrypted '
-            'true (IRoom.ts line 25). In round 2 it is yes on 2 rows: secure-ops, created in the web'
-            ' client with Encrypted switched on, and the direct message of alice and bob after bob '
-            'turned encryption on; round 2 has 7 live and 2 deleted rooms. Encrypted is blank on '
-            'every row of round 1. Team is the name of the team in teamId and Team Main Room shows '
-            "yes for a stored teamMain true (IRoom.ts lines 51 and 52). In round 4 the team's own "
-            'room and field-team, added to the team, show the team; Team and Team Main Room are '
-            'blank on every row of rounds 1 to 3.'
+            'request that created the room for all 7 rooms the script created in rounds 1 and 2 and '
+            'the 2 created in round 4; general was not made by the script: its ts is 65 seconds '
+            'before the first scripted step. Last Message is lm. Deleted is _deletedAt. Name is name'
+            " and Display Name is fname; a discussion's name is a generated id and its fname the "
+            'title given to it. Creator is u.username; a direct message room has none. Members is '
+            'the usernames list, which in the sample only direct message rooms hold. Users is '
+            'usersCount and Messages is msgs. Topic and Description are topic and description as '
+            "stored; the discussion's topic held the name of the room it was started in. Parent Room"
+            ' is prid, the room a discussion was started in, shown by its name. Read Only shows yes '
+            'for a stored ro true; no room in the sample was read only, so it is blank on every row.'
+            ' In round 1, 6 live rooms (the default general channel, a channel, a discussion, a '
+            'private group, a direct message and a group direct message) and 2 deleted ones: a '
+            'channel deleted by its owner and the direct message of a deleted user. Archive is the '
+            "archive's path in the extraction, with the database name in brackets when it is not "
+            'rocketchat; it keeps rows from several archives apart. Archive held one value on every '
+            'row of the sample. Encrypted shows yes for a stored encrypted true (IRoom.ts line 25). '
+            'In round 2 it is yes on 2 rows: secure-ops, created in the web client with Encrypted '
+            'switched on, and the direct message of alice and bob after bob turned encryption on; '
+            'round 2 has 7 live and 2 deleted rooms. Encrypted is blank on every row of round 1. '
+            'Team is the name of the team in teamId and Team Main Room shows yes for a stored '
+            "teamMain true (IRoom.ts lines 51 and 52). In round 4 the team's own room and field-"
+            'team, added to the team, show the team; Team and Team Main Room are blank on every row '
+            'of rounds 1 to 3.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 8 rows (6 live, 2 deleted)',
@@ -428,12 +434,16 @@ __artifacts_v2__ = {
             '(e2e, IUser.ts lines 247 to 249), which the web client created at a round 2 sign-in; '
             'the keys themselves are not reported. In round 2 it is yes for alice and bob, the two '
             'users who signed in to the web client. E2EE Keys is blank on every row of round 1. '
-            'Profile Picture is the picture uploaded for the user, read from the GridFS bucket '
-            'rocketchat_avatars by the rocketchat_avatars record for that userId; a user with no '
-            'uploaded picture has none. The server keeps its own copy: in round 4 alice uploaded a '
-            '32 by 32 picture and the stored one is 200 by 200, so the picture is not the uploaded '
-            'file byte for byte. In round 4 alice and the built-in rocket.cat account have one; '
-            'Profile Picture is blank on the other rows. In rounds 1 to 3 only rocket.cat has one.'
+            'Profile Picture is the picture stored for the user: the file in the GridFS bucket '
+            'rocketchat_avatars named by the rocketchat_avatars record with that userId (Avatars.ts '
+            'line 9 names the collection avatars). A user with no record there has none. A record '
+            "that carries contactId, which newer servers use for an address book contact's photo, is"
+            ' skipped. The server resizes a profile picture to Accounts_AvatarSize when '
+            'Accounts_AvatarResize is on (apps/meteor/server/lib/media/file-upload/lib/FileUpload.ts'
+            ' lines 224 to 250; on and 200 on the sample server). In round 4 alice uploaded a 32 by '
+            '32 picture and the stored one is 200 by 200, so it is not the uploaded file byte for '
+            'byte. In round 4 alice and the built-in rocket.cat account have one; Profile Picture is'
+            ' blank on the other rows. In rounds 1 to 3 only rocket.cat has one.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 6 rows (5 live, 1 deleted)',
@@ -820,20 +830,21 @@ __artifacts_v2__ = {
             'followed scripted teams, a message report and a user report, a profile picture, a data '
             'export request, and an incoming and an outgoing webhook (key '
             'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
-            ' plain and a gzip archive. Row counts below name their round. One row per document of '
-            'rocketchat_team, following ITeam.ts (packages/core-typings/src). Created is createdAt '
-            'and Created By is createdBy.username (lines 18 and 19). Team Type is the meaning with '
-            'type as stored in brackets: TEAM_TYPE in ITeam.ts names 0 public and 1 private (lines 8'
-            " and 9); another value is shown as stored. Main Room is roomId, the team's own room, "
-            "shown by name. Other Rooms lists the rooms whose teamId is the team's and that are not "
-            'its main room (IRoom.ts lines 51 and 52). Members lists the users in '
-            'rocketchat_team_member for the team and Member Count counts them. Rocket.Chat does not '
-            "give this collection's model the trash collection (apps/meteor/server/models.ts lines "
-            '93 to 166), so a record deleted on the server is gone: in round 4 a second team was '
-            'created and deleted, and it is in neither rocketchat_team nor the trash; its main room '
-            'and the memberships of that room did go to the trash and show in Rocket.Chat Server - '
-            'Rooms and Room Memberships. In round 4, 1 row: a private team with 2 members and field-'
-            'team added to it.'
+            ' plain and a gzip archive. Row counts below name their round. In '
+            'packages/models/src/models, Team.ts line 9 names the collection team. One row per '
+            'document of rocketchat_team, following ITeam.ts (packages/core-typings/src). Created is'
+            ' createdAt and Created By is createdBy.username (lines 18 and 19). Team Type is the '
+            'meaning with type as stored in brackets: the TeamType enum in ITeam.ts names 0 PUBLIC '
+            'and 1 PRIVATE (lines 8 and 9); another value is shown as stored. Main Room is roomId, '
+            "the team's own room, shown by name. Other Rooms lists the live rooms whose teamId is "
+            "the team's and that are not its main room (IRoom.ts lines 51 and 52); a deleted room in"
+            ' the trash is not listed. Members lists the users in rocketchat_team_member for the '
+            "team and Member Count counts them. Rocket.Chat does not give this collection's model "
+            'the trash collection (apps/meteor/server/models.ts lines 93 to 166), so a record '
+            'deleted on the server is gone: in round 4 a second team was created and deleted, and it'
+            ' is in neither rocketchat_team nor the trash; its main room and the memberships of that'
+            ' room did go to the trash and show in Rocket.Chat Server - Rooms and Room Memberships. '
+            'In round 4, 1 row: a private team with 2 members and field-team added to it.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
@@ -889,15 +900,17 @@ __artifacts_v2__ = {
             'followed scripted teams, a message report and a user report, a profile picture, a data '
             'export request, and an incoming and an outgoing webhook (key '
             'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
-            ' plain and a gzip archive. Row counts below name their round. One row per document of '
-            'rocketchat_team_member (ITeam.ts lines 23 to 27). Added is createdAt, User is userId '
-            'resolved through users and the trash, Roles lists roles (such as owner) and Added By is'
-            " createdBy.username. Rocket.Chat does not give this collection's model the trash "
-            'collection (apps/meteor/server/models.ts lines 93 to 166), so a record deleted on the '
-            'server is gone: in round 4 carol was added to the team and then removed, and her team '
-            "membership is in neither collection; her membership of the team's main room went to the"
-            ' trash and shows in Rocket.Chat Server - Room Memberships. In round 4, 2 rows: the '
-            "team's creator, with the owner role, and the member added when the team was created."
+            ' plain and a gzip archive. Row counts below name their round. In '
+            'packages/models/src/models, TeamMember.ts line 20 names the collection team_member. One'
+            ' row per document of rocketchat_team_member (ITeam.ts lines 23 to 27). Added is '
+            'createdAt, User is userId resolved through users and the trash, Roles lists roles (such'
+            ' as owner) and Added By is createdBy.username. Rocket.Chat does not give this '
+            "collection's model the trash collection (apps/meteor/server/models.ts lines 93 to 166),"
+            ' so a record deleted on the server is gone: in round 4 carol was added to the team and '
+            'then removed, and her team membership is in neither collection; her membership of the '
+            "team's main room went to the trash and shows in Rocket.Chat Server - Room Memberships. "
+            "In round 4, 2 rows: the team's creator, with the owner role, and the member added when "
+            'the team was created.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
@@ -954,19 +967,22 @@ __artifacts_v2__ = {
             'followed scripted teams, a message report and a user report, a profile picture, a data '
             'export request, and an incoming and an outgoing webhook (key '
             'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
-            ' plain and a gzip archive. Row counts below name their round. One row per document of '
-            'rocketchat_moderation_reports, following IModerationReport.ts (packages/core-'
-            'typings/src). Reported is ts and Reported By is reportedBy.username (lines 11 and 12). '
-            'Report Type is message when the report holds a message (line 7) and user when it holds '
-            "reportedUser (line 9). Reported User is the username of the message's sender, or of "
-            "reportedUser. Description is the reporter's text (line 10). Reported Message, Message "
-            'Sent, Room and Message ID come from the copy of the message stored in the report, which'
-            ' is kept even if the message is later changed or deleted. Hidden shows yes for a stored'
-            " _hidden true (line 24). Rocket.Chat does not give this collection's model the trash "
-            'collection (apps/meteor/server/models.ts lines 93 to 166), so a record deleted on the '
-            'server is gone: no report was deleted in the sample. In round 4, 2 rows: bob reporting '
-            "a message of carol's, and alice reporting the user carol. Hidden is blank on every row "
-            'of the sample.'
+            ' plain and a gzip archive. Row counts below name their round. In '
+            'packages/models/src/models, ModerationReports.ts line 17 names the collection '
+            'moderation_reports. One row per document of rocketchat_moderation_reports, following '
+            'IModerationReport.ts (packages/core-typings/src). Reported is ts and Reported By is '
+            'reportedBy.username (lines 11 and 12). Report Type is message when the report holds a '
+            'message (line 7) and user when it holds reportedUser (line 9). Reported User is the '
+            "username of the message's sender, or of reportedUser. Description is the reporter's "
+            'text (line 10). Reported Message, Message Sent and Message ID come from the copy of the'
+            " message stored in the report. Room is that copy's rid, shown by the room's name. The "
+            'model has no method that rewrites the stored copy (ModerationReports.ts), so it is '
+            'expected to stay as it was when reported; a later edit or deletion of the message was '
+            'not exercised. Hidden shows yes for a stored _hidden true (line 24). Rocket.Chat does '
+            "not give this collection's model the trash collection (apps/meteor/server/models.ts "
+            'lines 93 to 166), so a record deleted on the server is gone: no report was deleted in '
+            "the sample. In round 4, 2 rows: bob reporting a message of carol's, and alice reporting"
+            ' the user carol. Hidden is blank on every row of the sample.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
@@ -1023,19 +1039,25 @@ __artifacts_v2__ = {
             'followed scripted teams, a message report and a user report, a profile picture, a data '
             'export request, and an incoming and an outgoing webhook (key '
             'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
-            ' plain and a gzip archive. Row counts below name their round. One row per document of '
+            ' plain and a gzip archive. Row counts below name their round. In '
+            'packages/models/src/models, ExportOperations.ts line 9 and UserDataFiles.ts line 9 name'
+            ' the collections export_operations and user_data_files. One row per document of '
             'rocketchat_export_operations, following IExportOperation.ts (packages/core-'
             'typings/src). Requested is createdAt (line 29), User is userId resolved through users '
             '(line 31), Status is status as stored (line 19), Full Export is fullExport (line 30) '
             'and Last Updated is _updatedAt, the last change to the record. File Name and File Size '
-            'come from the rocketchat_user_data_files record named by fileId (line 22), and Export '
-            'File is that file, read from the GridFS bucket rocketchat_userDataFiles in the same way'
-            ' as uploads. The server processes requests on a schedule (UserData_ProcessingFrequency,'
-            ' 2 minutes on the sample server), so a request taken in a dump before it was processed '
-            "shows pending. Rocket.Chat does not give this collection's model the trash collection "
-            '(apps/meteor/server/models.ts lines 93 to 166), so a record deleted on the server is '
-            "gone: no export was deleted in the sample. In round 4, 1 row: bob's request, completed,"
-            ' not a full export, with its zip file shown.'
+            'come from the rocketchat_user_data_files record named by fileId (line 22); File Name is'
+            ' the stored name with its percent-encoding decoded. Export File is that file, read from'
+            ' the GridFS bucket rocketchat_userDataFiles in the same way as uploads. The server '
+            'processes requests every UserData_ProcessingFrequency minutes '
+            '(apps/meteor/server/cron/userDataDownloads.ts line 21; 2 on the sample server). A new '
+            'request is stored as pending (apps/meteor/server/meteor-'
+            'methods/platform/requestDataDownload.ts line 86), which the API returned in round 4. A '
+            'dump taken before or during processing was not exercised; it would show pending or one '
+            'of the working statuses the processor writes. Rocket.Chat does not give this '
+            "collection's model the trash collection (apps/meteor/server/models.ts lines 93 to 166),"
+            ' so a record deleted on the server is gone: no export was deleted in the sample. In '
+            "round 4, 1 row: bob's request, completed, not a full export, with its zip file shown."
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
@@ -1092,20 +1114,25 @@ __artifacts_v2__ = {
             'followed scripted teams, a message report and a user report, a profile picture, a data '
             'export request, and an incoming and an outgoing webhook (key '
             'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
-            ' plain and a gzip archive. Row counts below name their round. One row per document of '
-            'rocketchat_integrations, following IIntegration.ts (packages/core-typings/src). Created'
-            ' is _createdAt and Created By is _createdBy.username (lines 8 and 9); Updated is '
-            '_updatedAt and Updated By is _updatedBy.username. Name, Type, Enabled, Event, Channel, '
-            'Posts As (username), URLs, Trigger Words and Script Enabled are name, type, enabled, '
-            'event, channel, username, urls, triggerWords and scriptEnabled as stored. An outgoing '
-            'webhook sends messages that match it to its URLs; an incoming one lets anyone holding '
-            'its address and token post into its channel as the Posts As user. The token and any '
-            "script are not reported. Rocket.Chat does not give this collection's model the trash "
+            ' plain and a gzip archive. Row counts below name their round. In '
+            'packages/models/src/models, Integrations.ts line 15 names the collection integrations. '
+            'One row per document of rocketchat_integrations, following IIntegration.ts '
+            '(packages/core-typings/src). Created is _createdAt and Created By is '
+            '_createdBy.username (lines 8 and 9); Updated is _updatedAt and Updated By is '
+            '_updatedBy.username. Name, Type, Event and Posts As are name, type, event and username '
+            'as stored. Channel, URLs and Trigger Words are the stored lists, joined with commas. '
+            'Enabled shows yes or no for a stored true or false. Script Enabled shows yes for a '
+            'stored true and is blank otherwise. An outgoing webhook calls its URLs when its event '
+            'fires; for sendMessage that is a message in its channel that matches its trigger words.'
+            ' An incoming one lets anyone holding its address and token post as the Posts As user, '
+            'into its channel unless the integration allows another destination '
+            '(apps/meteor/server/api/webhooks.ts lines 310, 402 and 415). The token and any script '
+            "are not reported. Rocket.Chat does not give this collection's model the trash "
             'collection (apps/meteor/server/models.ts lines 93 to 166), so a record deleted on the '
             'server is gone: no integration was deleted in the sample. In round 4, 2 rows: an '
             'incoming webhook that posts as rocket.cat in general, and an outgoing webhook on field-'
             'team with trigger word dispatch, pointed at an address that refused the connection. '
-            'Script Enabled is blank on both rows: neither webhook was set to run a script.'
+            'Script Enabled is blank on both rows: both store scriptEnabled false.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
@@ -1122,9 +1149,9 @@ __artifacts_v2__ = {
     'rocketChatServerIntegrationCalls': {
         'name': 'Rocket.Chat Server - Integration Calls',
         'description': (
-            'Calls an outgoing webhook on a Rocket.Chat server made to an outside address, from a '
-            'database backup (mongodump archive): when, to which URL, and the message text and user '
-            'it sent.'
+            'Runs of an outgoing webhook recorded by a Rocket.Chat server, from a database backup '
+            '(mongodump archive): when, the URL called, how far the run got, and the message text '
+            'and user it sent.'
         ),
         'author': '@AlexisBrignoni, Claude',
         'creation_date': '2026-12-01',
@@ -1162,16 +1189,24 @@ __artifacts_v2__ = {
             'followed scripted teams, a message report and a user report, a profile picture, a data '
             'export request, and an incoming and an outgoing webhook (key '
             'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
-            ' plain and a gzip archive. Row counts below name their round. One row per document of '
-            'rocketchat_integration_history, following IIntegrationHistory.ts (packages/core-'
-            'typings/src). Called is _createdAt. Integration is the name of the integration whose '
-            '_id the record holds. Event, Trigger Word, URL and Step are event, triggerWord, url and'
-            ' step as stored. Sent User, Sent Channel, Sent Text and Sent Message ID are user_name, '
-            'channel_name, text and message_id from httpCallData, the data sent to the URL; the '
-            'token in it is not reported. Error is the message of httpError, or error, and Response '
-            "is httpResult. Rocket.Chat does not give this collection's model the trash collection "
-            '(apps/meteor/server/models.ts lines 93 to 166), so a record deleted on the server is '
-            'gone: none was deleted in the sample. In round 4, 1 row: the outgoing webhook sending '
+            ' plain and a gzip archive. Row counts below name their round. In '
+            'packages/models/src/models, IntegrationHistory.ts line 9 names the collection '
+            'integration_history. One row per document of rocketchat_integration_history, following '
+            'IIntegrationHistory.ts (packages/core-typings/src). Called is _createdAt. Integration '
+            'is the name of the integration whose _id the record holds. Event, Trigger Word, URL and'
+            ' Step are event, triggerWord, url and step as stored. Sent User, Sent Channel, Sent '
+            'Text and Sent Message ID are user_name, channel_name, text and message_id from '
+            'httpCallData, the data sent to the URL; the token in it is not reported. Error is the '
+            "message of httpError; when there is none and the record's error flag is set, Error "
+            'shows yes (no error message stored), a path that was not exercised. Response is '
+            'httpResult, which the server stores as JSON text '
+            '(apps/meteor/server/lib/integrations/lib/updateHistory.ts line 74). Rocket.Chat does '
+            "not give this collection's model the trash collection (apps/meteor/server/models.ts "
+            'lines 93 to 166), so a record deleted on the server is gone: none was deleted in the '
+            'sample. The collection also carries a TTL index that removes a record 30 days after its'
+            ' _updatedAt (packages/models/src/models/IntegrationHistory.ts line 15), so older runs '
+            "are not expected to be there; this was not exercised, as the sample's one record was "
+            'about 2 minutes old at the dump. In round 4, 1 row: the outgoing webhook sending '
             "alice's message with the trigger word to an address on the server itself that refused "
             'it, so Error holds the refusal, and Response held the text null on that row, as stored.'
         ),
@@ -1242,8 +1277,9 @@ __artifacts_v2__ = {
             'checked (incomplete) for a collection with no EOF header, or not checked (over 64 MiB).'
             ' The pure Python checksum ran at about 11 MiB a second on the test machine, so larger '
             'collections are skipped. In round 1 both archives held the 84 collections of the '
-            'rocketchat database (85 in round 2, which adds usersSessions), every collection was '
-            'complete and every checksum matched; the plain archive, taken without --db, also held '
+            'rocketchat database (85 in round 2, which adds usersSessions, and 87 in round 4, which '
+            'adds the rocketchat_userDataFiles bucket), every collection was complete and every '
+            'checksum matched; the plain archive, taken without --db, also held '
             'admin.system.version. In the gzip archive, taken with --db rocketchat, Database held '
             'one value on every row. So in each run Complete held yes and Checksum held match on '
             'every row, and Archive, Server Version and Tool Version held one value on every row, '
@@ -1874,7 +1910,7 @@ def rocketChatServerUsers(context):
             lk = _Lookups(arc, db)
             label = _archive_label(arc, db, context)
             avatars = {str(a.get('userId')): str(a.get('_id')) for a in arc.get(db, _AVATARS)
-                       if str(a.get('store', 'GridFS')).startswith('GridFS')}
+                       if str(a.get('store', 'GridFS')).startswith('GridFS') and 'contactId' not in a}
             pictures = _media_refs(arc, db, {fid: f'avatar-{fid}' for fid in avatars.values()},
                                    _AVATARS)
             for origin, u in _with_trash(arc, db, 'users', 'users', lk):
@@ -2202,7 +2238,9 @@ def rocketChatServerIntegrationCalls(context):
                 sent = h.get('httpCallData') if isinstance(h.get('httpCallData'), dict) else {}
                 err = h.get('httpError')
                 error = err.get('message', '') if isinstance(err, dict) else _text(err)
-                if not error and h.get('error'):
+                if not error and h.get('error') is True:
+                    error = 'yes (no error message stored)'
+                elif not error and h.get('error') not in (None, False):
                     error = _text(h.get('error'))
                 data_list.append((
                     _dt(h.get('_createdAt')), names.get(iid) or integ.get('name', ''), _text(h.get('event')),
