@@ -51,21 +51,24 @@ __artifacts_v2__ = {
             ' line 18). A deletion older than that at the time of the dump is not expected to be '
             "there; this was not exercised: the sample's deletions were under a minute old at the "
             'round 1 dump and about 7 hours old at the round 2 dump. The samples are one Rocket.Chat'
-            ' 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at three points. '
-            'Round 1 followed a scripted session through the REST API (corpus keys '
+            ' 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four points. Round'
+            ' 1 followed a scripted session through the REST API (corpus keys '
             'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
             '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
             'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
             'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
             'Round 3 followed one deleted text message and one deleted photo message with edit '
-            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 1 and 2'
-            ' were each dumped as a plain and a gzip archive. Row counts below name their round. '
-            'Room Type is the meaning with t as stored in brackets: RoomType.ts allows c, d, p and '
-            'l, which the type guards in IRoom.ts (packages/core-typings/src) name public (line '
-            '192), private (193), direct message (204) and omnichannel (384); a value outside those '
-            'is shown as stored. One row per document of rocketchat_message, and per document of '
-            'rocketchat__trash whose __collection__ is message. Sent is ts, Edited is editedAt and '
-            'Edited By is editedBy.username; with Message_KeepHistory at its default, false '
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. Room Type is the meaning '
+            'with t as stored in brackets: RoomType.ts allows c, d, p and l, which the type guards '
+            'in IRoom.ts (packages/core-typings/src) name public (line 192), private (193), direct '
+            'message (204) and omnichannel (384); a value outside those is shown as stored. One row '
+            'per document of rocketchat_message, and per document of rocketchat__trash whose '
+            '__collection__ is message. Sent is ts, Edited is editedAt and Edited By is '
+            'editedBy.username; with Message_KeepHistory at its default, false '
             "(apps/meteor/server/settings/message.ts line 162), round 1's one edited message holds "
             'only its new text and no copy of the old text is in the archive. With it on, each edit '
             'saves the version it replaces as another document of rocketchat_message with _hidden '
@@ -125,7 +128,11 @@ __artifacts_v2__ = {
             'when it is not rocketchat; it keeps rows from several archives apart. Archive held one '
             'value on every row of the sample. Conversation Key is Archive and Room ID together; the'
             ' conversation view groups by it, so one room found in two archives shows as two '
-            'conversations.'
+            'conversations. Via Integration is the name of the integration whose _id is in the '
+            "message's bot field (IMessage.ts line 210): a message posted through an incoming "
+            "webhook carries it and shows the webhook's Posts As user as Sender. In round 4 one "
+            'message, posted through the incoming webhook, shows it; Via Integration is blank on '
+            'every other row and on every row of rounds 1 to 3.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 29 rows (24 live, 5 deleted)',
@@ -140,6 +147,10 @@ __artifacts_v2__ = {
             ),
             'rocketchat_server_9_0_0_known_data_r3': (
                 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 38 rows (29 live, 5 deleted, 2 earlier '
+                'versions, 2 hidden deleted)'
+            ),
+            'rocketchat_server_9_0_0_known_data_r4': (
+                'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 46 rows (36 live, 6 deleted, 2 earlier '
                 'versions, 2 hidden deleted)'
             ),
         },
@@ -198,39 +209,45 @@ __artifacts_v2__ = {
             ' line 18). A deletion older than that at the time of the dump is not expected to be '
             "there; this was not exercised: the sample's deletions were under a minute old at the "
             'round 1 dump and about 7 hours old at the round 2 dump. The samples are one Rocket.Chat'
-            ' 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at three points. '
-            'Round 1 followed a scripted session through the REST API (corpus keys '
+            ' 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four points. Round'
+            ' 1 followed a scripted session through the REST API (corpus keys '
             'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
             '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
             'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
             'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
             'Round 3 followed one deleted text message and one deleted photo message with edit '
-            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 1 and 2'
-            ' were each dumped as a plain and a gzip archive. Row counts below name their round. '
-            'Room Type is the meaning with t as stored in brackets: RoomType.ts allows c, d, p and '
-            'l, which the type guards in IRoom.ts (packages/core-typings/src) name public (line '
-            '192), private (193), direct message (204) and omnichannel (384); a value outside those '
-            'is shown as stored. One row per document of rocketchat_room, and per trash document '
-            'whose __collection__ is room. Created is ts; IRoom does not say what ts marks. In the '
-            'sample it falls within the request that created the room for all 7 rooms the script '
-            'created; general was not made by the script: its ts is 65 seconds before the first '
-            'scripted step. Last Message is lm. Deleted is _deletedAt. Name is name and Display Name'
-            " is fname; a discussion's name is a generated id and its fname the title given to it. "
-            'Creator is u.username; a direct message room has none. Members is the usernames list, '
-            'which in the sample only direct message rooms hold. Users is usersCount and Messages is'
-            " msgs. Topic and Description are topic and description as stored; the discussion's "
-            'topic held the name of the room it was started in. Parent Room is prid, the room a '
-            'discussion was started in, shown by its name. Read Only shows yes for a stored ro true;'
-            ' no room in the sample was read only, so it is blank on every row. In round 1, 6 live '
-            'rooms (the default general channel, a channel, a discussion, a private group, a direct '
-            'message and a group direct message) and 2 deleted ones: a channel deleted by its owner '
-            "and the direct message of a deleted user. Archive is the archive's path in the "
-            'extraction, with the database name in brackets when it is not rocketchat; it keeps rows'
-            ' from several archives apart. Archive held one value on every row of the sample. '
-            'Encrypted shows yes for a stored encrypted true (IRoom.ts line 25). In round 2 it is '
-            'yes on 2 rows: secure-ops, created in the web client with Encrypted switched on, and '
-            'the direct message of alice and bob after bob turned encryption on; round 2 has 7 live '
-            'and 2 deleted rooms. Encrypted is blank on every row of round 1.'
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. Room Type is the meaning '
+            'with t as stored in brackets: RoomType.ts allows c, d, p and l, which the type guards '
+            'in IRoom.ts (packages/core-typings/src) name public (line 192), private (193), direct '
+            'message (204) and omnichannel (384); a value outside those is shown as stored. One row '
+            'per document of rocketchat_room, and per trash document whose __collection__ is room. '
+            'Created is ts; IRoom does not say what ts marks. In the sample it falls within the '
+            'request that created the room for all 7 rooms the script created; general was not made '
+            'by the script: its ts is 65 seconds before the first scripted step. Last Message is lm.'
+            " Deleted is _deletedAt. Name is name and Display Name is fname; a discussion's name is "
+            'a generated id and its fname the title given to it. Creator is u.username; a direct '
+            'message room has none. Members is the usernames list, which in the sample only direct '
+            'message rooms hold. Users is usersCount and Messages is msgs. Topic and Description are'
+            " topic and description as stored; the discussion's topic held the name of the room it "
+            'was started in. Parent Room is prid, the room a discussion was started in, shown by its'
+            ' name. Read Only shows yes for a stored ro true; no room in the sample was read only, '
+            'so it is blank on every row. In round 1, 6 live rooms (the default general channel, a '
+            'channel, a discussion, a private group, a direct message and a group direct message) '
+            'and 2 deleted ones: a channel deleted by its owner and the direct message of a deleted '
+            "user. Archive is the archive's path in the extraction, with the database name in "
+            'brackets when it is not rocketchat; it keeps rows from several archives apart. Archive '
+            'held one value on every row of the sample. Encrypted shows yes for a stored encrypted '
+            'true (IRoom.ts line 25). In round 2 it is yes on 2 rows: secure-ops, created in the web'
+            ' client with Encrypted switched on, and the direct message of alice and bob after bob '
+            'turned encryption on; round 2 has 7 live and 2 deleted rooms. Encrypted is blank on '
+            'every row of round 1. Team is the name of the team in teamId and Team Main Room shows '
+            "yes for a stored teamMain true (IRoom.ts lines 51 and 52). In round 4 the team's own "
+            'room and field-team, added to the team, show the team; Team and Team Main Room are '
+            'blank on every row of rounds 1 to 3.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 8 rows (6 live, 2 deleted)',
@@ -238,6 +255,7 @@ __artifacts_v2__ = {
             'rocketchat_server_9_0_0_known_data_r2': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 9 rows (7 live, 2 deleted)',
             'rocketchat_server_9_0_0_known_data_r2_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 9 rows (7 live, 2 deleted)',
             'rocketchat_server_9_0_0_known_data_r3': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 9 rows (7 live, 2 deleted)',
+            'rocketchat_server_9_0_0_known_data_r4': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 11 rows (8 live, 3 deleted)',
         },
         'paths': ('*.archive', '*.archive.gz'),
         'output_types': 'standard',
@@ -284,39 +302,42 @@ __artifacts_v2__ = {
             ' line 18). A deletion older than that at the time of the dump is not expected to be '
             "there; this was not exercised: the sample's deletions were under a minute old at the "
             'round 1 dump and about 7 hours old at the round 2 dump. The samples are one Rocket.Chat'
-            ' 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at three points. '
-            'Round 1 followed a scripted session through the REST API (corpus keys '
+            ' 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four points. Round'
+            ' 1 followed a scripted session through the REST API (corpus keys '
             'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
             '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
             'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
             'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
             'Round 3 followed one deleted text message and one deleted photo message with edit '
-            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 1 and 2'
-            ' were each dumped as a plain and a gzip archive. Row counts below name their round. '
-            'Room Type is the meaning with t as stored in brackets: RoomType.ts allows c, d, p and '
-            'l, which the type guards in IRoom.ts (packages/core-typings/src) name public (line '
-            '192), private (193), direct message (204) and omnichannel (384); a value outside those '
-            'is shown as stored. One row per document of rocketchat_subscription, the record '
-            'Rocket.Chat keeps for each user in each room, and per trash document whose '
-            '__collection__ is subscription. Joined is ts (ISubscription.ts line 16); in round 1 it '
-            'falls within the request that created the room, or for general the request that created'
-            " the user. The 2 memberships added in round 2 carry the room's Created time. Last Seen "
-            'is ls (line 23), which ISubscription does not explain; in round 1 it is set on 8 of 14 '
-            "live rows (9 of 16 in round 2), and on bob's row of the direct message it falls within "
-            'the request in which bob marked that room read; in round 2 that row holds a later time,'
-            ' after bob sent a message there. Removed is _deletedAt of a trash row. When a user left'
-            ' a room, or a room or user was deleted, the server moved the membership to the trash: '
-            'in the sample that is carol leaving field-team (Removed falls within that request), the'
-            " 2 members of the deleted channel, the deleted user's 2 memberships and carol's "
-            'membership of their direct message: in round 1, 14 live and 6 removed rows; round 2 '
-            'adds the 2 memberships of secure-ops. User is u.username. Unread is unread (line 21). '
-            'Alert and Open (lines 20 and 15) show yes for a stored true; Open held yes on every row'
-            ' of the sample. Roles lists roles (line 42), such as owner. Room is resolved as in '
-            "Rocket.Chat Server - Messages, falling back to the subscription's own fname and name. "
-            "Archive is the archive's path in the extraction, with the database name in brackets "
-            'when it is not rocketchat; it keeps rows from several archives apart. Archive held one '
-            'value on every row of the sample. Holds Room Key shows yes when the membership stores '
-            "E2EKey (ISubscription.ts line 46), the room's key encrypted for that member "
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. Room Type is the meaning '
+            'with t as stored in brackets: RoomType.ts allows c, d, p and l, which the type guards '
+            'in IRoom.ts (packages/core-typings/src) name public (line 192), private (193), direct '
+            'message (204) and omnichannel (384); a value outside those is shown as stored. One row '
+            'per document of rocketchat_subscription, the record Rocket.Chat keeps for each user in '
+            'each room, and per trash document whose __collection__ is subscription. Joined is ts '
+            '(ISubscription.ts line 16); in round 1 it falls within the request that created the '
+            'room, or for general the request that created the user. The 2 memberships added in '
+            "round 2 carry the room's Created time. Last Seen is ls (line 23), which ISubscription "
+            'does not explain; in round 1 it is set on 8 of 14 live rows (9 of 16 in round 2), and '
+            "on bob's row of the direct message it falls within the request in which bob marked that"
+            ' room read; in round 2 that row holds a later time, after bob sent a message there. '
+            'Removed is _deletedAt of a trash row. When a user left a room, or a room or user was '
+            'deleted, the server moved the membership to the trash: in the sample that is carol '
+            'leaving field-team (Removed falls within that request), the 2 members of the deleted '
+            "channel, the deleted user's 2 memberships and carol's membership of their direct "
+            'message: in round 1, 14 live and 6 removed rows; round 2 adds the 2 memberships of '
+            'secure-ops. User is u.username. Unread is unread (line 21). Alert and Open (lines 20 '
+            'and 15) show yes for a stored true; Open held yes on every row of the sample. Roles '
+            'lists roles (line 42), such as owner. Room is resolved as in Rocket.Chat Server - '
+            "Messages, falling back to the subscription's own fname and name. Archive is the "
+            "archive's path in the extraction, with the database name in brackets when it is not "
+            'rocketchat; it keeps rows from several archives apart. Archive held one value on every '
+            'row of the sample. Holds Room Key shows yes when the membership stores E2EKey '
+            "(ISubscription.ts line 46), the room's key encrypted for that member "
             '(apps/meteor/client/lib/e2ee/rocketchat.e2e.room.ts lines 256 and 325), which is not '
             'reported. In round 2 it is yes on 3 rows: alice and bob in their direct message and '
             "alice in secure-ops; bob's membership of secure-ops stores no E2EKey. It stores "
@@ -329,6 +350,7 @@ __artifacts_v2__ = {
             'rocketchat_server_9_0_0_known_data_r2': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 22 rows (16 live, 6 removed)',
             'rocketchat_server_9_0_0_known_data_r2_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 22 rows (16 live, 6 removed)',
             'rocketchat_server_9_0_0_known_data_r3': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 22 rows (16 live, 6 removed)',
+            'rocketchat_server_9_0_0_known_data_r4': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 28 rows (19 live, 9 removed)',
         },
         'paths': ('*.archive', '*.archive.gz'),
         'output_types': 'standard',
@@ -375,35 +397,43 @@ __artifacts_v2__ = {
             ' line 18). A deletion older than that at the time of the dump is not expected to be '
             "there; this was not exercised: the sample's deletions were under a minute old at the "
             'round 1 dump and about 7 hours old at the round 2 dump. The samples are one Rocket.Chat'
-            ' 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at three points. '
-            'Round 1 followed a scripted session through the REST API (corpus keys '
+            ' 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four points. Round'
+            ' 1 followed a scripted session through the REST API (corpus keys '
             'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
             '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
             'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
             'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
             'Round 3 followed one deleted text message and one deleted photo message with edit '
-            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 1 and 2'
-            ' were each dumped as a plain and a gzip archive. Row counts below name their round. One'
-            ' row per document of users, and per trash document whose __collection__ is users. '
-            'Created is createdAt, Last Login is lastLogin and Deleted is _deletedAt. Emails lists '
-            'emails[].address, with (verified) after an address whose stored verified flag is true. '
-            'Status is status as stored (offline for every scripted user when the dump was taken), '
-            'Status Text the custom text the user set (one user set one), Roles the roles list, '
-            'Active the stored active flag (yes or no; Active held yes on every row of the sample, '
-            'the deleted user included) and Type the stored type: in the sample user, and bot for '
-            'the built-in rocket.cat account. UTC Offset is utcOffset as stored (IUser.ts line 228, '
-            'which does not give its unit); in round 1 only the two accounts created at setup carry '
-            'it, 0 on both; in round 2 the two users who signed in to the web client also carry it, '
-            '-5 on both. The services field is not reported: it holds the password hash and login '
-            'tokens. In the sample 5 live users (rocket.cat, the admin and three users) and 1 '
-            "deleted user; the deleted user's trash row keeps its username, name, email and roles. "
-            "Archive is the archive's path in the extraction, with the database name in brackets "
-            'when it is not rocketchat; it keeps rows from several archives apart. Archive held one '
-            'value on every row of the sample. E2EE Keys shows yes when the user record stores an '
-            'E2EE public key (e2e, IUser.ts lines 247 to 249), which the web client created at a '
-            'round 2 sign-in; the keys themselves are not reported. In round 2 it is yes for alice '
-            'and bob, the two users who signed in to the web client. E2EE Keys is blank on every row'
-            ' of round 1.'
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. One row per document of '
+            'users, and per trash document whose __collection__ is users. Created is createdAt, Last'
+            ' Login is lastLogin and Deleted is _deletedAt. Emails lists emails[].address, with '
+            '(verified) after an address whose stored verified flag is true. Status is status as '
+            'stored (offline for every scripted user when the dump was taken), Status Text the '
+            'custom text the user set (one user set one), Roles the roles list, Active the stored '
+            'active flag (yes or no; Active held yes on every row of the sample, the deleted user '
+            'included) and Type the stored type: in the sample user, and bot for the built-in '
+            'rocket.cat account. UTC Offset is utcOffset as stored (IUser.ts line 228, which does '
+            'not give its unit); in round 1 only the two accounts created at setup carry it, 0 on '
+            'both; in round 2 the two users who signed in to the web client also carry it, -5 on '
+            'both. The services field is not reported: it holds the password hash and login tokens. '
+            'In the sample 5 live users (rocket.cat, the admin and three users) and 1 deleted user; '
+            "the deleted user's trash row keeps its username, name, email and roles. Archive is the "
+            "archive's path in the extraction, with the database name in brackets when it is not "
+            'rocketchat; it keeps rows from several archives apart. Archive held one value on every '
+            'row of the sample. E2EE Keys shows yes when the user record stores an E2EE public key '
+            '(e2e, IUser.ts lines 247 to 249), which the web client created at a round 2 sign-in; '
+            'the keys themselves are not reported. In round 2 it is yes for alice and bob, the two '
+            'users who signed in to the web client. E2EE Keys is blank on every row of round 1. '
+            'Profile Picture is the picture uploaded for the user, read from the GridFS bucket '
+            'rocketchat_avatars by the rocketchat_avatars record for that userId; a user with no '
+            'uploaded picture has none. The server keeps its own copy: in round 4 alice uploaded a '
+            '32 by 32 picture and the stored one is 200 by 200, so the picture is not the uploaded '
+            'file byte for byte. In round 4 alice and the built-in rocket.cat account have one; '
+            'Profile Picture is blank on the other rows. In rounds 1 to 3 only rocket.cat has one.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 6 rows (5 live, 1 deleted)',
@@ -411,6 +441,7 @@ __artifacts_v2__ = {
             'rocketchat_server_9_0_0_known_data_r2': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 6 rows (5 live, 1 deleted)',
             'rocketchat_server_9_0_0_known_data_r2_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 6 rows (5 live, 1 deleted)',
             'rocketchat_server_9_0_0_known_data_r3': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 6 rows (5 live, 1 deleted)',
+            'rocketchat_server_9_0_0_known_data_r4': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 6 rows (5 live, 1 deleted)',
         },
         'paths': ('*.archive', '*.archive.gz'),
         'output_types': 'standard',
@@ -448,31 +479,34 @@ __artifacts_v2__ = {
             'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
             'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
             'dates, which MongoDB stores as milliseconds since 1970 in UTC. The samples are one '
-            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at three '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four '
             'points. Round 1 followed a scripted session through the REST API (corpus keys '
             'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
             '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
             'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
             'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
             'Round 3 followed one deleted text message and one deleted photo message with edit '
-            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 1 and 2'
-            ' were each dumped as a plain and a gzip archive. Row counts below name their round. One'
-            ' row per document of rocketchat_uploads, then one row per file of the GridFS bucket '
-            'rocketchat_uploads that no upload record names (Record Origin "GridFS only"; none in '
-            'the sample). Uploaded is uploadedAt, or for a GridFS-only file its uploadDate. Uploader'
-            ' is userId resolved through users and the trash. File Name, Type, Size and Description '
-            'are name, type, size and description as stored; on a GridFS-only row they are filename,'
-            ' contentType and length from the .files record, and Description is blank. Stored In is '
-            'store, the upload store that holds the bytes; Stored In held one value on every row of '
-            'the sample, GridFS:Uploads. On a GridFS-only row it is the word GridFS, written by this'
-            ' artifact. Media is the file assembled from rocketchat_uploads.chunks in chunk order, '
-            'checked against the length in rocketchat_uploads.files, with its type detected from its'
-            ' bytes where it can be (the PNG files were, the text file was not; Type is the type the'
-            ' server stored); a file with no .files record, no chunks, a gap in its chunk numbers, '
-            'or chunks that do not add up to that length is logged and left blank, so a file cut off'
-            ' by a truncated archive is not shown as whole. The failure cases were not exercised. An'
-            ' upload record marked _hidden shows Record Origin "Deleted (hidden, history kept)": '
-            'with edit history on, deleting a message marks its upload that way and keeps the file '
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. One row per document of '
+            'rocketchat_uploads, then one row per file of the GridFS bucket rocketchat_uploads that '
+            'no upload record names (Record Origin "GridFS only"; none in the sample). Uploaded is '
+            'uploadedAt, or for a GridFS-only file its uploadDate. Uploader is userId resolved '
+            'through users and the trash. File Name, Type, Size and Description are name, type, size'
+            ' and description as stored; on a GridFS-only row they are filename, contentType and '
+            'length from the .files record, and Description is blank. Stored In is store, the upload'
+            ' store that holds the bytes; Stored In held one value on every row of the sample, '
+            'GridFS:Uploads. On a GridFS-only row it is the word GridFS, written by this artifact. '
+            'Media is the file assembled from rocketchat_uploads.chunks in chunk order, checked '
+            'against the length in rocketchat_uploads.files, with its type detected from its bytes '
+            'where it can be (the PNG files were, the text file was not; Type is the type the server'
+            ' stored); a file with no .files record, no chunks, a gap in its chunk numbers, or '
+            'chunks that do not add up to that length is logged and left blank, so a file cut off by'
+            ' a truncated archive is not shown as whole. The failure cases were not exercised. An '
+            'upload record marked _hidden shows Record Origin "Deleted (hidden, history kept)": with'
+            ' edit history on, deleting a message marks its upload that way and keeps the file '
             '(deleteMessage.ts lines 55 to 66). In round 3 the deleted green photo is such a row, '
             'and its file is shown. Media is blank when the store is not GridFS, because the bytes '
             'are then outside the database. With edit history off, upload records are not copied to '
@@ -490,6 +524,7 @@ __artifacts_v2__ = {
             'rocketchat_server_9_0_0_known_data_r2': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 2 rows',
             'rocketchat_server_9_0_0_known_data_r2_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 2 rows',
             'rocketchat_server_9_0_0_known_data_r3': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 3 rows (2 live, 1 hidden deleted)',
+            'rocketchat_server_9_0_0_known_data_r4': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 3 rows (2 live, 1 hidden deleted)',
         },
         'paths': ('*.archive', '*.archive.gz'),
         'output_types': 'standard',
@@ -526,42 +561,44 @@ __artifacts_v2__ = {
             'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
             'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
             'dates, which MongoDB stores as milliseconds since 1970 in UTC. The samples are one '
-            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at three '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four '
             'points. Round 1 followed a scripted session through the REST API (corpus keys '
             'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
             '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
             'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
             'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
             'Round 3 followed one deleted text message and one deleted photo message with edit '
-            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 1 and 2'
-            ' were each dumped as a plain and a gzip archive. Row counts below name their round. One'
-            ' row per document of rocketchat_sessions, following ISession.ts (packages/core-'
-            'typings/src). Login is loginAt, Last Activity lastActivityAt, Logout logoutAt and '
-            'Closed closedAt. User is userId resolved through users and the trash, which names a '
-            'deleted user too. IP is ip and Host is host as the server recorded them. Device is '
-            'device.name, device.version and device.os.name when present. Type is type (session, '
-            'computed-session or user_daily per ISession.ts). Logout By is logoutBy resolved to a '
-            'username. In round 1, Type held session on every row: 5 rows, one per login the script '
-            "made over the REST API with Python's urllib: Host held one value on every row, "
-            'localhost:3000, the address the script called, IP held one value on every row, '
-            '172.18.0.1, the gateway of the Docker network the server container ran on (recorded in '
-            "the sample's kit), and Last Activity, Logout, Closed, Device and Logout By are blank on"
-            ' every row. In round 2 there are 31 rows: 11 of type session, 19 of type computed-'
-            'session and 1 of type user_daily. The 5 round 1 logins and the other logins made on the'
-            ' day before the dump appear only as computed-session rows, and each of the 7 scripted '
-            'logins appears as two computed-session rows, one with Last Activity and one without. On'
-            ' the day of the dump there are 4 session rows with IP 172.18.0.1, Host localhost:3000 '
-            'and no Device, against 3 sign-ins in the browser step notes, and 7 session rows with '
-            'Device Chrome 156.0.8078 Mac OS, a blank IP and Host 10.211.55.7:3000. The server '
-            'records a device only for a login made with a stored login token '
-            '(apps/meteor/server/hooks/sauMonitorHooks.ts lines 21 to 36, '
-            'apps/meteor/server/lib/statistics/lib/SAUMonitor.ts lines 171 to 179); what triggered '
-            'each of those logins was not logged. The 7 rows with a Device carry Logout, Closed and '
-            'Last Activity, and Logout By names the user who logged out. The one sign-in made at the'
-            " server's LAN address directly wrote a row with IP 10.211.55.2, the address of the "
-            'computer the browser ran on, on the Parallels network to the server (recorded in the '
-            "sample's kit). So IP is the address the server saw: through the SSH tunnel and the "
-            "container network in the sample it was not the user's own, and it can be blank; a "
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. One row per document of '
+            'rocketchat_sessions, following ISession.ts (packages/core-typings/src). Login is '
+            'loginAt, Last Activity lastActivityAt, Logout logoutAt and Closed closedAt. User is '
+            'userId resolved through users and the trash, which names a deleted user too. IP is ip '
+            'and Host is host as the server recorded them. Device is device.name, device.version and'
+            ' device.os.name when present. Type is type (session, computed-session or user_daily per'
+            ' ISession.ts). Logout By is logoutBy resolved to a username. In round 1, Type held '
+            'session on every row: 5 rows, one per login the script made over the REST API with '
+            "Python's urllib: Host held one value on every row, localhost:3000, the address the "
+            'script called, IP held one value on every row, 172.18.0.1, the gateway of the Docker '
+            "network the server container ran on (recorded in the sample's kit), and Last Activity, "
+            'Logout, Closed, Device and Logout By are blank on every row. In round 2 there are 31 '
+            'rows: 11 of type session, 19 of type computed-session and 1 of type user_daily. The 5 '
+            'round 1 logins and the other logins made on the day before the dump appear only as '
+            'computed-session rows, and each of the 7 scripted logins appears as two computed-'
+            'session rows, one with Last Activity and one without. On the day of the dump there are '
+            '4 session rows with IP 172.18.0.1, Host localhost:3000 and no Device, against 3 sign-'
+            'ins in the browser step notes, and 7 session rows with Device Chrome 156.0.8078 Mac OS,'
+            ' a blank IP and Host 10.211.55.7:3000. The server records a device only for a login '
+            'made with a stored login token (apps/meteor/server/hooks/sauMonitorHooks.ts lines 21 to'
+            ' 36, apps/meteor/server/lib/statistics/lib/SAUMonitor.ts lines 171 to 179); what '
+            'triggered each of those logins was not logged. The 7 rows with a Device carry Logout, '
+            'Closed and Last Activity, and Logout By names the user who logged out. The one sign-in '
+            "made at the server's LAN address directly wrote a row with IP 10.211.55.2, the address "
+            'of the computer the browser ran on, on the Parallels network to the server (recorded in'
+            " the sample's kit). So IP is the address the server saw: through the SSH tunnel and the"
+            " container network in the sample it was not the user's own, and it can be blank; a "
             'reverse proxy was not exercised. The user_daily row shows only its user here; its day, '
             'device list and session count are not reported. Round 3 adds 2 session rows, one for '
             'each of its 2 scripted logins (the first run of its script stopped after logging in). '
@@ -581,6 +618,10 @@ __artifacts_v2__ = {
                 'user_daily)'
             ),
             'rocketchat_server_9_0_0_known_data_r3': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 33 rows',
+            'rocketchat_server_9_0_0_known_data_r4': (
+                'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 43 rows (23 session, 19 computed-session, 1 '
+                'user_daily)'
+            ),
         },
         'paths': ('*.archive', '*.archive.gz'),
         'output_types': 'standard',
@@ -620,28 +661,31 @@ __artifacts_v2__ = {
             'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
             'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
             'dates, which MongoDB stores as milliseconds since 1970 in UTC. The samples are one '
-            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at three '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four '
             'points. Round 1 followed a scripted session through the REST API (corpus keys '
             'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
             '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
             'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
             'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
             'Round 3 followed one deleted text message and one deleted photo message with edit '
-            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 1 and 2'
-            ' were each dumped as a plain and a gzip archive. Row counts below name their round.'
-            ' One row per document of rocketchat_server_events, the collection the ServerEvents '
-            'model names server_events (packages/models/src/models/ServerEvents.ts line 16 in '
-            'RocketChat/Rocket.Chat at 756135f4a99535b1bbc1f7e3779a1035dbd20450, the 9.0.0 tag, the '
-            "version of the sample's server; the fields follow packages/core-typings/src/"
-            'IServerEvent.ts lines 15 to 53 there, and every path below is at that commit). Rows are'
-            ' in time order within each archive. Time is ts. Event is t as stored. In 9.0.0 the '
-            'writers found in the server code are login and failed-login-attempt '
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. One row per document of '
+            'rocketchat_server_events, the collection the ServerEvents model names server_events '
+            '(packages/models/src/models/ServerEvents.ts line 16 in RocketChat/Rocket.Chat at '
+            "756135f4a99535b1bbc1f7e3779a1035dbd20450, the 9.0.0 tag, the version of the sample's "
+            'server; the fields follow packages/core-typings/src/IServerEvent.ts lines 15 to 53 '
+            'there, and every path below is at that commit). Rows are in time order within each '
+            'archive. Time is ts. Event is t as stored. In 9.0.0 the writers found in the server '
+            'code are login and failed-login-attempt '
             '(apps/meteor/server/lib/auth/restrictLoginAttempts.ts lines 147 to 173), '
             'settings.changed (apps/meteor/server/settings/lib/auditedSettingUpdates.ts), '
             'user.changed (apps/meteor/server/lib/auditServerEvents/userChanged.ts) and, from the '
-            'enterprise ABAC package, events named abac.* (ee/packages/abac/src/audit.ts); other parts'
-            ' of the repository were not searched. Login and failed-login-attempt rows are written '
-            'only while the setting Block_Multiple_Failed_Logins_Enabled is on '
+            'enterprise ABAC package, events named abac.* (ee/packages/abac/src/audit.ts); other '
+            'parts of the repository were not searched. Login and failed-login-attempt rows are '
+            'written only while the setting Block_Multiple_Failed_Logins_Enabled is on '
             '(apps/meteor/server/hooks/auth/login.ts lines 11 to 30), which it is by default '
             '(apps/meteor/server/settings/accounts.ts line 101), and a failed login whose error is '
             'totp-required or error-login-blocked-for-user, or that carries no error code, is not '
@@ -653,61 +697,61 @@ __artifacts_v2__ = {
             'from the matched user, or else from the username field of the login request '
             '(restrictLoginAttempts.ts lines 148 to 151), so an attempt on an account that does not '
             'exist would show the username sent in the request, when one was sent, with no User ID; '
-            'that case was not in the sample. IP is ip: for a login, the connection\'s client address'
+            "that case was not in the sample. IP is ip: for a login, the connection's client address"
             ' or else its x-real-ip header (apps/meteor/server/lib/getClientAddress.ts lines 3 to '
             '11); for an event by a user, the address the caller put in actor.ip, which the writer '
             'copies into ip and which is not reported separately. The audit writer stores 0.0.0.0 '
             'when there is no user address (ServerEvents.ts lines 112 and 113), and the ABAC events '
-            'pass 0.0.0.0 for a user too (audit.ts line 47 and after); IP is left blank for 0.0.0.0, '
-            'as it is for a stored null. Actor Type is actor.type (user, system or app, with the '
+            'pass 0.0.0.0 for a user too (audit.ts line 47 and after); IP is left blank for 0.0.0.0,'
+            ' as it is for a stored null. Actor Type is actor.type (user, system or app, with the '
             "app's id after app), Reason is actor.reason and User Agent is actor.useragent; login "
             'and failed-login-attempt rows have no actor. For settings.changed, Setting, Previous '
             'Value and Current Value are the id, previous and current entries of data. Setting is '
             'the id as stored. The two values are written as JSON, so text is quoted, an empty text '
-            'shows as "", true, false, numbers and null are not quoted, a date shows as its UTC '
-            'time in quotes and binary as quoted hex. The server masks the value of a password '
-            'setting, or of a text or code setting marked secret, before writing it. A value longer '
-            'than eight characters keeps its first three and the rest become asterisks, a shorter '
-            'value becomes all asterisks, and an empty value is left as it is '
-            '(auditedSettingUpdates.ts lines 12 to 40); the report shows the value as stored. A '
-            'settings.changed row is written only where the server changes a setting through those '
-            'audited functions; whether every way of changing a setting does was not established. '
-            'Details holds any other data entries, one key: JSON value per line. That is where '
-            'user.changed (user, user_data and operation, with credentials masked by the server per '
-            'userChanged.ts lines 5 to 18, applied at lines 34 to 122) and abac.* events would go. '
-            'Neither was in the sample, so Details held no value on any row and that path is '
-            'source-verified but unexercised. In round 1 there are 9 rows: 5 login, one per '
-            'scripted REST login, each with the gateway address of the Docker network the server '
-            "container ran on (recorded in the sample's kit), and, before them, 4 settings.changed "
-            'rows by the system actor with a blank IP (stored 0.0.0.0) and Reason updateFingerprint '
-            '(2), updateRestrictionSetting and cacheValueInSettings reset. One of those settings, '
+            'shows as "", true, false, numbers and null are not quoted, a date shows as its UTC time'
+            ' in quotes and binary as quoted hex. The server masks the value of a password setting, '
+            'or of a text or code setting marked secret, before writing it. A value longer than '
+            'eight characters keeps its first three and the rest become asterisks, a shorter value '
+            'becomes all asterisks, and an empty value is left as it is (auditedSettingUpdates.ts '
+            'lines 12 to 40); the report shows the value as stored. A settings.changed row is '
+            'written only where the server changes a setting through those audited functions; '
+            'whether every way of changing a setting does was not established. Details holds any '
+            'other data entries, one key: JSON value per line. That is where user.changed (user, '
+            'user_data and operation, with credentials masked by the server per userChanged.ts lines'
+            ' 5 to 18, applied at lines 34 to 122) and abac.* events would go. Neither was in the '
+            'sample, so Details held no value on any row and that path is source-verified but '
+            'unexercised. In round 1 there are 9 rows: 5 login, one per scripted REST login, each '
+            'with the gateway address of the Docker network the server container ran on (recorded in'
+            " the sample's kit), and, before them, 4 settings.changed rows by the system actor with "
+            'a blank IP (stored 0.0.0.0) and Reason updateFingerprint (2), updateRestrictionSetting '
+            'and cacheValueInSettings reset. One of those settings, '
             'Cloud_Workspace_Supported_Versions_Token, is a secret setting '
-            '(apps/meteor/server/settings/setup-wizard.ts line 1212), and its Current Value is stored'
-            ' masked. No setting was changed by a user in round 1, so User Agent held no value on any'
-            ' of its rows. Round 2 has 31 rows: 23 login, 1 failed-login-attempt and 7 '
+            '(apps/meteor/server/settings/setup-wizard.ts line 1212), and its Current Value is '
+            'stored masked. No setting was changed by a user in round 1, so User Agent held no value'
+            ' on any of its rows. Round 2 has 31 rows: 23 login, 1 failed-login-attempt and 7 '
             'settings.changed. Two settings.changed rows are the scripted changes of '
             'Message_KeepHistory and E2E_Enable from false to true, with Actor Type user, the admin '
             "account as User, the Docker gateway address as IP and the script's HTTP client (Python "
             "urllib) as User Agent; the other 5 are the system actor's. The failed-login-attempt row"
             ' is one test user, with the Docker gateway address, during the web client step. The '
             'step notes do not record a failed sign-in; the next row is a login by the same user '
-            'about 30 seconds later. Of the 23 logins, 11 have the Docker gateway address, 1 has the '
-            "LAN address of the computer the browser ran on (the sign-in made at the server's LAN "
+            'about 30 seconds later. Of the 23 logins, 11 have the Docker gateway address, 1 has the'
+            " LAN address of the computer the browser ran on (the sign-in made at the server's LAN "
             "address directly, recorded in the sample's kit) and 11 have a blank IP (stored null). "
             'Five of the blank-IP rows follow a login by the same user with an IP 9 to 16 ms '
             'earlier: after the LAN sign-in and after each of 4 logins with the gateway address made'
             ' during the browser step, where the step notes record 3 sign-ins through the SSH '
             'tunnel. The other 6 stand alone. What writes the blank-IP row was not established, so '
-            'one login row is not one sign-in by a person. Round 3 adds 2 login rows, one for each of'
-            ' its 2 scripted logins, with the Docker gateway address. So IP is the address the '
+            'one login row is not one sign-in by a person. Round 3 adds 2 login rows, one for each '
+            'of its 2 scripted logins, with the Docker gateway address. So IP is the address the '
             'server saw. In the sample, connections made from the Docker host (the scripts and the '
             "SSH tunnel) show the Docker network's gateway address, the sign-in from another "
             "computer on the LAN shows that computer's address, and IP can be blank. A reverse proxy"
             ' was not exercised. The event id and _updatedAt are not reported; _updatedAt was the '
-            'same as ts or 1 ms later on every document in the sample. Archive is the archive\'s '
-            'path in the extraction, with the database name in parentheses when it is not '
-            'rocketchat; it keeps rows from several archives apart. Archive held one value on every '
-            'row of the sample.'
+            "same as ts or 1 ms later on every document in the sample. Archive is the archive's path"
+            ' in the extraction, with the database name in parentheses when it is not rocketchat; it'
+            ' keeps rows from several archives apart. Archive held one value on every row of the '
+            'sample.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 9 rows (5 login, 4 settings.changed)',
@@ -724,11 +768,424 @@ __artifacts_v2__ = {
                 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 33 rows (25 login, 1 failed-login-attempt, 7 '
                 'settings.changed)'
             ),
+            'rocketchat_server_9_0_0_known_data_r4': (
+                'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 43 rows (35 login, 1 failed-login-attempt, 7 '
+                'settings.changed)'
+            ),
         },
         'paths': ('*.archive', '*.archive.gz'),
         'multiline_columns': ('Details',),
         'output_types': 'standard',
         'artifact_icon': 'shield-check',
+    },
+    'rocketChatServerTeams': {
+        'name': 'Rocket.Chat Server - Teams',
+        'description': (
+            'Teams on a Rocket.Chat server, from a database backup (mongodump archive): name, type, '
+            'creator, main room, other rooms and members.'
+        ),
+        'author': '@AlexisBrignoni, Claude',
+        'creation_date': '2026-12-01',
+        'last_update_date': '2026-12-01',
+        'requirements': 'none',
+        'category': 'Rocket.Chat',
+        'notes': (
+            'Reads a mongodump archive: the file written by mongodump --archive, which the '
+            'Rocket.Chat documentation uses to back up a Docker deployment (deploy-with-docker-and-'
+            'docker-compose.md line 287 in RocketChat/docs at '
+            '22db3da53e494fd5b89e0278047256f8de6f6f3c). The format is specified in '
+            'common/archive/spec.md of mongodb/mongo-tools at '
+            'f296d16ddf1db370a9c4ade8387e8c175f248e2c: a magic number, a header, the list of '
+            "collections, then each collection's documents in segments, each collection closed by an"
+            ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
+            " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
+            'other file matched by the pattern is skipped and logged. Only files named *.archive or '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
+            'Rocket.Chat collections is read. Collection names follow packages/models/src '
+            '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
+            'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
+            'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
+            'dates, which MongoDB stores as milliseconds since 1970 in UTC. The samples are one '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four '
+            'points. Round 1 followed a scripted session through the REST API (corpus keys '
+            'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
+            '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
+            'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
+            'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
+            'Round 3 followed one deleted text message and one deleted photo message with edit '
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. One row per document of '
+            'rocketchat_team, following ITeam.ts (packages/core-typings/src). Created is createdAt '
+            'and Created By is createdBy.username (lines 18 and 19). Team Type is the meaning with '
+            'type as stored in brackets: TEAM_TYPE in ITeam.ts names 0 public and 1 private (lines 8'
+            " and 9); another value is shown as stored. Main Room is roomId, the team's own room, "
+            "shown by name. Other Rooms lists the rooms whose teamId is the team's and that are not "
+            'its main room (IRoom.ts lines 51 and 52). Members lists the users in '
+            'rocketchat_team_member for the team and Member Count counts them. Rocket.Chat does not '
+            "give this collection's model the trash collection (apps/meteor/server/models.ts lines "
+            '93 to 166), so a record deleted on the server is gone: in round 4 a second team was '
+            'created and deleted, and it is in neither rocketchat_team nor the trash; its main room '
+            'and the memberships of that room did go to the trash and show in Rocket.Chat Server - '
+            'Rooms and Room Memberships. In round 4, 1 row: a private team with 2 members and field-'
+            'team added to it.'
+        ),
+        'sample_data': {
+            'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r2': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r2_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r3': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r4': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 1 row',
+        },
+        'paths': ('*.archive', '*.archive.gz'),
+        'output_types': 'standard',
+        'artifact_icon': 'users-group',
+    },
+    'rocketChatServerTeamMembers': {
+        'name': 'Rocket.Chat Server - Team Members',
+        'description': (
+            'Who belongs to which team on a Rocket.Chat server, from a database backup (mongodump '
+            'archive): when they were added, their roles and who added them.'
+        ),
+        'author': '@AlexisBrignoni, Claude',
+        'creation_date': '2026-12-01',
+        'last_update_date': '2026-12-01',
+        'requirements': 'none',
+        'category': 'Rocket.Chat',
+        'notes': (
+            'Reads a mongodump archive: the file written by mongodump --archive, which the '
+            'Rocket.Chat documentation uses to back up a Docker deployment (deploy-with-docker-and-'
+            'docker-compose.md line 287 in RocketChat/docs at '
+            '22db3da53e494fd5b89e0278047256f8de6f6f3c). The format is specified in '
+            'common/archive/spec.md of mongodb/mongo-tools at '
+            'f296d16ddf1db370a9c4ade8387e8c175f248e2c: a magic number, a header, the list of '
+            "collections, then each collection's documents in segments, each collection closed by an"
+            ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
+            " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
+            'other file matched by the pattern is skipped and logged. Only files named *.archive or '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
+            'Rocket.Chat collections is read. Collection names follow packages/models/src '
+            '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
+            'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
+            'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
+            'dates, which MongoDB stores as milliseconds since 1970 in UTC. The samples are one '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four '
+            'points. Round 1 followed a scripted session through the REST API (corpus keys '
+            'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
+            '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
+            'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
+            'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
+            'Round 3 followed one deleted text message and one deleted photo message with edit '
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. One row per document of '
+            'rocketchat_team_member (ITeam.ts lines 23 to 27). Added is createdAt, User is userId '
+            'resolved through users and the trash, Roles lists roles (such as owner) and Added By is'
+            " createdBy.username. Rocket.Chat does not give this collection's model the trash "
+            'collection (apps/meteor/server/models.ts lines 93 to 166), so a record deleted on the '
+            'server is gone: in round 4 carol was added to the team and then removed, and her team '
+            "membership is in neither collection; her membership of the team's main room went to the"
+            ' trash and shows in Rocket.Chat Server - Room Memberships. In round 4, 2 rows: the '
+            "team's creator, with the owner role, and the member added when the team was created."
+        ),
+        'sample_data': {
+            'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r2': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r2_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r3': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r4': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 2 rows',
+        },
+        'paths': ('*.archive', '*.archive.gz'),
+        'output_types': 'standard',
+        'artifact_icon': 'user-plus',
+    },
+    'rocketChatServerModerationReports': {
+        'name': 'Rocket.Chat Server - Moderation Reports',
+        'description': (
+            'Reports users filed about a message or another user on a Rocket.Chat server, from a '
+            'database backup (mongodump archive): who reported what, when and why, with the reported'
+            ' message.'
+        ),
+        'author': '@AlexisBrignoni, Claude',
+        'creation_date': '2026-12-01',
+        'last_update_date': '2026-12-01',
+        'requirements': 'none',
+        'category': 'Rocket.Chat',
+        'notes': (
+            'Reads a mongodump archive: the file written by mongodump --archive, which the '
+            'Rocket.Chat documentation uses to back up a Docker deployment (deploy-with-docker-and-'
+            'docker-compose.md line 287 in RocketChat/docs at '
+            '22db3da53e494fd5b89e0278047256f8de6f6f3c). The format is specified in '
+            'common/archive/spec.md of mongodb/mongo-tools at '
+            'f296d16ddf1db370a9c4ade8387e8c175f248e2c: a magic number, a header, the list of '
+            "collections, then each collection's documents in segments, each collection closed by an"
+            ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
+            " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
+            'other file matched by the pattern is skipped and logged. Only files named *.archive or '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
+            'Rocket.Chat collections is read. Collection names follow packages/models/src '
+            '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
+            'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
+            'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
+            'dates, which MongoDB stores as milliseconds since 1970 in UTC. The samples are one '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four '
+            'points. Round 1 followed a scripted session through the REST API (corpus keys '
+            'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
+            '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
+            'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
+            'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
+            'Round 3 followed one deleted text message and one deleted photo message with edit '
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. One row per document of '
+            'rocketchat_moderation_reports, following IModerationReport.ts (packages/core-'
+            'typings/src). Reported is ts and Reported By is reportedBy.username (lines 11 and 12). '
+            'Report Type is message when the report holds a message (line 7) and user when it holds '
+            "reportedUser (line 9). Reported User is the username of the message's sender, or of "
+            "reportedUser. Description is the reporter's text (line 10). Reported Message, Message "
+            'Sent, Room and Message ID come from the copy of the message stored in the report, which'
+            ' is kept even if the message is later changed or deleted. Hidden shows yes for a stored'
+            " _hidden true (line 24). Rocket.Chat does not give this collection's model the trash "
+            'collection (apps/meteor/server/models.ts lines 93 to 166), so a record deleted on the '
+            'server is gone: no report was deleted in the sample. In round 4, 2 rows: bob reporting '
+            "a message of carol's, and alice reporting the user carol. Hidden is blank on every row "
+            'of the sample.'
+        ),
+        'sample_data': {
+            'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r2': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r2_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r3': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r4': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 2 rows (1 message, 1 user)',
+        },
+        'paths': ('*.archive', '*.archive.gz'),
+        'output_types': 'standard',
+        'artifact_icon': 'flag',
+    },
+    'rocketChatServerDataExports': {
+        'name': 'Rocket.Chat Server - Data Exports',
+        'description': (
+            'Requests by users to download their own data from a Rocket.Chat server, from a database'
+            ' backup (mongodump archive): who asked, when, the status, and the export file itself '
+            'when the archive holds it.'
+        ),
+        'author': '@AlexisBrignoni, Claude',
+        'creation_date': '2026-12-01',
+        'last_update_date': '2026-12-01',
+        'requirements': 'none',
+        'category': 'Rocket.Chat',
+        'notes': (
+            'Reads a mongodump archive: the file written by mongodump --archive, which the '
+            'Rocket.Chat documentation uses to back up a Docker deployment (deploy-with-docker-and-'
+            'docker-compose.md line 287 in RocketChat/docs at '
+            '22db3da53e494fd5b89e0278047256f8de6f6f3c). The format is specified in '
+            'common/archive/spec.md of mongodb/mongo-tools at '
+            'f296d16ddf1db370a9c4ade8387e8c175f248e2c: a magic number, a header, the list of '
+            "collections, then each collection's documents in segments, each collection closed by an"
+            ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
+            " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
+            'other file matched by the pattern is skipped and logged. Only files named *.archive or '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
+            'Rocket.Chat collections is read. Collection names follow packages/models/src '
+            '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
+            'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
+            'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
+            'dates, which MongoDB stores as milliseconds since 1970 in UTC. The samples are one '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four '
+            'points. Round 1 followed a scripted session through the REST API (corpus keys '
+            'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
+            '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
+            'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
+            'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
+            'Round 3 followed one deleted text message and one deleted photo message with edit '
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. One row per document of '
+            'rocketchat_export_operations, following IExportOperation.ts (packages/core-'
+            'typings/src). Requested is createdAt (line 29), User is userId resolved through users '
+            '(line 31), Status is status as stored (line 19), Full Export is fullExport (line 30) '
+            'and Last Updated is _updatedAt, the last change to the record. File Name and File Size '
+            'come from the rocketchat_user_data_files record named by fileId (line 22), and Export '
+            'File is that file, read from the GridFS bucket rocketchat_userDataFiles in the same way'
+            ' as uploads. The server processes requests on a schedule (UserData_ProcessingFrequency,'
+            ' 2 minutes on the sample server), so a request taken in a dump before it was processed '
+            "shows pending. Rocket.Chat does not give this collection's model the trash collection "
+            '(apps/meteor/server/models.ts lines 93 to 166), so a record deleted on the server is '
+            "gone: no export was deleted in the sample. In round 4, 1 row: bob's request, completed,"
+            ' not a full export, with its zip file shown.'
+        ),
+        'sample_data': {
+            'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r2': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r2_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r3': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r4': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 1 row',
+        },
+        'paths': ('*.archive', '*.archive.gz'),
+        'output_types': 'standard',
+        'artifact_icon': 'download',
+    },
+    'rocketChatServerIntegrations': {
+        'name': 'Rocket.Chat Server - Integrations',
+        'description': (
+            'Incoming and outgoing webhooks set up on a Rocket.Chat server, from a database backup '
+            '(mongodump archive): name, type, channel, the user it posts as, the addresses it sends '
+            'to, and who set it up.'
+        ),
+        'author': '@AlexisBrignoni, Claude',
+        'creation_date': '2026-12-01',
+        'last_update_date': '2026-12-01',
+        'requirements': 'none',
+        'category': 'Rocket.Chat',
+        'notes': (
+            'Reads a mongodump archive: the file written by mongodump --archive, which the '
+            'Rocket.Chat documentation uses to back up a Docker deployment (deploy-with-docker-and-'
+            'docker-compose.md line 287 in RocketChat/docs at '
+            '22db3da53e494fd5b89e0278047256f8de6f6f3c). The format is specified in '
+            'common/archive/spec.md of mongodb/mongo-tools at '
+            'f296d16ddf1db370a9c4ade8387e8c175f248e2c: a magic number, a header, the list of '
+            "collections, then each collection's documents in segments, each collection closed by an"
+            ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
+            " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
+            'other file matched by the pattern is skipped and logged. Only files named *.archive or '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
+            'Rocket.Chat collections is read. Collection names follow packages/models/src '
+            '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
+            'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
+            'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
+            'dates, which MongoDB stores as milliseconds since 1970 in UTC. The samples are one '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four '
+            'points. Round 1 followed a scripted session through the REST API (corpus keys '
+            'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
+            '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
+            'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
+            'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
+            'Round 3 followed one deleted text message and one deleted photo message with edit '
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. One row per document of '
+            'rocketchat_integrations, following IIntegration.ts (packages/core-typings/src). Created'
+            ' is _createdAt and Created By is _createdBy.username (lines 8 and 9); Updated is '
+            '_updatedAt and Updated By is _updatedBy.username. Name, Type, Enabled, Event, Channel, '
+            'Posts As (username), URLs, Trigger Words and Script Enabled are name, type, enabled, '
+            'event, channel, username, urls, triggerWords and scriptEnabled as stored. An outgoing '
+            'webhook sends messages that match it to its URLs; an incoming one lets anyone holding '
+            'its address and token post into its channel as the Posts As user. The token and any '
+            "script are not reported. Rocket.Chat does not give this collection's model the trash "
+            'collection (apps/meteor/server/models.ts lines 93 to 166), so a record deleted on the '
+            'server is gone: no integration was deleted in the sample. In round 4, 2 rows: an '
+            'incoming webhook that posts as rocket.cat in general, and an outgoing webhook on field-'
+            'team with trigger word dispatch, pointed at an address that refused the connection. '
+            'Script Enabled is blank on both rows: neither webhook was set to run a script.'
+        ),
+        'sample_data': {
+            'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r2': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r2_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r3': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r4': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 2 rows (1 incoming, 1 outgoing)',
+        },
+        'paths': ('*.archive', '*.archive.gz'),
+        'output_types': 'standard',
+        'artifact_icon': 'webhook',
+    },
+    'rocketChatServerIntegrationCalls': {
+        'name': 'Rocket.Chat Server - Integration Calls',
+        'description': (
+            'Calls an outgoing webhook on a Rocket.Chat server made to an outside address, from a '
+            'database backup (mongodump archive): when, to which URL, and the message text and user '
+            'it sent.'
+        ),
+        'author': '@AlexisBrignoni, Claude',
+        'creation_date': '2026-12-01',
+        'last_update_date': '2026-12-01',
+        'requirements': 'none',
+        'category': 'Rocket.Chat',
+        'notes': (
+            'Reads a mongodump archive: the file written by mongodump --archive, which the '
+            'Rocket.Chat documentation uses to back up a Docker deployment (deploy-with-docker-and-'
+            'docker-compose.md line 287 in RocketChat/docs at '
+            '22db3da53e494fd5b89e0278047256f8de6f6f3c). The format is specified in '
+            'common/archive/spec.md of mongodb/mongo-tools at '
+            'f296d16ddf1db370a9c4ade8387e8c175f248e2c: a magic number, a header, the list of '
+            "collections, then each collection's documents in segments, each collection closed by an"
+            ' EOF header carrying a CRC-64 of its documents. A file is read when it starts with that'
+            " magic number, or with gzip's and decompresses to it (mongodump --archive --gzip); any "
+            'other file matched by the pattern is skipped and logged. Only files named *.archive or '
+            '*.archive.gz are looked at. A dump saved under another name has to be renamed first: '
+            "the Docker page's command writes db.dump, and rocketchatctl writes dump_<Unix time>.gz "
+            '(rocketchatctl line 1113 in RocketChat/install.sh at '
+            '8c1122a50162c003abbd8ee05a1db5f70268f986). Every database in the archive that holds '
+            'Rocket.Chat collections is read. Collection names follow packages/models/src '
+            '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
+            'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
+            'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. Times are BSON '
+            'dates, which MongoDB stores as milliseconds since 1970 in UTC. The samples are one '
+            'Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four '
+            'points. Round 1 followed a scripted session through the REST API (corpus keys '
+            'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
+            '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
+            'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
+            'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
+            'Round 3 followed one deleted text message and one deleted photo message with edit '
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. One row per document of '
+            'rocketchat_integration_history, following IIntegrationHistory.ts (packages/core-'
+            'typings/src). Called is _createdAt. Integration is the name of the integration whose '
+            '_id the record holds. Event, Trigger Word, URL and Step are event, triggerWord, url and'
+            ' step as stored. Sent User, Sent Channel, Sent Text and Sent Message ID are user_name, '
+            'channel_name, text and message_id from httpCallData, the data sent to the URL; the '
+            'token in it is not reported. Error is the message of httpError, or error, and Response '
+            "is httpResult. Rocket.Chat does not give this collection's model the trash collection "
+            '(apps/meteor/server/models.ts lines 93 to 166), so a record deleted on the server is '
+            'gone: none was deleted in the sample. In round 4, 1 row: the outgoing webhook sending '
+            "alice's message with the trigger word to an address on the server itself that refused "
+            'it, so Error holds the refusal, and Response held the text null on that row, as stored.'
+        ),
+        'sample_data': {
+            'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r2': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r2_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r3': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
+            'rocketchat_server_9_0_0_known_data_r4': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 1 row',
+        },
+        'paths': ('*.archive', '*.archive.gz'),
+        'output_types': 'standard',
+        'artifact_icon': 'send',
     },
     'rocketChatServerArchiveContents': {
         'name': 'Rocket.Chat Server - Archive Contents',
@@ -760,41 +1217,42 @@ __artifacts_v2__ = {
             '(getCollectionName.ts adds the rocketchat_ prefix; Messages.ts, Rooms.ts, '
             'Subscriptions.ts, Uploads.ts and Users.ts name the collections) in '
             'RocketChat/Rocket.Chat at 3a4720d5960a42d858a2e04ff3046298f2bdde2c. The samples are one'
-            ' Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at three '
+            ' Rocket.Chat 9.0.0 server with MongoDB 8.0.38, dumped with mongodump 100.20.1 at four '
             'points. Round 1 followed a scripted session through the REST API (corpus keys '
             'rocketchat_server_9_0_0_known_data and rocketchat_server_9_0_0_known_data_gzip). Round '
             '2 followed edit history and end-to-end encryption (E2EE) being turned on, a scripted '
             'edit, and two users signing in to the web client in Chrome 156 on macOS (keys '
             'rocketchat_server_9_0_0_known_data_r2 and rocketchat_server_9_0_0_known_data_r2_gzip). '
             'Round 3 followed one deleted text message and one deleted photo message with edit '
-            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 1 and 2'
-            ' were each dumped as a plain and a gzip archive. Row counts below name their round. One'
-            ' row per collection whose data the reader reached, from every database, Rocket.Chat or '
-            "not. A collection named in the archive's list but cut off before its first header gets "
-            'no row. Server Version and Tool Version are server_version and tool_version from the '
-            'archive header, the MongoDB server the dump was taken from and the mongodump that wrote'
-            ' it; they are the same on every row of one archive and are listed so they stay with the'
-            ' rows. Documents and Bytes are counted while reading. Complete is yes when the '
-            "collection's EOF header was read, and no when the file ended first, which is what a "
-            'cut-off copy looks like. Only a collection the reader had started shows no; later ones '
-            "are absent. Checksum is the CRC-64 (ECMA-182 polynomial, as Go's hash/crc64 computes "
-            "it) of the collection's documents compared with the one in its EOF header: match, "
-            'mismatch, not checked (incomplete) for a collection with no EOF header, or not checked '
-            '(over 64 MiB). The pure Python checksum ran at about 11 MiB a second on the test '
-            'machine, so larger collections are skipped. In round 1 both archives held the 84 '
-            'collections of the rocketchat database (85 in round 2, which adds usersSessions), every'
-            ' collection was complete and every checksum matched; the plain archive, taken without '
-            '--db, also held admin.system.version. In the gzip archive, taken with --db rocketchat, '
-            'Database held one value on every row. So in each run Complete held yes and Checksum '
-            'held match on every row, and Archive, Server Version and Tool Version held one value on'
-            " every row, because each run read one archive; Archive is the archive's path in the "
-            'extraction. Parsed By names the artifact that reports the collection; the rest are not '
-            'reported, among them rocketchat_settings (server configuration, 860 documents), '
-            'rocketchat_permissions and rocketchat_roles (access rules), the rocketchat_avatars '
-            'bucket (profile pictures), usersSessions (presence, empty lists in round 2), '
-            'and the livechat, '
-            'federation, cron, statistics and migration collections, which are configuration or '
-            'bookkeeping or were empty in the sample.'
+            'history still on (key rocketchat_server_9_0_0_known_data_r3, plain only). Round 4 '
+            'followed scripted teams, a message report and a user report, a profile picture, a data '
+            'export request, and an incoming and an outgoing webhook (key '
+            'rocketchat_server_9_0_0_known_data_r4, plain only). Round 1 and 2 were each dumped as a'
+            ' plain and a gzip archive. Row counts below name their round. One row per collection '
+            'whose data the reader reached, from every database, Rocket.Chat or not. A collection '
+            "named in the archive's list but cut off before its first header gets no row. Server "
+            'Version and Tool Version are server_version and tool_version from the archive header, '
+            'the MongoDB server the dump was taken from and the mongodump that wrote it; they are '
+            'the same on every row of one archive and are listed so they stay with the rows. '
+            "Documents and Bytes are counted while reading. Complete is yes when the collection's "
+            'EOF header was read, and no when the file ended first, which is what a cut-off copy '
+            'looks like. Only a collection the reader had started shows no; later ones are absent. '
+            "Checksum is the CRC-64 (ECMA-182 polynomial, as Go's hash/crc64 computes it) of the "
+            "collection's documents compared with the one in its EOF header: match, mismatch, not "
+            'checked (incomplete) for a collection with no EOF header, or not checked (over 64 MiB).'
+            ' The pure Python checksum ran at about 11 MiB a second on the test machine, so larger '
+            'collections are skipped. In round 1 both archives held the 84 collections of the '
+            'rocketchat database (85 in round 2, which adds usersSessions), every collection was '
+            'complete and every checksum matched; the plain archive, taken without --db, also held '
+            'admin.system.version. In the gzip archive, taken with --db rocketchat, Database held '
+            'one value on every row. So in each run Complete held yes and Checksum held match on '
+            'every row, and Archive, Server Version and Tool Version held one value on every row, '
+            "because each run read one archive; Archive is the archive's path in the extraction. "
+            'Parsed By names the artifact that reports the collection; the rest are not reported, '
+            'among them rocketchat_settings (server configuration, 860 documents), '
+            'rocketchat_permissions and rocketchat_roles (access rules), usersSessions (presence, '
+            'empty lists in round 2), and the livechat, federation, cron, statistics and migration '
+            'collections, which are configuration or bookkeeping or were empty in the sample.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 85 rows (84 rocketchat, 1 admin)',
@@ -802,6 +1260,7 @@ __artifacts_v2__ = {
             'rocketchat_server_9_0_0_known_data_r2': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 86 rows (85 rocketchat, 1 admin)',
             'rocketchat_server_9_0_0_known_data_r2_gzip': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 85 rows',
             'rocketchat_server_9_0_0_known_data_r3': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 86 rows (85 rocketchat, 1 admin)',
+            'rocketchat_server_9_0_0_known_data_r4': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 88 rows (87 rocketchat, 1 admin)',
         },
         'paths': ('*.archive', '*.archive.gz'),
         'output_types': 'standard',
@@ -814,6 +1273,7 @@ import json
 import os
 import struct
 from datetime import datetime, timedelta, timezone
+from urllib.parse import unquote
 
 from scripts.ilapfuncs import artifact_processor, check_in_embedded_media, logfunc
 
@@ -823,15 +1283,26 @@ _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 _CRC_LIMIT = 64 * 1024 * 1024
 _TRASH = 'rocketchat__trash'
 _BUCKET = 'rocketchat_uploads'
+_AVATARS = 'rocketchat_avatars'
+_EXPORTS = 'rocketchat_userDataFiles'
+_BUCKETS = (_BUCKET, _AVATARS, _EXPORTS)
 _WANTED = {'rocketchat_message', 'rocketchat_room', 'rocketchat_subscription', 'users',
            'rocketchat_uploads', 'rocketchat_sessions', 'rocketchat_server_events', _TRASH,
-           _BUCKET + '.files'}
+           'rocketchat_team', 'rocketchat_team_member', 'rocketchat_moderation_reports',
+           'rocketchat_export_operations', 'rocketchat_user_data_files', 'rocketchat_integrations',
+           'rocketchat_integration_history', _AVATARS} | {b + '.files' for b in _BUCKETS}
 _PARSED_BY = {
     'rocketchat_message': 'Messages', 'rocketchat_room': 'Rooms',
     'rocketchat_subscription': 'Room Memberships', 'users': 'Users',
     'rocketchat_uploads': 'Uploads', _BUCKET + '.files': 'Uploads', _BUCKET + '.chunks': 'Uploads',
     'rocketchat_sessions': 'Logins',
     'rocketchat_server_events': 'Server Events',
+    'rocketchat_team': 'Teams', 'rocketchat_team_member': 'Team Members',
+    'rocketchat_moderation_reports': 'Moderation Reports',
+    'rocketchat_export_operations': 'Data Exports', 'rocketchat_user_data_files': 'Data Exports',
+    _EXPORTS + '.files': 'Data Exports', _EXPORTS + '.chunks': 'Data Exports',
+    'rocketchat_integrations': 'Integrations', 'rocketchat_integration_history': 'Integration Calls',
+    _AVATARS: 'Users', _AVATARS + '.files': 'Users', _AVATARS + '.chunks': 'Users',
     _TRASH: 'Messages, Rooms, Room Memberships, Users',
 }
 _ROOM_TYPES = {'c': 'public', 'p': 'private', 'd': 'direct message', 'l': 'omnichannel'}
@@ -1063,7 +1534,8 @@ class _Archive:  # pylint: disable=too-many-instance-attributes
                         raise BsonError(f'EOF header of {db}.{coll} not followed by a terminator')
                     continue
                 keep = coll in _WANTED
-                is_chunks = coll == _BUCKET + '.chunks'
+                bucket = coll[:-len('.chunks')] if coll.endswith('.chunks') else ''
+                is_chunks = bucket in _BUCKETS
                 while True:
                     kind, data, start = self._read_doc_or_term(stream)
                     if kind == 'T':
@@ -1079,21 +1551,21 @@ class _Archive:  # pylint: disable=too-many-instance-attributes
                     if keep:
                         self.docs.setdefault((db, coll), []).append(_decode_doc(data)[0])
                     elif is_chunks:
-                        self._index_chunk(db, data, start)
+                        self._index_chunk(db, bucket, data, start)
         except (BsonError, struct.error, ValueError, OSError, EOFError) as ex:
             self.error = str(ex)
         finally:
             raw.close()
 
-    def _index_chunk(self, db, data, start):
+    def _index_chunk(self, db, bucket, data, start):
         doc = _decode_doc(data)[0]
         files_id = doc.get('files_id')
         if files_id is not None:
-            self.chunks.setdefault((db, str(files_id)), []).append(
+            self.chunks.setdefault((db, bucket, str(files_id)), []).append(
                 (doc.get('n', 0), start, len(data)))
 
-    def iter_media(self, db, files_ids):
-        """Yield (files_id, bytes) for each GridFS file of the uploads bucket that is whole.
+    def iter_media(self, db, files_ids, bucket=_BUCKET):
+        """Yield (files_id, bytes) for each GridFS file of the bucket that is whole.
 
         Reads the chunks of all the requested files in one forward pass over the archive and
         hands each file over as soon as its last chunk is read, so nothing is kept afterwards.
@@ -1101,10 +1573,10 @@ class _Archive:  # pylint: disable=too-many-instance-attributes
         0..n-1 with no gap, and their bytes add up to the length that record gives.
         """
         lengths = {str(d.get('_id')): d.get('length')
-                   for d in self.docs.get((db, _BUCKET + '.files'), [])}
+                   for d in self.docs.get((db, bucket + '.files'), [])}
         reads, remaining = [], {}
         for f in dict.fromkeys(files_ids):
-            found = self.chunks.get((db, f), [])
+            found = self.chunks.get((db, bucket, f), [])
             if not isinstance(lengths.get(f), int):
                 logfunc(f'Rocket.Chat archive: GridFS file {f} has no .files record with a length; '
                         'not reported')
@@ -1252,10 +1724,10 @@ def _message_files(m):
     return files
 
 
-def _media_refs(arc, db, names):
+def _media_refs(arc, db, names, bucket=_BUCKET):
     """Check in every whole GridFS file named in names ({files_id: file name}); {files_id: ref}."""
     refs = {}
-    for fid, data in arc.iter_media(db, list(names)):
+    for fid, data in arc.iter_media(db, list(names), bucket):
         ref = check_in_embedded_media(arc.path, data, names[fid] or fid)
         if ref:
             refs[fid] = ref
@@ -1277,6 +1749,7 @@ def rocketChatServerMessages(context):  # pylint: disable=too-many-locals
         for db in arc.rc_databases():
             lk = _Lookups(arc, db)
             label = _archive_label(arc, db, context)
+            integrations = {str(x.get('_id')): x.get('name', '') for x in arc.get(db, 'rocketchat_integrations')}
             uploads = {str(u.get('_id')): u for u in arc.get(db, 'rocketchat_uploads')}
             messages = list(_with_trash(arc, db, 'rocketchat_message', 'message', lk))
             wanted = {}
@@ -1320,13 +1793,15 @@ def rocketChatServerMessages(context):  # pylint: disable=too-many-locals
                     (m.get('editedBy') or {}).get('username', ''),
                     origin, str(m.get('_id', '')), rid, label, f'{label} | {rid}',
                     str(m.get('parent', '')) if origin == _ORIGIN_HISTORY else '', encryption,
+                    integrations.get(str((m.get('bot') or {}).get('i', '')), (m.get('bot') or {}).get('i', ''))
+                    if isinstance(m.get('bot'), dict) else '',
                 ))
     data_headers = (
         ('Sent', 'datetime'), ('Edited', 'datetime'), ('Deleted', 'datetime'),
         'Sender', 'Room', 'Message', ('Media', 'media'), 'Room Type', 'Sender Name',
         'Attachment', 'Message Type', 'Thread Parent', 'Thread Replies', 'Reactions', 'Pinned',
         'Starred By', 'Mentions', 'Edited By', 'Record Origin', 'Message ID', 'Room ID',
-        'Archive', 'Conversation Key', 'Version Of', 'Encryption',
+        'Archive', 'Conversation Key', 'Version Of', 'Encryption', 'Via Integration',
     )
     return data_headers, data_list, _source(archives, context)
 
@@ -1339,6 +1814,7 @@ def rocketChatServerRooms(context):
         for db in arc.rc_databases():
             lk = _Lookups(arc, db)
             label = _archive_label(arc, db, context)
+            teams = {str(t.get('_id')): t.get('name', '') for t in arc.get(db, 'rocketchat_team')}
             for origin, r in _with_trash(arc, db, 'rocketchat_room', 'room', lk):
                 data_list.append((
                     _dt(r.get('ts')), _dt(r.get('lm')), _dt(r.get('_deletedAt')),
@@ -1350,12 +1826,14 @@ def rocketChatServerRooms(context):
                     lk.room_label(r['prid']) if r.get('prid') else '',
                     _yes(r.get('ro')), origin, str(r.get('_id', '')), label,
                     _yes(r.get('encrypted')),
+                    teams.get(str(r.get('teamId', '')), r.get('teamId', '')) if r.get('teamId') else '',
+                    _yes(r.get('teamMain')),
                 ))
     data_headers = (
         ('Created', 'datetime'), ('Last Message', 'datetime'), ('Deleted', 'datetime'),
         'Name', 'Display Name', 'Room Type', 'Creator', 'Members', ('Users', 'number'),
         ('Messages', 'number'), 'Topic', 'Description', 'Parent Room', 'Read Only',
-        'Record Origin', 'Room ID', 'Archive', 'Encrypted',
+        'Record Origin', 'Room ID', 'Archive', 'Encrypted', 'Team', 'Team Main Room',
     )
     return data_headers, data_list, _source(archives, context)
 
@@ -1395,6 +1873,10 @@ def rocketChatServerUsers(context):
         for db in arc.rc_databases():
             lk = _Lookups(arc, db)
             label = _archive_label(arc, db, context)
+            avatars = {str(a.get('userId')): str(a.get('_id')) for a in arc.get(db, _AVATARS)
+                       if str(a.get('store', 'GridFS')).startswith('GridFS')}
+            pictures = _media_refs(arc, db, {fid: f'avatar-{fid}' for fid in avatars.values()},
+                                   _AVATARS)
             for origin, u in _with_trash(arc, db, 'users', 'users', lk):
                 emails = ', '.join(
                     f"{e.get('address', '')}{' (verified)' if e.get('verified') else ''}"
@@ -1409,11 +1891,13 @@ def rocketChatServerUsers(context):
                     u.get('type', ''), _text(u.get('utcOffset')),
                     origin, str(u.get('_id', '')), label,
                     'yes' if isinstance(u.get('e2e'), dict) and u['e2e'].get('public_key') else '',
+                    pictures.get(avatars.get(str(u.get('_id', '')), ''), ''),
                 ))
     data_headers = (
         ('Created', 'datetime'), ('Last Login', 'datetime'), ('Deleted', 'datetime'),
         'Username', 'Name', 'Emails', 'Status', 'Status Text', 'Roles', 'Active', 'Type',
         'UTC Offset', 'Record Origin', 'User ID', 'Archive', 'E2EE Keys',
+        ('Profile Picture', 'media'),
     )
     return data_headers, data_list, _source(archives, context)
 
@@ -1542,6 +2026,195 @@ def rocketChatServerEvents(context):  # pylint: disable=too-many-locals
     data_headers = (
         ('Time', 'datetime'), 'Event', 'User', 'User ID', 'IP', 'Actor Type', 'Reason',
         'User Agent', 'Setting', 'Previous Value', 'Current Value', 'Details', 'Archive',
+    )
+    return data_headers, data_list, _source(archives, context)
+
+
+_TEAM_TYPES = {0: 'public', 1: 'private'}
+
+
+def _team_type(value):
+    if isinstance(value, int) and value in _TEAM_TYPES:
+        return f'{_TEAM_TYPES[value]} ({value})'
+    return _text(value)
+
+
+def _join(values):
+    return ', '.join(str(v) for v in (values or []) if v is not None) if isinstance(values, list) \
+        else _text(values)
+
+
+@artifact_processor
+def rocketChatServerTeams(context):
+    archives = _archives(context)
+    data_list = []
+    for arc in archives:
+        for db in arc.rc_databases():
+            lk = _Lookups(arc, db)
+            label = _archive_label(arc, db, context)
+            rooms_by_team = {}
+            for r in arc.get(db, 'rocketchat_room'):
+                if r.get('teamId') and not r.get('teamMain'):
+                    rooms_by_team.setdefault(str(r['teamId']), []).append(lk.room_label(r.get('_id')))
+            members = {}
+            for tm in arc.get(db, 'rocketchat_team_member'):
+                members.setdefault(str(tm.get('teamId')), []).append(lk.username(tm.get('userId')))
+            for t in arc.get(db, 'rocketchat_team'):
+                tid = str(t.get('_id', ''))
+                data_list.append((
+                    _dt(t.get('createdAt')), t.get('name', ''), _team_type(t.get('type')),
+                    (t.get('createdBy') or {}).get('username', ''),
+                    lk.room_label(t.get('roomId', '')) if t.get('roomId') else '',
+                    ', '.join(sorted(rooms_by_team.get(tid, []))),
+                    ', '.join(sorted(members.get(tid, []))), len(members.get(tid, [])),
+                    tid, label,
+                ))
+    data_headers = (
+        ('Created', 'datetime'), 'Team', 'Team Type', 'Created By', 'Main Room', 'Other Rooms',
+        'Members', ('Member Count', 'number'), 'Team ID', 'Archive',
+    )
+    return data_headers, data_list, _source(archives, context)
+
+
+@artifact_processor
+def rocketChatServerTeamMembers(context):
+    archives = _archives(context)
+    data_list = []
+    for arc in archives:
+        for db in arc.rc_databases():
+            lk = _Lookups(arc, db)
+            label = _archive_label(arc, db, context)
+            teams = {str(t.get('_id')): t.get('name', '') for t in arc.get(db, 'rocketchat_team')}
+            for tm in arc.get(db, 'rocketchat_team_member'):
+                tid = str(tm.get('teamId', ''))
+                data_list.append((
+                    _dt(tm.get('createdAt')), teams.get(tid, tid), lk.username(tm.get('userId')),
+                    _join(tm.get('roles')), (tm.get('createdBy') or {}).get('username', ''),
+                    tid, str(tm.get('_id', '')), label,
+                ))
+    data_headers = (
+        ('Added', 'datetime'), 'Team', 'User', 'Roles', 'Added By', 'Team ID', 'Member Record ID',
+        'Archive',
+    )
+    return data_headers, data_list, _source(archives, context)
+
+
+@artifact_processor
+def rocketChatServerModerationReports(context):
+    archives = _archives(context)
+    data_list = []
+    for arc in archives:
+        for db in arc.rc_databases():
+            lk = _Lookups(arc, db)
+            label = _archive_label(arc, db, context)
+            for rep in arc.get(db, 'rocketchat_moderation_reports'):
+                msg = rep.get('message') if isinstance(rep.get('message'), dict) else None
+                if msg:
+                    kind = 'message'
+                    reported = (msg.get('u') or {}).get('username', '')
+                elif isinstance(rep.get('reportedUser'), dict):
+                    kind = 'user'
+                    reported = rep['reportedUser'].get('username', '')
+                else:
+                    kind, reported = '', ''
+                data_list.append((
+                    _dt(rep.get('ts')), (rep.get('reportedBy') or {}).get('username', ''), kind,
+                    reported, _text(rep.get('description')),
+                    _text(msg.get('msg')) if msg else '', _dt(msg.get('ts')) if msg else '',
+                    lk.room_label(msg.get('rid', '')) if msg else '',
+                    str(msg.get('_id', '')) if msg else '', _yes(rep.get('_hidden')),
+                    str(rep.get('_id', '')), label,
+                ))
+    data_headers = (
+        ('Reported', 'datetime'), 'Reported By', 'Report Type', 'Reported User', 'Description',
+        'Reported Message', ('Message Sent', 'datetime'), 'Room', 'Message ID', 'Hidden',
+        'Report ID', 'Archive',
+    )
+    return data_headers, data_list, _source(archives, context)
+
+
+@artifact_processor
+def rocketChatServerDataExports(context):
+    archives = _archives(context)
+    data_list = []
+    for arc in archives:
+        for db in arc.rc_databases():
+            lk = _Lookups(arc, db)
+            label = _archive_label(arc, db, context)
+            files = {str(f.get('_id')): f for f in arc.get(db, 'rocketchat_user_data_files')}
+            wanted = {fid: unquote(str(f.get('name', ''))) for fid, f in files.items()
+                      if str(f.get('store', 'GridFS')).startswith('GridFS')}
+            refs = _media_refs(arc, db, wanted, _EXPORTS)
+            for op in arc.get(db, 'rocketchat_export_operations'):
+                fid = str(op.get('fileId', '') or '')
+                f = files.get(fid, {})
+                full = op.get('fullExport')
+                data_list.append((
+                    _dt(op.get('createdAt')), _dt(op.get('_updatedAt')), lk.username(op.get('userId')),
+                    _text(op.get('status')), 'yes' if full is True else ('no' if full is False else ''),
+                    unquote(str(f.get('name', ''))) if f else '', _text(f.get('size')) if f else '',
+                    refs.get(fid, ''), fid, str(op.get('_id', '')), label,
+                ))
+    data_headers = (
+        ('Requested', 'datetime'), ('Last Updated', 'datetime'), 'User', 'Status', 'Full Export',
+        'File Name', ('File Size', 'number'), ('Export File', 'media'), 'File ID', 'Export ID',
+        'Archive',
+    )
+    return data_headers, data_list, _source(archives, context)
+
+
+@artifact_processor
+def rocketChatServerIntegrations(context):
+    archives = _archives(context)
+    data_list = []
+    for arc in archives:
+        for db in arc.rc_databases():
+            label = _archive_label(arc, db, context)
+            for i in arc.get(db, 'rocketchat_integrations'):
+                enabled = i.get('enabled')
+                data_list.append((
+                    _dt(i.get('_createdAt')), _dt(i.get('_updatedAt')), i.get('name', ''),
+                    i.get('type', ''), 'yes' if enabled is True else ('no' if enabled is False else ''),
+                    _text(i.get('event')), _join(i.get('channel')), _text(i.get('username')),
+                    _join(i.get('urls')), _join(i.get('triggerWords')), _yes(i.get('scriptEnabled')),
+                    (i.get('_createdBy') or {}).get('username', ''),
+                    (i.get('_updatedBy') or {}).get('username', ''), str(i.get('_id', '')), label,
+                ))
+    data_headers = (
+        ('Created', 'datetime'), ('Updated', 'datetime'), 'Name', 'Type', 'Enabled', 'Event',
+        'Channel', 'Posts As', 'URLs', 'Trigger Words', 'Script Enabled', 'Created By',
+        'Updated By', 'Integration ID', 'Archive',
+    )
+    return data_headers, data_list, _source(archives, context)
+
+
+@artifact_processor
+def rocketChatServerIntegrationCalls(context):
+    archives = _archives(context)
+    data_list = []
+    for arc in archives:
+        for db in arc.rc_databases():
+            label = _archive_label(arc, db, context)
+            names = {str(x.get('_id')): x.get('name', '') for x in arc.get(db, 'rocketchat_integrations')}
+            for h in arc.get(db, 'rocketchat_integration_history'):
+                integ = h.get('integration') if isinstance(h.get('integration'), dict) else {}
+                iid = str(integ.get('_id', ''))
+                sent = h.get('httpCallData') if isinstance(h.get('httpCallData'), dict) else {}
+                err = h.get('httpError')
+                error = err.get('message', '') if isinstance(err, dict) else _text(err)
+                if not error and h.get('error'):
+                    error = _text(h.get('error'))
+                data_list.append((
+                    _dt(h.get('_createdAt')), names.get(iid) or integ.get('name', ''), _text(h.get('event')),
+                    _text(h.get('triggerWord')), _text(h.get('url')), _text(sent.get('user_name')),
+                    _text(sent.get('channel_name')), _text(sent.get('text')), _text(sent.get('message_id')),
+                    _text(h.get('step')), error, _text(h.get('httpResult')), iid,
+                    str(h.get('_id', '')), label,
+                ))
+    data_headers = (
+        ('Called', 'datetime'), 'Integration', 'Event', 'Trigger Word', 'URL', 'Sent User',
+        'Sent Channel', 'Sent Text', 'Sent Message ID', 'Step', 'Error', 'Response',
+        'Integration ID', 'Call ID', 'Archive',
     )
     return data_headers, data_list, _source(archives, context)
 

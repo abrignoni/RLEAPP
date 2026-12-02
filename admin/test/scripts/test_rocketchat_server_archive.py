@@ -360,5 +360,116 @@ class RocketChatReportRows(unittest.TestCase):
                          'operation: {"$set": {"name": "A", "at": "1970-01-01 00:00:00+00:00"}}')
 
 
+R4_DATA = {
+    (DB, 'users'): [{'_id': 'u1', 'username': 'alice'}, {'_id': 'u2', 'username': 'bob'}],
+    (DB, 'rocketchat_room'): [
+        {'_id': 'r1', 'name': 'team-room', 't': 'p', 'teamId': 'T1', 'teamMain': True},
+        {'_id': 'r2', 'name': 'side', 't': 'c', 'teamId': 'T1'},
+    ],
+    (DB, 'rocketchat_team'): [
+        {'_id': 'T1', 'name': 'north', 'type': 1, 'roomId': 'r1', 'createdAt': D(10),
+         'createdBy': {'_id': 'u1', 'username': 'alice'}},
+    ],
+    (DB, 'rocketchat_team_member'): [
+        {'_id': 'tm1', 'teamId': 'T1', 'userId': 'u1', 'roles': ['owner'], 'createdAt': D(11),
+         'createdBy': {'_id': 'u1', 'username': 'alice'}},
+        {'_id': 'tm2', 'teamId': 'T1', 'userId': 'u2', 'createdAt': D(12),
+         'createdBy': {'_id': 'u1', 'username': 'alice'}},
+    ],
+    (DB, 'rocketchat_moderation_reports'): [
+        {'_id': 'mr1', 'ts': D(20), 'description': 'about a user',
+         'reportedBy': {'_id': 'u1', 'username': 'alice'}, 'reportedUser': {'_id': 'u2', 'username': 'bob'}},
+        {'_id': 'mr2', 'ts': D(21), 'description': 'about a message',
+         'reportedBy': {'_id': 'u2', 'username': 'bob'},
+         'message': {'_id': 'm9', 'rid': 'r2', 'msg': 'reported text', 'ts': D(19),
+                     'u': {'_id': 'u1', 'username': 'alice'}}},
+    ],
+    (DB, 'rocketchat_export_operations'): [
+        {'_id': 'e1', 'userId': 'u2', 'status': 'completed', 'fullExport': False, 'fileId': 'F1',
+         'createdAt': D(30), '_updatedAt': D(31)},
+        {'_id': 'e2', 'userId': 'u1', 'status': 'pending', 'fullExport': True, 'createdAt': D(32)},
+    ],
+    (DB, 'rocketchat_user_data_files'): [
+        {'_id': 'F1', 'name': '2026-Bob%20B-F1.zip', 'size': 4, 'store': 'GridFS:UserDataFiles'},
+    ],
+    (DB, 'rocketchat_integrations'): [
+        {'_id': 'I1', 'type': 'webhook-outgoing', 'name': 'out', 'enabled': True, 'event': 'sendMessage',
+         'channel': ['#side'], 'username': 'alice', 'urls': ['http://x.invalid/h'], 'triggerWords': ['go'],
+         'token': 'SECRET-TOKEN', '_createdAt': D(40), '_createdBy': {'_id': 'u1', 'username': 'alice'}},
+        {'_id': 'I2', 'type': 'webhook-incoming', 'name': 'in', 'enabled': False, 'channel': ['#side'],
+         'username': 'bob', 'token': 'SECRET-TOKEN2'},
+    ],
+    (DB, 'rocketchat_integration_history'): [
+        {'_id': 'H1', 'integration': {'_id': 'I1'}, 'event': 'sendMessage', 'step': 'after-http-call',
+         'url': 'http://x.invalid/h', 'triggerWord': 'go', '_createdAt': D(50), 'httpResult': 'null',
+         'httpCallData': {'user_name': 'alice', 'channel_name': 'side', 'text': 'go now',
+                          'message_id': 'm10', 'token': 'SECRET-TOKEN'},
+         'httpError': {'message': 'refused'}},
+    ],
+    (DB, 'rocketchat_message'): [
+        {'_id': 'm10', 'rid': 'r2', 'msg': 'via hook', 'ts': D(60), 'bot': {'i': 'I2'},
+         'u': {'_id': 'u2', 'username': 'bob'}},
+    ],
+}
+
+
+class RocketChatRound4Rows(unittest.TestCase):
+    """Teams, reports, exports, integrations and the columns they add elsewhere."""
+
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        cls.addClassCleanup(directory.cleanup)
+        cls.path = os.path.join(directory.name, 'r4.archive')
+        with open(cls.path, 'wb') as f:
+            f.write(_archive(R4_DATA))
+
+    def rows(self, name):
+        headers, data, _ = getattr(rc, name).__wrapped__(_Context(self.path))
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        for row in data:
+            self.assertEqual(len(row), len(names))
+        return [dict(zip(names, row)) for row in data]
+
+    def test_teams_and_members(self):
+        (team,) = self.rows('rocketChatServerTeams')
+        self.assertEqual((team['Team'], team['Team Type'], team['Created By']), ('north', 'private (1)', 'alice'))
+        self.assertEqual((team['Main Room'], team['Other Rooms']), ('team-room', 'side'))
+        self.assertEqual((team['Members'], team['Member Count']), ('alice, bob', 2))
+        members = {r['User']: r for r in self.rows('rocketChatServerTeamMembers')}
+        self.assertEqual(members['alice']['Roles'], 'owner')
+        self.assertEqual(members['bob']['Roles'], '')
+        self.assertEqual(members['bob']['Added By'], 'alice')
+        rooms = {r['Room ID']: r for r in self.rows('rocketChatServerRooms')}
+        self.assertEqual((rooms['r1']['Team'], rooms['r1']['Team Main Room']), ('north', 'yes'))
+        self.assertEqual((rooms['r2']['Team'], rooms['r2']['Team Main Room']), ('north', ''))
+
+    def test_moderation_reports(self):
+        reports = {r['Report ID']: r for r in self.rows('rocketChatServerModerationReports')}
+        self.assertEqual((reports['mr1']['Report Type'], reports['mr1']['Reported User']), ('user', 'bob'))
+        self.assertEqual(reports['mr1']['Reported Message'], '')
+        self.assertEqual((reports['mr2']['Report Type'], reports['mr2']['Reported User']), ('message', 'alice'))
+        self.assertEqual((reports['mr2']['Reported Message'], reports['mr2']['Room']), ('reported text', 'side'))
+
+    def test_data_exports(self):
+        exports = {r['Export ID']: r for r in self.rows('rocketChatServerDataExports')}
+        self.assertEqual((exports['e1']['User'], exports['e1']['Status']), ('bob', 'completed'))
+        self.assertEqual((exports['e1']['Full Export'], exports['e1']['File Name']), ('no', '2026-Bob B-F1.zip'))
+        self.assertEqual(exports['e1']['Export File'], '')  # no chunks in this archive
+        self.assertEqual((exports['e2']['Full Export'], exports['e2']['File Name']), ('yes', ''))
+
+    def test_integrations_calls_and_messages(self):
+        integ = {r['Integration ID']: r for r in self.rows('rocketChatServerIntegrations')}
+        self.assertEqual((integ['I1']['URLs'], integ['I1']['Trigger Words']), ('http://x.invalid/h', 'go'))
+        self.assertEqual((integ['I2']['Enabled'], integ['I2']['Posts As']), ('no', 'bob'))
+        (call,) = self.rows('rocketChatServerIntegrationCalls')
+        self.assertEqual((call['Integration'], call['Sent Text'], call['Sent User']), ('out', 'go now', 'alice'))
+        self.assertEqual((call['Error'], call['Response']), ('refused', 'null'))
+        for row in list(integ.values()) + [call]:
+            self.assertFalse(any('SECRET' in str(v) for v in row.values()))
+        (msg,) = self.rows('rocketChatServerMessages')
+        self.assertEqual(msg['Via Integration'], 'in')
+
+
 if __name__ == '__main__':
     unittest.main()
