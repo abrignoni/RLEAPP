@@ -726,6 +726,7 @@ __artifacts_v2__ = {
             ),
         },
         'paths': ('*.archive', '*.archive.gz'),
+        'multiline_columns': ('Details',),
         'output_types': 'standard',
         'artifact_icon': 'shield-check',
     },
