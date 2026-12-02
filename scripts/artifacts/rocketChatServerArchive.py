@@ -436,14 +436,18 @@ __artifacts_v2__ = {
             'users who signed in to the web client. E2EE Keys is blank on every row of round 1. '
             'Profile Picture is the picture stored for the user: the file in the GridFS bucket '
             'rocketchat_avatars named by the rocketchat_avatars record with that userId (Avatars.ts '
-            'line 9 names the collection avatars). A user with no record there has none. A record '
-            "that carries contactId, which newer servers use for an address book contact's photo, is"
-            ' skipped. The server resizes a profile picture to Accounts_AvatarSize when '
-            'Accounts_AvatarResize is on (apps/meteor/server/lib/media/file-upload/lib/FileUpload.ts'
-            ' lines 224 to 250; on and 200 on the sample server). In round 4 alice uploaded a 32 by '
-            '32 picture and the stored one is 200 by 200, so it is not the uploaded file byte for '
-            'byte. In round 4 alice and the built-in rocket.cat account have one; Profile Picture is'
-            ' blank on the other rows. In rounds 1 to 3 only rocket.cat has one.'
+            'line 9 names the collection avatars). With no matching record, Profile Picture is '
+            'blank. A picture whose record names a userId found in neither users nor the trash, and '
+            'a file in the bucket that no record names, each get a row of their own with Record '
+            'Origin "File only (no matching record)", the userId as User ID where there is one, and '
+            'the other columns blank; none in the sample. A record that carries contactId, which '
+            "newer servers use for an address book contact's photo, is skipped. The server resizes a"
+            ' profile picture to Accounts_AvatarSize when Accounts_AvatarResize is on '
+            '(apps/meteor/server/lib/media/file-upload/lib/FileUpload.ts lines 224 to 250; on and '
+            '200 on the sample server). In round 4 alice uploaded a 32 by 32 picture and the stored '
+            'one is 200 by 200, so it is not the uploaded file byte for byte. In round 4 alice and '
+            'the built-in rocket.cat account have one; Profile Picture is blank on the other rows. '
+            'In rounds 1 to 3 only rocket.cat has one.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 6 rows (5 live, 1 deleted)',
@@ -1042,14 +1046,18 @@ __artifacts_v2__ = {
             ' plain and a gzip archive. Row counts below name their round. In '
             'packages/models/src/models, ExportOperations.ts line 9 and UserDataFiles.ts line 9 name'
             ' the collections export_operations and user_data_files. One row per document of '
-            'rocketchat_export_operations, following IExportOperation.ts (packages/core-'
-            'typings/src). Requested is createdAt (line 29), User is userId resolved through users '
-            '(line 31), Status is status as stored (line 19), Full Export is fullExport (line 30) '
-            'and Last Updated is _updatedAt, the last change to the record. File Name and File Size '
-            'come from the rocketchat_user_data_files record named by fileId (line 22); File Name is'
-            ' the stored name with its percent-encoding decoded. Export File is that file, read from'
-            ' the GridFS bucket rocketchat_userDataFiles in the same way as uploads. The server '
-            'processes requests every UserData_ProcessingFrequency minutes '
+            'rocketchat_export_operations (Record Origin Live), then one row per export file that no'
+            ' export request names, from rocketchat_user_data_files or the GridFS bucket '
+            'rocketchat_userDataFiles (Record Origin "File only (no matching record)", with the '
+            "file's user, name, size and the file itself where the records give them); none in the "
+            'sample. following IExportOperation.ts (packages/core-typings/src). Requested is '
+            'createdAt (line 29), User is userId resolved through users (line 31), Status is status '
+            'as stored (line 19), Full Export is fullExport (line 30) and Last Updated is '
+            '_updatedAt, the last change to the record. File Name and File Size come from the '
+            'rocketchat_user_data_files record named by fileId (line 22); File Name is the stored '
+            'name with its percent-encoding decoded. Export File is that file, read from the GridFS '
+            'bucket rocketchat_userDataFiles in the same way as uploads. The server processes '
+            'requests every UserData_ProcessingFrequency minutes '
             '(apps/meteor/server/cron/userDataDownloads.ts line 21; 2 on the sample server). A new '
             'request is stored as pending (apps/meteor/server/meteor-'
             'methods/platform/requestDataDownload.ts line 86), which the API returned in round 4. A '
@@ -1057,7 +1065,8 @@ __artifacts_v2__ = {
             'of the working statuses the processor writes. Rocket.Chat does not give this '
             "collection's model the trash collection (apps/meteor/server/models.ts lines 93 to 166),"
             ' so a record deleted on the server is gone: no export was deleted in the sample. In '
-            "round 4, 1 row: bob's request, completed, not a full export, with its zip file shown."
+            "round 4, 1 row: bob's request, completed, not a full export, with its zip file shown. "
+            'Record Origin held one value on that row, Live.'
         ),
         'sample_data': {
             'rocketchat_server_9_0_0_known_data': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 0 rows (collection empty in this round)',
@@ -1346,6 +1355,7 @@ _ORIGIN_LIVE = 'Live'
 _ORIGIN_TRASH = 'Deleted (rocketchat__trash)'
 _ORIGIN_HISTORY = 'Earlier version (edit history)'
 _ORIGIN_HIDDEN = 'Deleted (hidden, history kept)'
+_ORIGIN_FILE_ONLY = 'File only (no matching record)'
 
 
 class BsonError(ValueError):
@@ -1911,7 +1921,10 @@ def rocketChatServerUsers(context):
             label = _archive_label(arc, db, context)
             avatars = {str(a.get('userId')): str(a.get('_id')) for a in arc.get(db, _AVATARS)
                        if str(a.get('store', 'GridFS')).startswith('GridFS') and 'contactId' not in a}
-            pictures = _media_refs(arc, db, {fid: f'avatar-{fid}' for fid in avatars.values()},
+            recorded = {str(a.get('_id')) for a in arc.get(db, _AVATARS)}
+            loose = [str(f.get('_id')) for f in arc.get(db, _AVATARS + '.files')
+                     if str(f.get('_id')) not in recorded]
+            pictures = _media_refs(arc, db, {fid: f'avatar-{fid}' for fid in list(avatars.values()) + loose},
                                    _AVATARS)
             for origin, u in _with_trash(arc, db, 'users', 'users', lk):
                 emails = ', '.join(
@@ -1929,6 +1942,13 @@ def rocketChatServerUsers(context):
                     'yes' if isinstance(u.get('e2e'), dict) and u['e2e'].get('public_key') else '',
                     pictures.get(avatars.get(str(u.get('_id', '')), ''), ''),
                 ))
+            for uid_, fid in sorted(avatars.items()):
+                if uid_ not in lk.users:
+                    data_list.append(('', '', '', '', '', '', '', '', '', '', '', '', _ORIGIN_FILE_ONLY,
+                                      uid_, label, '', pictures.get(fid, '')))
+            for fid in loose:
+                data_list.append(('', '', '', '', '', '', '', '', '', '', '', '', _ORIGIN_FILE_ONLY,
+                                  '', label, '', pictures.get(fid, '')))
     data_headers = (
         ('Created', 'datetime'), ('Last Login', 'datetime'), ('Deleted', 'datetime'),
         'Username', 'Name', 'Emails', 'Status', 'Status Text', 'Roles', 'Active', 'Type',
@@ -2180,7 +2200,10 @@ def rocketChatServerDataExports(context):
             files = {str(f.get('_id')): f for f in arc.get(db, 'rocketchat_user_data_files')}
             wanted = {fid: unquote(str(f.get('name', ''))) for fid, f in files.items()
                       if str(f.get('store', 'GridFS')).startswith('GridFS')}
+            for gf in arc.get(db, _EXPORTS + '.files'):
+                wanted.setdefault(str(gf.get('_id')), str(gf.get('filename', '')))
             refs = _media_refs(arc, db, wanted, _EXPORTS)
+            requested = {str(op.get('fileId', '') or '') for op in arc.get(db, 'rocketchat_export_operations')}
             for op in arc.get(db, 'rocketchat_export_operations'):
                 fid = str(op.get('fileId', '') or '')
                 f = files.get(fid, {})
@@ -2189,12 +2212,20 @@ def rocketChatServerDataExports(context):
                     _dt(op.get('createdAt')), _dt(op.get('_updatedAt')), lk.username(op.get('userId')),
                     _text(op.get('status')), 'yes' if full is True else ('no' if full is False else ''),
                     unquote(str(f.get('name', ''))) if f else '', _text(f.get('size')) if f else '',
-                    refs.get(fid, ''), fid, str(op.get('_id', '')), label,
+                    refs.get(fid, ''), fid, str(op.get('_id', '')), label, _ORIGIN_LIVE,
+                ))
+            sizes = {str(gf.get('_id')): gf.get('length') for gf in arc.get(db, _EXPORTS + '.files')}
+            for fid in sorted(set(wanted) - requested):
+                f = files.get(fid, {})
+                data_list.append((
+                    '', _dt(f.get('_updatedAt')) if f else '', lk.username(f.get('userId')) if f.get('userId') else '',
+                    '', '', wanted[fid], _text(f.get('size') if f else sizes.get(fid)),
+                    refs.get(fid, ''), fid, '', label, _ORIGIN_FILE_ONLY,
                 ))
     data_headers = (
         ('Requested', 'datetime'), ('Last Updated', 'datetime'), 'User', 'Status', 'Full Export',
         'File Name', ('File Size', 'number'), ('Export File', 'media'), 'File ID', 'Export ID',
-        'Archive',
+        'Archive', 'Record Origin',
     )
     return data_headers, data_list, _source(archives, context)
 

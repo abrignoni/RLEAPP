@@ -500,5 +500,72 @@ class RocketChatRound4Rows(unittest.TestCase):
             self.assertEqual(by_user['alice']['Profile Picture'], 'REF-A1')
 
 
+class RocketChatBucketsAndOrphans(unittest.TestCase):
+    """Real bytes from all three GridFS buckets, and rows for files no record names."""
+
+    DATA = {
+        (DB, 'users'): [{'_id': 'u1', 'username': 'alice'}],
+        (DB, 'rocketchat_uploads'): [{'_id': 'F', 'name': 'up.bin', 'store': 'GridFS:Uploads'}],
+        (DB, 'rocketchat_uploads.files'): [{'_id': 'F', 'length': 3}],
+        (DB, 'rocketchat_uploads.chunks'): [{'_id': 'c1', 'files_id': 'F', 'n': 0, 'data': b'UPL'}],
+        (DB, 'rocketchat_avatars'): [
+            {'_id': 'F', 'userId': 'u1', 'store': 'GridFS:Avatars'},
+            {'_id': 'G', 'userId': 'gone', 'store': 'GridFS:Avatars'}],
+        (DB, 'rocketchat_avatars.files'): [{'_id': 'F', 'length': 3}, {'_id': 'G', 'length': 3}],
+        (DB, 'rocketchat_avatars.chunks'): [
+            {'_id': 'c2', 'files_id': 'F', 'n': 0, 'data': b'AVA'},
+            {'_id': 'c3', 'files_id': 'G', 'n': 0, 'data': b'GON'}],
+        (DB, 'rocketchat_export_operations'): [
+            {'_id': 'e1', 'userId': 'u1', 'status': 'completed', 'fileId': 'F'}],
+        (DB, 'rocketchat_user_data_files'): [
+            {'_id': 'F', 'name': 'a.zip', 'size': 3, 'store': 'GridFS:UserDataFiles'},
+            {'_id': 'H', 'name': 'b.zip', 'size': 3, 'userId': 'u1', 'store': 'GridFS:UserDataFiles'}],
+        (DB, 'rocketchat_userDataFiles.files'): [{'_id': 'F', 'length': 3}, {'_id': 'H', 'length': 3}],
+        (DB, 'rocketchat_userDataFiles.chunks'): [
+            {'_id': 'c4', 'files_id': 'F', 'n': 0, 'data': b'EXP'},
+            {'_id': 'c5', 'files_id': 'H', 'n': 0, 'data': b'ORP'}],
+    }
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        self.addCleanup(directory.cleanup)
+        self.dir = directory.name
+
+    def test_same_file_id_reads_from_each_bucket(self):
+        for compress in (False, True):
+            path = os.path.join(self.dir, f'b{compress}.archive')
+            with (gzip.open(path, 'wb') if compress else open(path, 'wb')) as f:
+                f.write(_archive(self.DATA))
+            arc = rc._Archive(path)  # pylint: disable=protected-access
+            self.assertEqual(dict(arc.iter_media(DB, ['F'])), {'F': b'UPL'})
+            self.assertEqual(dict(arc.iter_media(DB, ['F', 'G'], rc._AVATARS)),  # pylint: disable=protected-access
+                             {'F': b'AVA', 'G': b'GON'})
+            self.assertEqual(dict(arc.iter_media(DB, ['F', 'H'], rc._EXPORTS)),  # pylint: disable=protected-access
+                             {'F': b'EXP', 'H': b'ORP'})
+
+    def test_unmatched_files_get_their_own_rows(self):
+        path = os.path.join(self.dir, 'o.archive')
+        with open(path, 'wb') as f:
+            f.write(_archive(self.DATA))
+        seen = []
+
+        def fake_check_in(_source, data, _name, **_kw):
+            seen.append(data)
+            return f'REF-{data.decode()}'
+        with mock.patch.object(rc, 'check_in_embedded_media', side_effect=fake_check_in):
+            headers, rows, _ = rc.rocketChatServerUsers.__wrapped__(_Context(path))
+            names = [h[0] if isinstance(h, tuple) else h for h in headers]
+            users = [dict(zip(names, r)) for r in rows]
+            self.assertEqual([u['Profile Picture'] for u in users if u['Username'] == 'alice'], ['REF-AVA'])
+            orphan = [u for u in users if u['Record Origin'] == 'File only (no matching record)']
+            self.assertEqual([(u['User ID'], u['Profile Picture']) for u in orphan], [('gone', 'REF-GON')])
+            headers, rows, _ = rc.rocketChatServerDataExports.__wrapped__(_Context(path))
+            names = [h[0] if isinstance(h, tuple) else h for h in headers]
+            exports = {r['File ID']: r for r in (dict(zip(names, x)) for x in rows)}
+            self.assertEqual((exports['F']['Record Origin'], exports['F']['Export File']), ('Live', 'REF-EXP'))
+            self.assertEqual((exports['H']['Record Origin'], exports['H']['Export File'], exports['H']['User']),
+                             ('File only (no matching record)', 'REF-ORP', 'alice'))
+
+
 if __name__ == '__main__':
     unittest.main()
