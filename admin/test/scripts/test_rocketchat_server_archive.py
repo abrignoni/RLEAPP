@@ -13,6 +13,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -358,6 +359,212 @@ class RocketChatReportRows(unittest.TestCase):
         self.assertEqual(changed['Details'],
                          'user: {"_id": "u1", "username": "alice"}\n'
                          'operation: {"$set": {"name": "A", "at": "1970-01-01 00:00:00+00:00"}}')
+
+
+R4_DATA = {
+    (DB, 'users'): [{'_id': 'u1', 'username': 'alice'}, {'_id': 'u2', 'username': 'bob'}],
+    (DB, 'rocketchat_room'): [
+        {'_id': 'r1', 'name': 'team-room', 't': 'p', 'teamId': 'T1', 'teamMain': True},
+        {'_id': 'r2', 'name': 'side', 't': 'c', 'teamId': 'T1'},
+    ],
+    (DB, 'rocketchat_team'): [
+        {'_id': 'T1', 'name': 'north', 'type': 1, 'roomId': 'r1', 'createdAt': D(10),
+         'createdBy': {'_id': 'u1', 'username': 'alice'}},
+    ],
+    (DB, 'rocketchat_team_member'): [
+        {'_id': 'tm1', 'teamId': 'T1', 'userId': 'u1', 'roles': ['owner'], 'createdAt': D(11),
+         'createdBy': {'_id': 'u1', 'username': 'alice'}},
+        {'_id': 'tm2', 'teamId': 'T1', 'userId': 'u2', 'createdAt': D(12),
+         'createdBy': {'_id': 'u1', 'username': 'alice'}},
+    ],
+    (DB, 'rocketchat_moderation_reports'): [
+        {'_id': 'mr1', 'ts': D(20), 'description': 'about a user',
+         'reportedBy': {'_id': 'u1', 'username': 'alice'}, 'reportedUser': {'_id': 'u2', 'username': 'bob'}},
+        {'_id': 'mr2', 'ts': D(21), 'description': 'about a message',
+         'reportedBy': {'_id': 'u2', 'username': 'bob'},
+         'message': {'_id': 'm9', 'rid': 'r2', 'msg': 'reported text', 'ts': D(19),
+                     'u': {'_id': 'u1', 'username': 'alice'}}},
+    ],
+    (DB, 'rocketchat_export_operations'): [
+        {'_id': 'e1', 'userId': 'u2', 'status': 'completed', 'fullExport': False, 'fileId': 'F1',
+         'createdAt': D(30), '_updatedAt': D(31)},
+        {'_id': 'e2', 'userId': 'u1', 'status': 'pending', 'fullExport': True, 'createdAt': D(32)},
+    ],
+    (DB, 'rocketchat_user_data_files'): [
+        {'_id': 'F1', 'name': '2026-Bob%20B-F1.zip', 'size': 4, 'store': 'GridFS:UserDataFiles'},
+    ],
+    (DB, 'rocketchat_integrations'): [
+        {'_id': 'I1', 'type': 'webhook-outgoing', 'name': 'out', 'enabled': True, 'event': 'sendMessage',
+         'channel': ['#side'], 'username': 'alice', 'urls': ['http://x.invalid/h'], 'triggerWords': ['go'],
+         'token': 'SECRET-TOKEN', '_createdAt': D(40), '_createdBy': {'_id': 'u1', 'username': 'alice'}},
+        {'_id': 'I2', 'type': 'webhook-incoming', 'name': 'in', 'enabled': False, 'channel': ['#side'],
+         'username': 'bob', 'token': 'SECRET-TOKEN2'},
+    ],
+    (DB, 'rocketchat_integration_history'): [
+        {'_id': 'H1', 'integration': {'_id': 'I1'}, 'event': 'sendMessage', 'step': 'after-http-call',
+         'url': 'http://x.invalid/h', 'triggerWord': 'go', '_createdAt': D(50), 'httpResult': 'null',
+         'httpCallData': {'user_name': 'alice', 'channel_name': 'side', 'text': 'go now',
+                          'message_id': 'm10', 'token': 'SECRET-TOKEN'},
+         'httpError': {'message': 'refused'}},
+    ],
+    (DB, 'rocketchat_message'): [
+        {'_id': 'm10', 'rid': 'r2', 'msg': 'via hook', 'ts': D(60), 'bot': {'i': 'I2'},
+         'u': {'_id': 'u2', 'username': 'bob'}},
+    ],
+}
+
+
+class RocketChatRound4Rows(unittest.TestCase):
+    """Teams, reports, exports, integrations and the columns they add elsewhere."""
+
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        cls.addClassCleanup(directory.cleanup)
+        cls.path = os.path.join(directory.name, 'r4.archive')
+        with open(cls.path, 'wb') as f:
+            f.write(_archive(R4_DATA))
+
+    def rows(self, name):
+        headers, data, _ = getattr(rc, name).__wrapped__(_Context(self.path))
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        for row in data:
+            self.assertEqual(len(row), len(names))
+        return [dict(zip(names, row)) for row in data]
+
+    def test_teams_and_members(self):
+        (team,) = self.rows('rocketChatServerTeams')
+        self.assertEqual((team['Team'], team['Team Type'], team['Created By']), ('north', 'private (1)', 'alice'))
+        self.assertEqual((team['Main Room'], team['Other Rooms']), ('team-room', 'side'))
+        self.assertEqual((team['Members'], team['Member Count']), ('alice, bob', 2))
+        members = {r['User']: r for r in self.rows('rocketChatServerTeamMembers')}
+        self.assertEqual(members['alice']['Roles'], 'owner')
+        self.assertEqual(members['bob']['Roles'], '')
+        self.assertEqual(members['bob']['Added By'], 'alice')
+        rooms = {r['Room ID']: r for r in self.rows('rocketChatServerRooms')}
+        self.assertEqual((rooms['r1']['Team'], rooms['r1']['Team Main Room']), ('north', 'yes'))
+        self.assertEqual((rooms['r2']['Team'], rooms['r2']['Team Main Room']), ('north', ''))
+
+    def test_moderation_reports(self):
+        reports = {r['Report ID']: r for r in self.rows('rocketChatServerModerationReports')}
+        self.assertEqual((reports['mr1']['Report Type'], reports['mr1']['Reported User']), ('user', 'bob'))
+        self.assertEqual(reports['mr1']['Reported Message'], '')
+        self.assertEqual((reports['mr2']['Report Type'], reports['mr2']['Reported User']), ('message', 'alice'))
+        self.assertEqual((reports['mr2']['Reported Message'], reports['mr2']['Room']), ('reported text', 'side'))
+
+    def test_data_exports(self):
+        exports = {r['Export ID']: r for r in self.rows('rocketChatServerDataExports')}
+        self.assertEqual((exports['e1']['User'], exports['e1']['Status']), ('bob', 'completed'))
+        self.assertEqual((exports['e1']['Full Export'], exports['e1']['File Name']), ('no', '2026-Bob B-F1.zip'))
+        self.assertEqual(exports['e1']['Export File'], '')  # no chunks in this archive
+        self.assertEqual((exports['e2']['Full Export'], exports['e2']['File Name']), ('yes', ''))
+
+    def test_integrations_calls_and_messages(self):
+        integ = {r['Integration ID']: r for r in self.rows('rocketChatServerIntegrations')}
+        self.assertEqual((integ['I1']['URLs'], integ['I1']['Trigger Words']), ('http://x.invalid/h', 'go'))
+        self.assertEqual((integ['I2']['Enabled'], integ['I2']['Posts As']), ('no', 'bob'))
+        (call,) = self.rows('rocketChatServerIntegrationCalls')
+        self.assertEqual((call['Integration'], call['Sent Text'], call['Sent User']), ('out', 'go now', 'alice'))
+        self.assertEqual((call['Error'], call['Response']), ('refused', 'null'))
+        for row in list(integ.values()) + [call]:
+            self.assertFalse(any('SECRET' in str(v) for v in row.values()))
+        (msg,) = self.rows('rocketChatServerMessages')
+        self.assertEqual(msg['Via Integration'], 'in')
+
+
+    def test_contact_photos_and_error_flag(self):
+        data = dict(R4_DATA)
+        data[(DB, 'rocketchat_avatars')] = [
+            {'_id': 'A1', 'userId': 'u1', 'store': 'GridFS:Avatars', 'contactId': 'c9'}]
+        data[(DB, 'rocketchat_integration_history')] = [
+            {'_id': 'H2', 'integration': {'_id': 'I1'}, 'step': 'x', 'error': True}]
+        path = os.path.join(os.path.dirname(self.path), 'r4b.archive')
+        with open(path, 'wb') as f:
+            f.write(_archive(data))
+        ctx = _Context(path)
+        headers, rows, _ = rc.rocketChatServerIntegrationCalls.__wrapped__(ctx)
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        self.assertEqual(dict(zip(names, rows[0]))['Error'], 'yes (no error message stored)')
+        def fake_refs(_arc, _db, names_, _bucket=None):
+            return {fid: f'REF-{fid}' for fid in names_}
+        with mock.patch.object(rc, '_media_refs', side_effect=fake_refs):
+            headers, rows, _ = rc.rocketChatServerUsers.__wrapped__(ctx)
+            names = [h[0] if isinstance(h, tuple) else h for h in headers]
+            self.assertTrue(all(dict(zip(names, r))['Profile Picture'] == '' for r in rows))
+            data[(DB, 'rocketchat_avatars')] = [{'_id': 'A1', 'userId': 'u1', 'store': 'GridFS:Avatars'}]
+            with open(path, 'wb') as f:
+                f.write(_archive(data))
+            rc._CACHE.clear()  # pylint: disable=protected-access
+            headers, rows, _ = rc.rocketChatServerUsers.__wrapped__(_Context(path))
+            by_user = {dict(zip(names, r))['Username']: dict(zip(names, r)) for r in rows}
+            self.assertEqual(by_user['alice']['Profile Picture'], 'REF-A1')
+
+
+class RocketChatBucketsAndOrphans(unittest.TestCase):
+    """Real bytes from all three GridFS buckets, and rows for files no record names."""
+
+    DATA = {
+        (DB, 'users'): [{'_id': 'u1', 'username': 'alice'}],
+        (DB, 'rocketchat_uploads'): [{'_id': 'F', 'name': 'up.bin', 'store': 'GridFS:Uploads'}],
+        (DB, 'rocketchat_uploads.files'): [{'_id': 'F', 'length': 3}],
+        (DB, 'rocketchat_uploads.chunks'): [{'_id': 'c1', 'files_id': 'F', 'n': 0, 'data': b'UPL'}],
+        (DB, 'rocketchat_avatars'): [
+            {'_id': 'F', 'userId': 'u1', 'store': 'GridFS:Avatars'},
+            {'_id': 'G', 'userId': 'gone', 'store': 'GridFS:Avatars'}],
+        (DB, 'rocketchat_avatars.files'): [{'_id': 'F', 'length': 3}, {'_id': 'G', 'length': 3}],
+        (DB, 'rocketchat_avatars.chunks'): [
+            {'_id': 'c2', 'files_id': 'F', 'n': 0, 'data': b'AVA'},
+            {'_id': 'c3', 'files_id': 'G', 'n': 0, 'data': b'GON'}],
+        (DB, 'rocketchat_export_operations'): [
+            {'_id': 'e1', 'userId': 'u1', 'status': 'completed', 'fileId': 'F'}],
+        (DB, 'rocketchat_user_data_files'): [
+            {'_id': 'F', 'name': 'a.zip', 'size': 3, 'store': 'GridFS:UserDataFiles'},
+            {'_id': 'H', 'name': 'b.zip', 'size': 3, 'userId': 'u1', 'store': 'GridFS:UserDataFiles'}],
+        (DB, 'rocketchat_userDataFiles.files'): [{'_id': 'F', 'length': 3}, {'_id': 'H', 'length': 3}],
+        (DB, 'rocketchat_userDataFiles.chunks'): [
+            {'_id': 'c4', 'files_id': 'F', 'n': 0, 'data': b'EXP'},
+            {'_id': 'c5', 'files_id': 'H', 'n': 0, 'data': b'ORP'}],
+    }
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        self.addCleanup(directory.cleanup)
+        self.dir = directory.name
+
+    def test_same_file_id_reads_from_each_bucket(self):
+        for compress in (False, True):
+            path = os.path.join(self.dir, f'b{compress}.archive')
+            with (gzip.open(path, 'wb') if compress else open(path, 'wb')) as f:
+                f.write(_archive(self.DATA))
+            arc = rc._Archive(path)  # pylint: disable=protected-access
+            self.assertEqual(dict(arc.iter_media(DB, ['F'])), {'F': b'UPL'})
+            self.assertEqual(dict(arc.iter_media(DB, ['F', 'G'], rc._AVATARS)),  # pylint: disable=protected-access
+                             {'F': b'AVA', 'G': b'GON'})
+            self.assertEqual(dict(arc.iter_media(DB, ['F', 'H'], rc._EXPORTS)),  # pylint: disable=protected-access
+                             {'F': b'EXP', 'H': b'ORP'})
+
+    def test_unmatched_files_get_their_own_rows(self):
+        path = os.path.join(self.dir, 'o.archive')
+        with open(path, 'wb') as f:
+            f.write(_archive(self.DATA))
+        seen = []
+
+        def fake_check_in(_source, data, _name, **_kw):
+            seen.append(data)
+            return f'REF-{data.decode()}'
+        with mock.patch.object(rc, 'check_in_embedded_media', side_effect=fake_check_in):
+            headers, rows, _ = rc.rocketChatServerUsers.__wrapped__(_Context(path))
+            names = [h[0] if isinstance(h, tuple) else h for h in headers]
+            users = [dict(zip(names, r)) for r in rows]
+            self.assertEqual([u['Profile Picture'] for u in users if u['Username'] == 'alice'], ['REF-AVA'])
+            orphan = [u for u in users if u['Record Origin'] == 'File only (no matching record)']
+            self.assertEqual([(u['User ID'], u['Profile Picture']) for u in orphan], [('gone', 'REF-GON')])
+            headers, rows, _ = rc.rocketChatServerDataExports.__wrapped__(_Context(path))
+            names = [h[0] if isinstance(h, tuple) else h for h in headers]
+            exports = {r['File ID']: r for r in (dict(zip(names, x)) for x in rows)}
+            self.assertEqual((exports['F']['Record Origin'], exports['F']['Export File']), ('Live', 'REF-EXP'))
+            self.assertEqual((exports['H']['Record Origin'], exports['H']['Export File'], exports['H']['User']),
+                             ('File only (no matching record)', 'REF-ORP', 'alice'))
 
 
 if __name__ == '__main__':
