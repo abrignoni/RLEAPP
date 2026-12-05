@@ -10,7 +10,7 @@
   "input_types": ["fs", "tar", "gz", "zip", "raw"],
   "theme": {
     "dark": {
-      "action": "#FFF475",
+      "action": "#C07B02",
       "border": "#565556",
       "button_border": "#3e4047",
       "card_accent": "#202228",
