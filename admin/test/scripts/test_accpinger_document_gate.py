@@ -44,7 +44,8 @@ def _write_docx(path, paragraphs, side_parts=None):
         archive.writestr('_rels/.rels', _RELS)
         archive.writestr('word/document.xml', document)
         for name, texts in (side_parts or {}).items():
-            archive.writestr(name, f'<w:hdr {_W}>{_paragraphs(texts)}</w:hdr>')
+            tag = 'footnotes' if 'footnote' in name else 'hdr'
+            archive.writestr(name, f'<w:{tag} {_W}>{_paragraphs(texts)}</w:{tag}>')
 
 
 def _run(paths, root):
@@ -133,6 +134,26 @@ class AccPingerDocumentGateTest(unittest.TestCase):
         logged = ' '.join(call[0][0] for call in log.call_args_list)
         self.assertIn('a_no_body.docx', logged)
         self.assertIn('b_bad_body.docx', logged)
+
+    def test_an_encrypted_member_is_skipped_and_later_documents_are_read(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            locked = root / 'a_locked.docx'
+            _write_docx(locked, ['Made up body'], {'word/header1.xml': ['Made up header']})
+            data = bytearray(locked.read_bytes())
+            local = data.find(b'PK\x03\x04', data.find(b'word/header1.xml') - 40)
+            data[local + 6] |= 1  # general purpose flag bit 0: member is encrypted
+            central = data.rfind(b'word/header1.xml') - 46
+            data[central + 8] |= 1
+            locked.write_bytes(bytes(data))
+            good = root / 'b_account.docx'
+            _write_docx(good, ['Pinger made up'])
+            with patch.object(accPinger, 'logfunc') as log:
+                _, rows, source = _run([locked, good], root)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(source, str(good))
+        self.assertIn('a_locked.docx', log.call_args[0][0])
+        self.assertIn('RuntimeError', log.call_args[0][0])
 
     def test_an_unreadable_docx_is_skipped_and_the_rest_are_read(self):
         with tempfile.TemporaryDirectory() as folder:

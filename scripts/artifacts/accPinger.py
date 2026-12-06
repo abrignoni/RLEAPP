@@ -1,7 +1,7 @@
 __artifacts_v2__ = {
     "accPinger": {
         "name": "Pinger - Account",
-        "description": "HTML of each .docx file whose text contains the word Pinger. Written for the account "
+        "description": "HTML of each .docx file whose text contains the letters Pinger. Written for the account "
                        "document of a Pinger law enforcement return.",
         "author": "@AlexisBrignoni",
         "creation_date": "2023-07-17",
@@ -77,8 +77,8 @@ def accPinger(context):
                     continue
                 docx_file.seek(0)
                 result = mammoth.convert_to_html(docx_file)
-            except (zipfile.BadZipFile, KeyError, ValueError, OSError, ET.ParseError,
-                    ExpatError) as error:
+            except (zipfile.BadZipFile, KeyError, ValueError, OSError, RuntimeError,
+                    NotImplementedError, ET.ParseError, ExpatError) as error:
                 logfunc(f'accPinger: skipped {context.get_relative_path(file_found)}, '
                         f'not readable as a Word document ({type(error).__name__})')
                 continue
