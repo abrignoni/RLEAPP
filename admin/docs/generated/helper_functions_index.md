@@ -22,7 +22,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 159 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
 | 59 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 34 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
-| 20 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 21 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 4 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
 | 4 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
 | 4 | `ipgen` | `ipgen(report_folder, data_list_ipaddress)` | (no docstring) |
