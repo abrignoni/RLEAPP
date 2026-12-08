@@ -12,12 +12,14 @@ __artifacts_v2__ = {
         "notes": "Outgoing, Sender and Receiver depend on treating the first listed participant as "
                  "the account owner; the export is not shown to state which participant that is, so "
                  "confirm direction against the participants list. Attachment File shows the first "
-                 "media item of a message that resolves to a file in the export. Attachment URIs (as "
-                 "stored) lists the uri value of every media item of the message, one per line, in "
-                 "stored order, including items the export marks as not downloaded. A uri is "
+                 "media item of a message that resolves to a file under the lookup described below. "
+                 "Attachment URIs (as stored) lists the uri value of every media item that has a "
+                 "non-empty text uri, one per line, in stored order, including a uri that contains "
+                 "the text Failed to download media. A uri is "
                  "looked up from the folder of the message's JSON file upward, nearest first. If "
-                 "no folder there holds it, a file elsewhere is used only when it is the one file "
-                 "ending in that uri and the folder the uri starts from holds no JSON file.",
+                 "no folder there holds it, a file elsewhere is used only when it is the one found "
+                 "file ending in that uri, and neither the folder the uri starts from nor any "
+                 "folder under it holds a file ending in .json.",
         "paths": ('*/*.json','*/media/*',),
         "output_types": "standard",
         'artifact_icon': 'message',

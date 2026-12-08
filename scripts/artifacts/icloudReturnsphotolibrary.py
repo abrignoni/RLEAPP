@@ -12,8 +12,9 @@ __artifacts_v2__ = {
                  "does not mean the file has none. A record whose file name does not decode as "
                  "ASCII, or ends in txt, is not reported. Media, Latitude, Longitude and Exif "
                  "come from the file of that name in the folder of the record's Metadata.txt. If "
-                 "it is not there, a file of that name elsewhere is used only when it is the one "
-                 "such file in a folder holding no Metadata.txt; otherwise they are blank.",
+                 "it is not there, files of that name under a cloudphotolibrary folder are "
+                 "counted, leaving out any in or under a folder that holds a Metadata.txt. If "
+                 "exactly one is left, it is used. Otherwise they are blank.",
         "paths": ('*/*/cloudphotolibrary/*',),
         "output_types": ['html', 'tsv', 'timeline', 'lava', 'kml'],
         "html_columns": ["Exif"],
@@ -91,15 +92,15 @@ def _media_path(by_name, record_folders, filename, metadata_file):
 
     Two returns in one input can hold the same file name. The file beside the
     Metadata.txt wins. Failing that, a file elsewhere is used only when it is the one
-    file of that name in a folder that holds no Metadata.txt, since a folder with one
-    belongs to another photo library.
+    file of that name not in or under a folder that holds a Metadata.txt, since such a
+    folder belongs to another photo library.
     """
     named = by_name.get(filename, {})
     beside = named.get(os.path.dirname(_normal(metadata_file)) + '/' + filename)
     if beside:
         return beside
     elsewhere = [path for normal, path in named.items()
-                 if os.path.dirname(normal) not in record_folders]
+                 if not any(normal.startswith(folder + '/') for folder in record_folders)]
     if len(elsewhere) == 1:
         return elsewhere[0]
     if named:

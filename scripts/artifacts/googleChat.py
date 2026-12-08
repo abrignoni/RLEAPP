@@ -9,11 +9,12 @@ __artifacts_v2__ = {
         "category": "Google",
         "notes": "When a message record has no created_date, Created Timestamp holds its "
                  "deleted_date and Sender Name reads deleted. A record with neither date is not "
-                 "reported. Group Members repeats the member list of group_info.json on every "
-                 "row. An attachment is the file named by export_name in the folder of the "
-                 "messages.json it is listed in. If it is not there, a file of that name "
-                 "elsewhere is used only when it is the one such file in a folder holding no "
-                 "messages.json; otherwise no attachment is shown.",
+                 "reported. Group Members repeats, on every row of a conversation, the member "
+                 "list of the group_info.json beside its messages.json. An attachment is the "
+                 "file named by export_name in the folder of the messages.json it is listed in. "
+                 "If it is not there, files of that name under Google Chat/Groups are counted, "
+                 "leaving out any in or under a folder that holds a messages.json. If exactly "
+                 "one is left, it is used. Otherwise no attachment is shown.",
         "paths": ('*/Google Chat/Groups/*/**',),
         "output_types": "standard",
         "html_columns": ["Group Members"],
@@ -73,15 +74,15 @@ def _attachment_path(by_name, record_folders, export_name, messages_file):
 
     Two exports in one input can hold the same export_name. The file beside the
     messages.json wins. Failing that, a file elsewhere is used only when it is the one
-    file of that name in a folder that holds no messages.json, since a folder with one
-    belongs to another conversation.
+    file of that name not in or under a folder that holds a messages.json, since such a
+    folder belongs to another conversation.
     """
     named = by_name.get(os.path.basename(export_name), {})
     beside = named.get(os.path.dirname(_normal(messages_file)) + '/' + export_name)
     if beside:
         return beside
     elsewhere = [path for normal, path in named.items()
-                 if os.path.dirname(normal) not in record_folders]
+                 if not any(normal.startswith(folder + '/') for folder in record_folders)]
     if len(elsewhere) == 1:
         return elsewhere[0]
     if named:

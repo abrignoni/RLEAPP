@@ -1,8 +1,8 @@
 """A record shows the media of its own export when two exports share a file name.
 
-Google Chat, Facebook Messenger and the iCloud photo library name their media by a file name
-or a path relative to the record file. Two exports in one input can hold that same name, so
-the file has to be looked for beside the record file first. All input here is made up.
+These three modules look media up by a file name, or by a path taken as relative to the
+record file. Two exports in one input can hold that same name, so the file has to be looked
+for beside the record file first. All input here is made up.
 """
 import base64
 import importlib
@@ -145,6 +145,17 @@ class MediaPerExportTests(unittest.TestCase):
                     f'A/{record_file}': record, f'A/{elsewhere}': JPEG + b'loose'})
 
                 self.assertEqual(found, [[JPEG + b'loose']])
+
+    def test_a_file_under_another_record_folder_is_not_taken(self):
+        for artifact in ('googleChat', 'icloudReturnsphotolibrary'):
+            record_file, record, beside, _, _ = CASES[artifact]
+            with self.subTest(artifact=artifact):
+                other = pathlib.PurePosixPath(beside).parent / 'sub' / pathlib.PurePosixPath(beside).name
+                found = self._run(artifact, {
+                    f'A/{record_file}': record,
+                    f'B/{record_file}': record, f'B/{other}': JPEG + b'B'})
+
+                self.assertEqual(found, [[], []])
 
     def test_two_possible_files_elsewhere_show_nothing(self):
         for artifact, (record_file, record, _, elsewhere, _) in CASES.items():
