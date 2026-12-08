@@ -165,6 +165,29 @@ class InstagramMediaPerArchiveTests(unittest.TestCase):
                 self.assertEqual(found, {f'A/{record_file}': [JPEG + b'A'],
                                          f'B/{record_file}': []})
 
+    def test_an_archive_inside_another_does_not_take_the_outer_media(self):
+        for artifact, (_, _, uri, _) in CASES.items():
+            record_file, record = self._record(artifact)
+            for prefix in ('', 'your_instagram_activity/'):
+                with self.subTest(artifact=artifact, record_folder=prefix):
+                    outer = f'A/{prefix}{record_file}'
+                    inner = f'A/B/{prefix}{record_file}'
+
+                    found = self._run(artifact, {
+                        outer: record, f'A/{uri}': JPEG + b'A', inner: record})
+
+                    self.assertEqual(found, {outer: [JPEG + b'A'], inner: []})
+
+    def test_a_folder_named_messages_above_the_archives_changes_nothing(self):
+        record_file, record = self._record('instagramStories')
+        outer = f'messages/A/{record_file}'
+        inner = f'messages/A/B/{record_file}'
+
+        found = self._run('instagramStories', {
+            outer: record, f'messages/A/{STORY}': JPEG + b'A', inner: record})
+
+        self.assertEqual(found, {outer: [JPEG + b'A'], inner: []})
+
     def test_media_in_a_folder_with_no_record_file_is_still_found(self):
         for artifact, (_, _, uri, _) in CASES.items():
             record_file, record = self._record(artifact)

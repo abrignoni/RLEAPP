@@ -13,6 +13,24 @@ def _normal(path):
     return str(path).replace('\\', '/')
 
 
+def _archive_folder(record_path):
+    """The folder of the archive a record file belongs to.
+
+    It is the folder above the one the record file sits in (content, or a personal
+    information folder), or above messages for a thread file. A your_..._activity or
+    outer personal_information folder around that is part of the same archive.
+    """
+    parts = _normal(record_path).split('/')[:-1]
+    top = len(parts) - 1
+    if posixpath.basename(_normal(record_path)).startswith('message_') and 'messages' in parts:
+        top = len(parts) - 1 - parts[::-1].index('messages')
+    while top > 0 and (parts[top - 1] == 'personal_information'
+                       or (parts[top - 1].startswith('your_')
+                           and parts[top - 1].endswith('_activity'))):
+        top -= 1
+    return '/'.join(parts[:top])
+
+
 class ArchiveMedia:
     """Media lookup for one artifact run.
 
@@ -29,18 +47,20 @@ class ArchiveMedia:
     def find(self, uri, record_path):
         """Return the found file for uri as recorded in record_path, or None.
 
-        The file under the nearest folder above record_path wins. Failing that, a file
+        The file under the nearest folder above record_path, up to the record's archive
+        folder, wins. Failing that, a file
         elsewhere is used when it is the only one found with that path and the folder
         the path starts from holds none of the record files.
         """
         named = self.by_name.get(posixpath.basename(uri), {})
         folder = posixpath.dirname(_normal(record_path))
+        top = _archive_folder(record_path)
         while folder:
             match = named.get(posixpath.join(folder, uri))
             if match:
                 return match
             parent = posixpath.dirname(folder)
-            if parent == folder:
+            if folder == top or parent == folder:
                 break
             folder = parent
 
