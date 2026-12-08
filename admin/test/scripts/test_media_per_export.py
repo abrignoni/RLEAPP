@@ -157,6 +157,30 @@ class MediaPerExportTests(unittest.TestCase):
 
                 self.assertEqual(found, [[], []])
 
+    def test_an_export_inside_another_does_not_take_the_outer_media(self):
+        record_file, record, beside, _, _ = CASES['get_fb_messages']
+        found = self._run('get_fb_messages', {
+            f'A/{record_file}': record, f'A/{beside}': JPEG + b'A',
+            f'A/messenger/B/{record_file}': record})
+
+        # Rows follow the sorted record paths, and the inner thread sorts first.
+        self.assertEqual(found, [[], [JPEG + b'A']])
+
+    def test_a_uri_that_climbs_to_a_parent_folder_is_found(self):
+        thread = json.dumps({'participants': ['n', 'o'], 'threadName': 't', 'messages': [{
+            'senderName': 'o', 'timestamp': 1600000000000,
+            'media': [{'uri': '../media/one.jpg'}]}]}).encode()
+        for tag in ('A', 'AB'):
+            with self.subTest(exports=tag):
+                files = {}
+                for export in tag:
+                    files[f'{export}/messenger/threads/thread_1.json'] = thread
+                    files[f'{export}/messenger/media/one.jpg'] = JPEG + export.encode()
+
+                found = self._run('get_fb_messages', files)
+
+                self.assertEqual(found, [[JPEG + export.encode()] for export in tag])
+
     def test_two_possible_files_elsewhere_show_nothing(self):
         for artifact, (record_file, record, _, elsewhere, _) in CASES.items():
             with self.subTest(artifact=artifact):

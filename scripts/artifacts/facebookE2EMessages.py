@@ -16,10 +16,11 @@ __artifacts_v2__ = {
                  "Attachment URIs (as stored) lists the uri value of every media item that has a "
                  "non-empty text uri, one per line, in stored order, including a uri that contains "
                  "the text Failed to download media. A uri is "
-                 "looked up from the folder of the message's JSON file upward, nearest first. If "
-                 "no folder there holds it, a file elsewhere is used only when it is the one found "
-                 "file ending in that uri, and neither the folder the uri starts from nor any "
-                 "folder under it holds a file ending in .json.",
+                 "looked up from the folder of the message's JSON file upward, nearest first, "
+                 "stopping below a folder that holds another Messenger JSON file. If no folder "
+                 "there holds it, a file elsewhere is used only when it is the one found file "
+                 "ending in that uri, and neither the folder the uri starts from nor any folder "
+                 "under it holds a Messenger JSON file.",
         "paths": ('*/*.json','*/media/*',),
         "output_types": "standard",
         'artifact_icon': 'message',
@@ -50,29 +51,62 @@ def _normal(path):
     return str(path).replace('\\', '/')
 
 
-def _media_path(by_name, json_folders, uri, json_file):
+def _load_thread(path):
+    """The Messenger thread a JSON file holds, or None when it is not one.
+
+    The paths pattern matches every JSON in a return package, so only files with the
+    Messenger export shape count.
+    """
+    with open(path, "r", encoding='utf-8') as fp:
+        try:
+            deserialized = json.load(fp)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return None
+    if not isinstance(deserialized, dict):
+        return None
+    participants = deserialized.get('participants')
+    messages = deserialized.get('messages')
+    if not isinstance(participants, list) or not participants \
+            or not isinstance(messages, list):
+        return None
+    return deserialized
+
+
+def _media_path(by_name, thread_folders, uri, json_file):
     """The found file uri names for this JSON file, or None.
 
     Two exports in one input can hold the same uri. The file under the nearest folder
-    above the JSON file wins. Failing that, a file elsewhere is used only when it is the
-    one file whose path ends in the uri and the folder the uri starts from holds no JSON
-    file, since a folder with one belongs to another export.
+    above the JSON file wins, and the walk stops below a folder that holds another
+    Messenger JSON file, since that folder belongs to another export. Failing that, a
+    file elsewhere is used only when it is the one file whose path ends in the uri and
+    no folder at or under the one the uri starts from holds a Messenger JSON file.
     """
-    relative = posixpath.normpath(_normal(uri)).lstrip('/')
-    named = by_name.get(posixpath.basename(relative), {})
+    uri = _normal(uri).lstrip('/')
     folder = posixpath.dirname(_normal(json_file))
+    first = True
     while folder:
-        match = named.get(posixpath.join(folder, relative))
+        if not first and folder in thread_folders:
+            break
+        first = False
+        wanted = posixpath.normpath(posixpath.join(folder, uri))
+        match = by_name.get(posixpath.basename(wanted), {}).get(wanted)
         if match:
             return match
         parent = posixpath.dirname(folder)
         if parent == folder:
             break
         folder = parent
+    # A uri that climbs out of its folder cannot be matched by its end, so only the part
+    # after its leading ./ and ../ steps is.
+    parts = posixpath.normpath(uri).split('/')
+    while parts and parts[0] in ('.', '..'):
+        parts.pop(0)
+    relative = '/'.join(parts)
+    named = by_name.get(posixpath.basename(relative), {}) if relative else {}
     elsewhere = [path for normal, path in named.items() if normal.endswith('/' + relative)]
     if len(elsewhere) == 1:
         start = _normal(elsewhere[0])[:-len(relative) - 1]
-        if not any(folder == start or folder.startswith(start + '/') for folder in json_folders):
+        if not any(folder == start or folder.startswith(start + '/') for folder in thread_folders):
             return elsewhere[0]
     if elsewhere:
         logfunc(f'No media taken for "{uri}": it is not under the JSON file\'s folders, '
@@ -86,32 +120,16 @@ def get_fb_messages(context):
     by_name = {}
     for path in files_found:
         by_name.setdefault(posixpath.basename(_normal(path)), {})[_normal(path)] = path
-    json_folders = {posixpath.dirname(_normal(path)) for path in files_found
-                    if path.endswith('.json')}
+    thread_files = [path for path in files_found
+                    if os.path.basename(path).endswith('.json') and _load_thread(path) is not None]
+    thread_folders = {posixpath.dirname(_normal(path)) for path in thread_files}
     data_list = []
     source_paths = set()
-    for file_found in files_found:
-        file_found = str(file_found)
-        filename = os.path.basename(file_found)
-
-        if filename.endswith('.json'):
-
-            with open(file_found, "r", encoding='utf-8') as fp:
-                try:
-                    deserialized = json.load(fp)
-                except (json.JSONDecodeError, UnicodeDecodeError):
-                    continue
-
-            # the glob matches every JSON in a return package; only process
-            # files with the Messenger export shape
-            if not isinstance(deserialized, dict):
-                continue
-            participants = deserialized.get('participants')
-            messages = deserialized.get('messages')
-            if not isinstance(participants, list) or not participants \
-                    or not isinstance(messages, list):
-                continue
-
+    for file_found in thread_files:
+        deserialized = _load_thread(file_found)
+        if deserialized is not None:
+            participants = deserialized['participants']
+            messages = deserialized['messages']
             source_paths.add(file_found)
             owner = participants[0]
             without_owner = [p for p in participants if p != owner]
@@ -134,7 +152,7 @@ def get_fb_messages(context):
                         continue
                     media_uris.append(fpath)
                     if attach_file is None and "Failed to download media" not in fpath:
-                        media_path = _media_path(by_name, json_folders, fpath, file_found)
+                        media_path = _media_path(by_name, thread_folders, fpath, file_found)
                         attach_file = check_in_media(media_path, fpath) if media_path else None
                 if sender_name == owner:
                     out = 1
