@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Parses device records (last login time, device ID and user agent) from an Instagram data archive (devices.json)",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-08-30",
-        "last_update_date": "2025-07-03",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
         "notes": "",
@@ -45,5 +45,5 @@ def instagramDevices(context):
                     
                 data_list.append((timestamp, deviceid, useragent))
     
-    data_headers = ('Last Login Timestamp', 'Device ID', 'User Agent')
+    data_headers = (('Last Login Timestamp', 'datetime'), 'Device ID', 'User Agent')
     return data_headers, data_list, context.get_relative_path(file_found)
