@@ -192,6 +192,15 @@ class SnapMediaPerReturnTests(unittest.TestCase):
 
         self.assertEqual(list(found.values()), [[]])
 
+    def test_its_own_file_wins_over_one_elsewhere(self):
+        for artifact, record in CASES.items():
+            with self.subTest(artifact=artifact):
+                found, _ = self._run(artifact, {
+                    'A/m1.jpg': JPEG + b'A',
+                    f'B/{record}': _csv('m1'), 'B/m1.jpg': JPEG + b'B'})
+
+                self.assertEqual(found, {f'B/{record}': [JPEG + b'B']})
+
     def test_media_in_a_folder_of_its_own_is_still_found(self):
         for artifact, record in CASES.items():
             with self.subTest(artifact=artifact):

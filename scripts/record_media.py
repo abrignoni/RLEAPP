@@ -7,7 +7,8 @@ give a record the other return's file.
 Each found file is given to one record folder: the deepest record folder that holds the
 file, or if none holds it, the record folder sharing the most leading folders with it.
 A tie between two record folders gives the file to neither. A record takes only the
-files given to its own folder.
+files given to its own folder, those inside the folder first. A caller whose layout
+keeps media inside the record's folder takes only those (held_only).
 """
 import posixpath
 
@@ -73,12 +74,22 @@ class RecordFolders:
         self._owner[file_folder] = owner
         return owner
 
-    def files_for(self, candidates, record_path):
-        """The candidates that belong to record_path's folder, in their given order."""
-        folder = _folder(record_path)
-        return [candidate for candidate in candidates if self.owner(candidate) == folder]
+    def files_for(self, candidates, record_path, held_only=False):
+        """The candidates that belong to record_path's folder, in their given order.
 
-    def pick(self, candidates, record_path):
+        Those inside the folder come first. With held_only, a candidate outside the
+        folder is never taken.
+        """
+        folder = _folder(record_path)
+        held, near = [], []
+        for candidate in candidates:
+            if self.owner(candidate) != folder:
+                continue
+            inside = _parts(_folder(candidate))[:len(_parts(folder))] == _parts(folder)
+            (held if inside else near).append(candidate)
+        return held if held_only else held + near
+
+    def pick(self, candidates, record_path, held_only=False):
         """The first candidate that belongs to record_path's folder, or None."""
-        mine = self.files_for(candidates, record_path)
+        mine = self.files_for(candidates, record_path, held_only)
         return mine[0] if mine else None
