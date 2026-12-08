@@ -3,7 +3,7 @@ __artifacts_v2__ = {
         "name": "Whatsapp Exported Chat",
         "description": "Messages from a WhatsApp exported chat text file (_chat.txt), with "
                        "continuation lines kept in the preceding message and attached media "
-                       "where the file is in the export.",
+                       "where the named file is in the same folder as the _chat.txt.",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2022-03-12",
         "last_update_date": "2026-12-08",
@@ -13,8 +13,9 @@ __artifacts_v2__ = {
                  "printed text; its date order and time zone are not established. Count is the "
                  "starting line number. Text before the first recognised message is retained "
                  "with a blank timestamp and username. Brackets inside message text are kept. "
-                 "Media is the file an <attached: name> line names, in the folder of that "
-                 "_chat.txt only.",
+                 "Media is the file named by the first <attached: name> tag on a message's first "
+                 "line, taken only from the folder of that _chat.txt. A tag on a continuation "
+                 "line, a second tag, or a name holding a path separator gets no media.",
         "paths": ('*/*_chat.txt',),
         "output_types": "standard",
         "artifact_icon": "message-circle",
@@ -45,6 +46,7 @@ def _attachment(context, chat_file, name):
     search for that one path in the evidence.
     """
     if '/' in name or '\\' in name:
+        logfunc(f'Attached file "{name}" holds a path separator; no media taken')
         return ''
     seeker = context.get_seeker()
     chat_source = _source_path(seeker, chat_file) if seeker else None
