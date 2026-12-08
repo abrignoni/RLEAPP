@@ -4,12 +4,14 @@ __artifacts_v2__ = {
         "description": "Logout records from an Instagram data archive (logout_activity.json)",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-08-30",
-        "last_update_date": "2025-07-04",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "The column headed Timestamp (Local) holds the record's Time value converted to "
-                 "UTC. The column headed Timestamp (UTC) holds the record's title text with each "
-                 "letter T replaced by a space; the time zone of that text is not established.",
+        "notes": "Timestamp is the record's Time value, read as Unix epoch seconds and shown in "
+                 "UTC. Title is the record's title "
+                 "text as stored. In four publicly posted logout_activity.json files (29 records), "
+                 "each title was an ISO 8601 date and time with a +00:00 offset naming the same "
+                 "second as the Time value.",
         "paths": ('*/login_and_*_creation/logout_activity.json'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",
@@ -37,7 +39,7 @@ def instagramLogout(context):
             login = (deserialized['account_history_logout_history'])
             for x in login:
                 
-                title = (x.get('title', '')).replace('T',' ')
+                title = x.get('title', '')
                 cookiename = (x['string_map_data']['Cookie Name'].get('value', ''))
                 ipaddress = (x['string_map_data']['IP Address'].get('value', ''))
                 langagecode = (x['string_map_data']['Language Code'].get('value', ''))
@@ -47,5 +49,5 @@ def instagramLogout(context):
                     
                 data_list.append((timestamp, title, ipaddress, useragent, langagecode, cookiename))
     
-    data_headers = (('Timestamp (Local)','datetime'), 'Timestamp (UTC)', 'IP Address', 'User Agent', 'Language Code', 'Cookie Name')
+    data_headers = (('Timestamp', 'datetime'), 'Title', 'IP Address', 'User Agent', 'Language Code', 'Cookie Name')
     return data_headers, data_list, context.get_relative_path(file_found)
