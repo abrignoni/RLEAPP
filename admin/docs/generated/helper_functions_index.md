@@ -148,6 +148,15 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 0 | `safe_local_path` | `safe_local_path(path)` | Percent-encode a report-relative path for use in an ``href``/``src`` attribute. |
 | 0 | `safe_source` | `safe_source(text)` | Escape an evidence text/document body for display as source on the HTML page. |
 
+## `scripts.instagram_media`
+
+`scripts/instagram_media.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 5 | class `ArchiveMedia` | `ArchiveMedia(files_found, record_paths)` | Media lookup for one artifact run. |
+| | `ArchiveMedia.find` | `find(self, uri, record_path)` | Return the found file for uri as recorded in record_path, or None. |
+
 ## `scripts.meta_records`
 
 `scripts/meta_records.py`
