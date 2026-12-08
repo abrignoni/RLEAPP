@@ -4,10 +4,10 @@ __artifacts_v2__ = {
         "description": "Story entries parsed from a Snapchat law enforcement return (story.csv).",
         "author": "@AlexisBrignoni",
         "creation_date": "2024-06-13",
-        "last_update_date": "2026-07-09",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Snapchat",
-        "notes": "",
+        "notes": "Each media file belongs to the deepest folder holding a Snapchat return CSV (one of the five these artifacts read) that holds it, or, when no such folder holds it, to the one such folder sharing the most leading folders with it (a tie gives it to none). A record shows only media of its own CSV's folder, the first match by media id, a file inside that folder before one outside it. A file outside every such folder can come from another return that has none of these CSVs.",
         "paths": ('*/story.csv', '*/*.*'),
         "output_types": "standard",
         "artifact_icon": "book",
@@ -16,10 +16,10 @@ __artifacts_v2__ = {
 
 import csv
 import os
-import re
 from datetime import datetime, timezone
 
 from scripts.ilapfuncs import artifact_processor, check_in_media
+from scripts.snap_media import SnapMedia
 
 _MONTHS = {'Jan': 1, 'Feb': 2, 'Mar': 3, 'Apr': 4, 'May': 5, 'Jun': 6,
            'Jul': 7, 'Aug': 8, 'Sep': 9, 'Oct': 10, 'Nov': 11, 'Dec': 12}
@@ -67,25 +67,14 @@ def snapStoryN(context):
     files_found = [str(f) for f in context.get_files_found()]
 
     # Media files in the return are named by media_id (with or without an extension).
-    media_lookup = {}
-    for path in files_found:
-        name = os.path.basename(path)
-        if name.lower().endswith('.csv'):
-            continue
-        media_lookup.setdefault(name, path)
-        media_lookup.setdefault(os.path.splitext(name)[0], path)
-        # Newer returns name media "<type>~media_v4~...~b~<id>~v4.<ext>" and the
-        # CSV media_id column holds only the "b~<id>" token; key by it too.
-        token = re.search(r'~(b~[^~]+)~v4', name)
-        if token:
-            media_lookup.setdefault(token.group(1), path)
+    snap_media = SnapMedia(files_found)
 
     checked_in = {}
 
-    def _media_refs(media_field):
+    def _media_refs(media_field, record_path):
         refs = []
         for token in (t.strip() for t in (media_field or '').split(';')):
-            path = media_lookup.get(token)
+            path = snap_media.find(token, record_path) if token else None
             if not token or not path:
                 continue
             if path not in checked_in:
@@ -100,7 +89,7 @@ def snapStoryN(context):
     field_names = ['id', 'media_id', 'username', 'media_type', 'time', 'filter_id',
                    'upload_ip', 'source_port_number']
     records = []
-    source_path = ''
+    source_paths = []
     parsed = set()
     for file_found in files_found:
         if not os.path.basename(file_found).startswith('story.csv'):
@@ -109,7 +98,7 @@ def snapStoryN(context):
         if real_path in parsed:  # the same file can match more than one search pattern
             continue
         parsed.add(real_path)
-        source_path = file_found
+        source_paths.append(file_found)
         for header, rows in _read_sections(file_found):
             header = [h.strip().lower() for h in header]
             for name in header:
@@ -119,16 +108,17 @@ def snapStoryN(context):
                 if not any(cell.strip() for cell in raw):
                     continue
                 values = dict(zip(header, raw))
+                source_file = context.get_relative_path(file_found)
                 timestamp = _snap_ts(values.pop('timestamp', ''))
-                records.append((timestamp, values, _media_refs(values.get('media_id', ''))))
+                records.append((source_file, timestamp, values, _media_refs(values.get('media_id', ''), file_found)))
 
     # Media is placed right after Timestamp for readability.
     data_headers = tuple([('Timestamp', 'datetime'), ('Media', 'media')]
-                         + [name.capitalize() for name in field_names])
+                         + [name.capitalize() for name in field_names] + ['Source File'])
     # A single media reference is emitted as a bare id (what the LAVA viewer
     # resolves); a list is kept only when a record links more than one file.
     data_list = [[timestamp, (refs[0] if len(refs) == 1 else refs) if refs else '']
-                 + [values.get(name, '') for name in field_names]
-                 for timestamp, values, refs in records]
+                 + [values.get(name, '') for name in field_names] + [source_file]
+                 for source_file, timestamp, values, refs in records]
 
-    return data_headers, data_list, context.get_relative_path(source_path)
+    return data_headers, data_list, '\n'.join(source_paths)
