@@ -31,7 +31,7 @@ __artifacts_v2__ = {
         "description": "Parses received MMS media with inline display, linked to message CSV metadata",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-07",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Synchronoss",
         "notes": "Mixed time columns use text storage and are not typed as date columns. Media at <LCID>/messages/attachments/mms/in/YYYY-MM-DD/. "
@@ -62,7 +62,7 @@ __artifacts_v2__ = {
         "description": "Parses sent MMS media with inline display, linked to message CSV metadata",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-07",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Synchronoss",
         "notes": "Mixed time columns use text storage and are not typed as date columns. Media at <LCID>/messages/attachments/mms/out/YYYY-MM-DD/. "
@@ -95,7 +95,7 @@ __artifacts_v2__ = {
                        "only via SMIL placeholders). Lists folder media not resolved to a real-extension attachment token.",
         "author": "@OneSixForensics, @AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Synchronoss",
         "notes": 'Files not resolved by the same direction/date-folder and unique-name rules as linked MMS media. Repeating names in other folders remain listed. Date Folder is the folder name, with no upload meaning inferred.',
@@ -499,9 +499,14 @@ def _date_from_media_path(path):
     """Return the date-folder name from an MMS media path, e.g.
     '.../mms/in/2025-12-01/image000000.jpg' -> '2025-12-01'."""
     parts = _clean_path(path).replace('\\', '/').split('/')
-    for i, part in enumerate(parts):
-        if part in ('in', 'out') and i + 1 < len(parts):
-            return parts[i + 1]
+    # Read only the folders below the last "mms" folder, so a folder named "in" or
+    # "out" higher up the path (the examiner's own folders) is never taken.
+    mms = [i for i, part in enumerate(parts) if part.lower() == 'mms']
+    if not mms:
+        return ''
+    below = parts[mms[-1] + 1:]
+    if len(below) >= 3 and below[0].lower() in ('in', 'out'):
+        return below[1]
     return ''
 
 
