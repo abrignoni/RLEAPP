@@ -7,7 +7,11 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Snapchat",
-        "notes": "",
+        "notes": "A time is converted when it is written as 'YYYY-MM-DD HH:MM:SS UTC' or in the "
+                 "older form 'Wed Aug 19 12:00:00 UTC 2021'. Any other value, including one with a "
+                 "zone word other than UTC, is shown as written and is not converted. A field name "
+                 "written with spaces in one section and with underscores in another fills one "
+                 "column. Tested on a synthetic file; no return in the corpus holds this file.",
         "paths": ('*/ip_data.csv',),
         "output_types": "standard",
         "artifact_icon": "globe",
@@ -38,6 +42,8 @@ def _snap_ts(value):
         except ValueError:
             pass
     parts = value.split(' ')
+    if len(parts) != 6 or parts[4] != 'UTC':
+        return value
     try:
         return datetime(int(parts[5]), _MONTHS[parts[1]], int(parts[2]),
                         *(int(x) for x in parts[3].split(':')), tzinfo=timezone.utc)
@@ -81,8 +87,13 @@ def snapIPd(context):
     # separate per-source sections with one consolidated table of 20+ columns, and the
     # layout keeps changing. Every section in the file is parsed into the union of the
     # columns seen. A field not seen before is added in the order it appears, then grouped
-    # with the time fields below if its name ends in 'time' or 'timestamp'.
+    # with the time fields below if its name ends in 'time' or 'timestamp'. Some sections
+    # write names with spaces ("first seen time") and others with underscores, so a field is
+    # keyed with spaces read as underscores and both spellings fill one column, labelled from
+    # the spelling seen first (the four seeded names keep their seeded label). When one
+    # section holds both spellings, the later non-empty value is kept.
     field_names = ['timestamp', 'ip', 'first_seen_time', 'last_seen_time']
+    labels = {name: name for name in field_names}
     records = []
     source_path = ''
     parsed = set()
@@ -97,14 +108,19 @@ def snapIPd(context):
         source_path = file_found
         for header, rows in _read_sections(file_found):
             header = [h.strip().lower() for h in header]
-            for name in header:
+            keys = [h.replace(' ', '_') for h in header]
+            for spelling, name in zip(header, keys):
                 if name not in field_names:
                     field_names.append(name)
+                labels.setdefault(name, spelling)
             for raw in rows:
                 if not any(cell.strip() for cell in raw):
                     continue
-                values = dict(zip(header, raw))
-                for name in header:
+                values = {}
+                for name, cell in zip(keys, raw):
+                    if cell.strip() or name not in values:
+                        values[name] = cell
+                for name in values:
                     if _is_time_field(name) and values.get(name):
                         values[name] = _snap_ts(values[name])
                 records.append(values)
@@ -114,7 +130,7 @@ def snapIPd(context):
     # shows them.
     field_names = (field_names[:1] + [name for name in field_names[1:] if _is_time_field(name)]
                    + [name for name in field_names[1:] if not _is_time_field(name)])
-    data_headers = tuple(_column(name) for name in field_names)
+    data_headers = tuple(_column(labels[name]) for name in field_names)
     data_list = [[values.get(name, '') for name in field_names] for values in records]
 
     return data_headers, data_list, context.get_relative_path(source_path)

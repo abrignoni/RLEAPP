@@ -59,8 +59,13 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "MeWe",
-        "notes": "Each field is taken from the last line containing its key word; confirm Email "
-                 "and MeWe URL against the source file.",
+        "notes": "Within each record, a field takes the last line matched to its key word. A line "
+                 "that holds more than one key word fills only the first of them in the parser's "
+                 "order. Last Seen is the last_seen_login value. Date Registered and Last Seen are "
+                 "read as UTC when the stored value has no offset, and a value with an offset is "
+                 "converted to UTC. A date with no time is shown as 00:00:00 UTC. A value the parser "
+                 "cannot read as an ISO 8601 date and time is shown as written. Confirm Email and "
+                 "MeWe URL against the source file.",
         "paths": ('**/mewe-content/profile.txt', '**/mewe-content/photos/*.jpg'),
         "output_types": "standard",
         "artifact_icon": "user",
