@@ -49,7 +49,7 @@ __artifacts_v2__ = {
                  "column a return adds that this artifact does not name.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-11-12",
+        "last_update_date": "2026-12-07",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -64,7 +64,7 @@ __artifacts_v2__ = {
                  "produced.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-11-11",
+        "last_update_date": "2026-12-07",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -368,7 +368,7 @@ __artifacts_v2__ = {
                  "every row.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-11-12",
+        "last_update_date": "2026-12-07",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -387,7 +387,7 @@ __artifacts_v2__ = {
                  "were identical on every row.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-11",
-        "last_update_date": "2026-11-12",
+        "last_update_date": "2026-12-07",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -425,7 +425,7 @@ __artifacts_v2__ = {
                  "Orders.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-11-11",
+        "last_update_date": "2026-12-07",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -445,7 +445,7 @@ __artifacts_v2__ = {
                  "Sheets.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-11",
-        "last_update_date": "2026-11-11",
+        "last_update_date": "2026-12-07",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -639,7 +639,7 @@ __artifacts_v2__ = {
                  "exercised on synthetic data. Times carry no zone in the return and are reported as produced.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-11",
-        "last_update_date": "2026-11-11",
+        "last_update_date": "2026-12-07",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -658,7 +658,7 @@ __artifacts_v2__ = {
                  "been seen to confirm their form.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-11",
-        "last_update_date": "2026-11-11",
+        "last_update_date": "2026-12-07",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -964,6 +964,9 @@ _CUSTOMER_COLUMNS = {
 }
 _DEVICE_COLUMNS = ("Device Name", "Client", "IP Address", "Geolocation", "Recent Usage Timestamp (UTC)",
                    "Status")
+# Artifacts whose first listed column, a time, leads the report ahead of sheet or heading columns.
+_TIME_LED = ("binanceCustomerInfo", "binanceApiInfo", "binanceOrders", "binanceAssetLogs",
+             "binanceFiatHistory", "binanceFiatOrders", "binanceGiftCards", "binanceLoans")
 _OWN_SHEETS = ("Customer Information", "Approved Devices", "KYC Documents") + _BLOCK_SHEETS
 
 _HEADING = re.compile(r"^User Basic Information\s*[(（]\s*id:\s*(?P<id>\S*)\s+email:\s*(?P<email>\S*)"
@@ -1260,6 +1263,11 @@ def _heading_parts(heading):
 
 
 # ------------------------------------------------------------------ artifact builders
+def _lead_with(values, index):
+    """values with the one at index moved to the front."""
+    return [values[index]] + values[:index] + values[index + 1:]
+
+
 def _table_artifact(context, artifact):
     spec = _TABLES[artifact]
     known = spec["columns"]
@@ -1271,6 +1279,8 @@ def _table_artifact(context, artifact):
         else:
             headers.append(column)
     headers += ["Other Columns (as produced)", "Sheet Row", "Source File"]
+    lead = headers.index(known[0]) if artifact in _TIME_LED else 0
+    headers = _lead_with(headers, lead)
     rows, sources = [], set()
     for source, sheets in _workbooks(context):
         for title, claimed_by in _table_claims(sheets).items():
@@ -1296,7 +1306,7 @@ def _table_artifact(context, artifact):
                     else:
                         line.append(value)
                 line += [_extra(header, cells, known), index + 1, context.get_relative_path(source)]
-                rows.append(tuple(line))
+                rows.append(tuple(_lead_with(line, lead)))
     return tuple(headers), rows, "\n".join(sorted(sources))
 
 
@@ -1309,6 +1319,8 @@ def _customer_artifact(context, artifact):
     if len(titles) > 1:
         headers.append("Block (as produced)")
     headers += list(known) + ["Other Columns (as produced)", "Sheet Row", "Source File"]
+    lead = headers.index(known[0]) if artifact in _TIME_LED else 0
+    headers = _lead_with(headers, lead)
     rows, sources = [], set()
     for source, sheets in _workbooks(context):
         heading, _preamble, blocks = _customer_blocks(sheets)
@@ -1324,7 +1336,7 @@ def _customer_artifact(context, artifact):
                     line.append(block["title"])
                 line += [record.get(c, "") for c in known]
                 line += [_extra(block["header"], cells, known), number, context.get_relative_path(source)]
-                rows.append(tuple(line))
+                rows.append(tuple(_lead_with(line, lead)))
     return tuple(headers), rows, "\n".join(sorted(sources))
 
 

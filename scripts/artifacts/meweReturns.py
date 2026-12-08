@@ -17,7 +17,7 @@ __artifacts_v2__ = {
         "description": "This parses the Device list from a MeWe warrant return.",
         "author": "Troy Schnack (@TheBaldJedi)",
         "creation_date": "2024-05-13",
-        "last_update_date": "2024-05-13",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "MeWe",
         "notes": "",
@@ -56,7 +56,7 @@ __artifacts_v2__ = {
         "description": "User profile fields from a MeWe warrant return (profile.txt).",
         "author": "Troy Schnack (@TheBaldJedi)",
         "creation_date": "2024-05-15",
-        "last_update_date": "2024-05-15",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "MeWe",
         "notes": "Each field is taken from the last line containing its key word; confirm Email "
@@ -359,14 +359,14 @@ def meweProfile(context):
                     profile_image = _kv(line)
                     profile_ref = check_in_media(profile_image, profile_image)
                 elif '---------------' in line:
-                    data_list.append((userid, date_registered, first_name, last_name, email, last_seen,
+                    data_list.append((date_registered, userid, first_name, last_name, email, last_seen,
                                       time_zone, profile_text, is_banned, url_page, cover_image, cover_ref,
                                       profile_image, profile_ref))
                     userid = first_name = last_name = email = time_zone = profile_text = is_banned = url_page = cover_image = profile_image = ''
                     date_registered = last_seen = ''
                     cover_ref = profile_ref = ''
 
-    data_headers = ('User ID', ('Date Registered', 'datetime'), 'First Name', 'Last Name', 'Email',
+    data_headers = (('Date Registered', 'datetime'), 'User ID', 'First Name', 'Last Name', 'Email',
                     ('Last Seen', 'datetime'), 'Registration TimeZone', 'Profile Text', 'Is Banned',
                     'MeWe URL', 'Cover Filename', ('Cover Media', 'media'), 'Profile Filename',
                     ('Profile Media', 'media'))
@@ -428,9 +428,9 @@ def meweDevices(context):
                 vendor_device_id = _kv(item[1])
                 device_type = _kv(item[2])
                 timestamp = _mewe_ts(_kv(item[3]))
-                data_list.append((device_type, timestamp, device_id, vendor_device_id))
+                data_list.append((timestamp, device_type, device_id, vendor_device_id))
 
-    data_headers = ('Device Type', ('Created Timestamp', 'datetime'), 'Device ID', 'Vendor Device ID')
+    data_headers = (('Created Timestamp', 'datetime'), 'Device Type', 'Device ID', 'Vendor Device ID')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 

@@ -375,9 +375,9 @@ def _x_watch_live_interactions(data):
             continue
         watch_time = _tt_ts(live_data.get('WatchTime', ''))
         for comment in (live_data.get('Comments', []) or []):
-            rows.append((live_id, watch_time, 'Comment', _tt_ts(comment.get('CommentTime', '')), comment.get('CommentContent', '')))
+            rows.append((live_id, _tt_ts(comment.get('CommentTime', '')), 'Comment', watch_time, comment.get('CommentContent', '')))
         for question in (live_data.get('Questions', []) or []):
-            rows.append((live_id, watch_time, 'Question', _tt_ts(question.get('QuestionTime', '')), question.get('QuestionContent', '')))
+            rows.append((live_id, _tt_ts(question.get('QuestionTime', '')), 'Question', watch_time, question.get('QuestionContent', '')))
     return rows
 
 
@@ -652,12 +652,12 @@ __artifacts_v2__['tikTokWatchLiveHistory']['last_update_date'] = '2026-10-09'
 _register('tikTokWatchLiveSettings', 'TikTok Watch Live Settings', 'settings',
           ('App Setting', 'Web Setting', ('App Mod Time', 'datetime'), ('Web Mod Time', 'datetime')), _x_watch_live_settings)
 _register('tikTokWatchLiveInteractions', 'TikTok Watch Live Interactions', 'messages',
-          ('Live ID', ('Live Watch Time', 'datetime'), 'Interaction Type', ('Interaction Time', 'datetime'), 'Content'), _x_watch_live_interactions,
+          ('Live ID', ('Interaction Time', 'datetime'), 'Interaction Type', ('Live Watch Time', 'datetime'), 'Content'), _x_watch_live_interactions,
           description="One row per item of the Comments and Questions lists of each entry of Tiktok Live > "
                       "Watch Live History > WatchLiveMap, with the entry's key as Live ID and its WatchTime. "
                       "Interaction Type is the parser's label for the list the item came from. An entry "
                       "keyed '-1' that has no Link is skipped, and an entry with neither list gives no row.")
-__artifacts_v2__['tikTokWatchLiveInteractions']['last_update_date'] = '2026-10-09'
+__artifacts_v2__['tikTokWatchLiveInteractions']['last_update_date'] = '2026-12-07'
 _register('tikTokAppSettings', 'TikTok App Settings', 'settings',
           ('Setting Name', 'Setting Value'), _x_app_settings)
 _register('tikTokGoLiveSettings', 'TikTok Go Live Settings', 'settings',

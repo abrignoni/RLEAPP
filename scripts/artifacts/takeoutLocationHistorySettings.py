@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Account and Device Data for Google Location History (Settings.json).",
         "author": "@MetadataForensics by @SQL_McGee, @AlexisBrignoni, Codex",
         "creation_date": "2024-03-21",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Google",
         "notes": "Mixed time columns use text storage and are not typed as date columns. createdTime is reported by its stored field name; its event meaning is "
@@ -143,7 +143,7 @@ def takeoutLocationHistorySettings(context):
         'Google Account Latest Location History Setting Change',
         'Google Account Retention Window (in Days)', 'Encrypted Backups Controls',
         'Has Reported Locations', 'Has Set Retention')
-    order = [0, 1, 3, 9, 10, 15] + [i for i in range(len(data_headers)) if i not in [0, 1, 3, 9, 10, 15]]
+    order = [9, 0, 1, 3, 10, 15] + [i for i in range(len(data_headers)) if i not in [0, 1, 3, 9, 10, 15]]
     data_headers = tuple(data_headers[i] for i in order)
     data_list = [tuple(row[i] for i in order) for row in data_list]
     return data_headers, data_list, context.get_relative_path(source_path)

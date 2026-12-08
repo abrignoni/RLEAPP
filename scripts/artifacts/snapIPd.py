@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "IP data parsed from a Snapchat law enforcement return (ip_data.csv).",
         "author": "@AlexisBrignoni",
         "creation_date": "2024-06-13",
-        "last_update_date": "2026-07-09",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Snapchat",
         "notes": "",
@@ -81,7 +81,7 @@ def snapIPd(context):
     # separate per-source sections with one consolidated table of 20+ columns, and the
     # layout keeps changing. Every section in the file is parsed into the union of the
     # columns seen; fields Snapchat adds later are appended as they appear.
-    field_names = ['ip', 'timestamp', 'first_seen_time', 'last_seen_time']
+    field_names = ['timestamp', 'ip', 'first_seen_time', 'last_seen_time']
     records = []
     source_path = ''
     parsed = set()

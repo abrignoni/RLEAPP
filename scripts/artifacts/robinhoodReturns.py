@@ -86,7 +86,7 @@ __artifacts_v2__ = {
         'description': 'Rows of a Robinhood 1099 CSV file.',
         'author': '@CyberMike81',
         'creation_date': '2026-09-23',
-        'last_update_date': '2026-09-24',
+        'last_update_date': '2026-12-07',
         'requirements': 'none',
         'category': 'Finance & Crypto',
         'notes': ('Values are as produced. BASIS NOT SHOWN and COST BASIS are reported as produced. How one '
@@ -1283,7 +1283,7 @@ _ORDER_COLUMNS = ("Time Entered", "UUID", "Symbol", "Side", "Quantity", "State",
                   "Entered Price", "Average Price", "Notional")
 _IPLOG_COLUMNS = ("event_date_time", "account_number", "user__secret", "user__username", "device_platform",
                   "user_agent", "client_ip", "geo_ip", "geo_ip_timezone", "geo_ip_city_name", "geo_ip_country_name")
-_1099_COLUMNS = ("1099-B", "ACCOUNT NUMBER", "TAX YEAR", "DATE ACQUIRED", "SALE DATE", "DESCRIPTION", "SHARES",
+_1099_COLUMNS = ("SALE DATE", "1099-B", "ACCOUNT NUMBER", "TAX YEAR", "DATE ACQUIRED", "DESCRIPTION", "SHARES",
                  "COST BASIS", "SALES PRICE", "TERM", "ORDINARY", "FED TAX WITHHELD", "WASH AMT DISALLOWED",
                  "ACCRDMKTDISCOUNT", "FORM8949CODE", "GROSSPROCEEDSINDICATOR", "LOSSNOTALLOWED", "NON COVERED",
                  "BASIS NOT SHOWN", "FORM 1099 NOT REC", "COLLECTIBLE", "QOF", "PROFIT", "UNRELPROFITPREV",

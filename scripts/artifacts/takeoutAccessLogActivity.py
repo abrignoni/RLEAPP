@@ -17,7 +17,7 @@ __artifacts_v2__ = {
         "description": "Rows of the Takeout Access Log Activity file whose name begins 'Devices - A list of devices'.",
         "author": "@KevinPagano3, @AlexisBrignoni, Codex",
         "creation_date": "2021-09-25",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Google",
         "notes": "Mixed time columns use text storage and are not typed as date columns. Old-format last country and activity time are read after their labels in "
@@ -119,7 +119,7 @@ def takeoutAccessLogDevices(context):
     data_headers = ('First Activity Timestamp', 'Last Activity Timestamp',
                     'Device Type', 'Device Brand', 'Device Model', 'Device OS', 'OS Version',
                     'Device Last Country', 'Device Last Location Timestamp', 'GAIA ID')
-    order = [0, 1, 8] + [i for i in range(len(data_headers)) if i not in [0, 1, 8]]
+    order = [1, 0, 8] + [i for i in range(len(data_headers)) if i not in [0, 1, 8]]
     data_headers = tuple(data_headers[i] for i in order)
     data_list = [tuple(row[i] for i in order) for row in data_list]
     return data_headers, data_list, context.get_relative_path(source_path)

@@ -22,11 +22,11 @@
     }
   },
   "headers": [
+    "SALE DATE",
     "1099-B",
     "ACCOUNT NUMBER",
     "TAX YEAR",
     "DATE ACQUIRED",
-    "SALE DATE",
     "DESCRIPTION",
     "SHARES",
     "COST BASIS",
@@ -61,11 +61,11 @@
   ],
   "data": [
     [
+      "20240821",
       "1099-B",
       "SYNTH00001C",
       "2024",
       "",
-      "20240821",
       "Bitcoin",
       "0.1",
       "0",
@@ -99,11 +99,11 @@
       "Final Production-SYNTH/SYNTH00001 (RHF)/bulk_edocs_SYNTH00001/SYNTH00001_1099_2025-02-06.csv"
     ],
     [
+      "20241215",
       "1099-B",
       "SYNTH00001C",
       "2024",
       "20241002",
-      "20241215",
       "Ethereum",
       "0.02",
       "0",

@@ -22,8 +22,8 @@
     }
   },
   "headers": [
-    "Sheet",
     "mint_time",
+    "Sheet",
     "redeemed_time",
     "card_redeem_time",
     "minter_id",
@@ -43,8 +43,8 @@
   ],
   "data": [
     [
-      "Gift Card Creation",
       "2023-12-01 00:00:00",
+      "Gift Card Creation",
       "2023-12-02 00:00:00",
       "",
       "90000003",
@@ -63,8 +63,8 @@
       "account_three/SYNTH_binance_return_2024_layout.xlsx"
     ],
     [
-      "Gift Card Transfer",
       "",
+      "Gift Card Transfer",
       "",
       "2023-12-02 00:00:00",
       "",

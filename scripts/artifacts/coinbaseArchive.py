@@ -16,6 +16,8 @@ __artifacts_v2__ = {
     "coinbaseThirdParty": _meta("3rd party authorizations", "share-2"),
     "coinbasePersonalData": _meta("Personal Data", "user"),
 }
+__artifacts_v2__["coinbaseTransactions"]["last_update_date"] = "2026-12-07"
+__artifacts_v2__["coinbaseSiteActivity"]["last_update_date"] = "2026-12-07"
 
 # No event time can lead these rows, so they are left out of the timeline.
 for _key in (
@@ -30,15 +32,15 @@ from datetime import datetime, timezone
 
 from scripts.ilapfuncs import artifact_processor, convert_unix_ts_to_utc, usergen, ipgen
 
-transaction_history_columns = ["Account_name", "Amount", "Balance", "Coinbase_id", "Crypto_hash",
-                               "Currency", "Instantly_exchanged", "Notes", "Timestamp", "To",
+transaction_history_columns = ["Timestamp", "Account_name", "Amount", "Balance", "Coinbase_id",
+                               "Crypto_hash", "Currency", "Instantly_exchanged", "Notes", "To",
                                "Transfer_id", "Transfer_payment_method"]
 card_payment_columns = ["Customer_name", "Expiration_month", "Expiration_year", "First6",
                         "Issue_country", "Issuer", "Last4", "Postal_code", "Type"]
 confirmed_devices_columns = ["Confirmed", "Ip_address", "User_agent"]
 devices_used_columns = ["Accept", "Accept_encoding", "Accept_language", "Ip_address", "Platform",
                         "Platform_version", "Timezone_locale", "Timezone_string", "User_agent"]
-site_activity_columns = ["Action", "Ip_address", "Source", "Time"]
+site_activity_columns = ["Time", "Action", "Ip_address", "Source"]
 third_party_columns = ["Access_granted", "Access_revoked", "Name"]
 
 

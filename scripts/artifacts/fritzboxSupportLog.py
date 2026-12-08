@@ -51,7 +51,7 @@ __artifacts_v2__ = {
         "description": "Processes the listed Landevices from a Fritzbox Supportdata dump",
         "author": "@C_Peter",
         "creation_date": "2026-07-05",
-        "last_update_date": "2026-07-05",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "FritzBox",
         "notes": "",
@@ -408,6 +408,8 @@ def get_fritz_landevices(context):
                 idx = int(m.group(1))
                 if current is not None:
                     data_list.append((
+                        datetime.fromtimestamp(int(current["lastused"]), tz=timezone.utc)
+                        if current["lastused"] else None,
                         current["landevice"],
                         current["UID"],
                         current["ip"],
@@ -416,7 +418,6 @@ def get_fritz_landevices(context):
                         current["friendly_name"],
                         current["vendorname"],
                         datetime.fromtimestamp(int(current["firstused"]), tz=timezone.utc) if current["firstused"] else None,
-                        datetime.fromtimestamp(int(current["lastused"]), tz=timezone.utc) if current["lastused"] else None,
                     ))
 
                 #if idx == 0:
@@ -447,6 +448,8 @@ def get_fritz_landevices(context):
 
         if current:
             data_list.append((
+                datetime.fromtimestamp(int(current["lastused"]), tz=timezone.utc)
+                if current["lastused"] else None,
                 current["landevice"],
                 current["UID"],
                 current["ip"],
@@ -455,10 +458,9 @@ def get_fritz_landevices(context):
                 current["friendly_name"],
                 current["vendorname"],
                 datetime.fromtimestamp(int(current["firstused"]), tz=timezone.utc) if current["firstused"] else None,
-                datetime.fromtimestamp(int(current["lastused"]), tz=timezone.utc) if current["lastused"] else None,
             ))
 
-    data_headers = ('Landevice', 'UID', 'IP', 'MAC', 'Name', 'Friendly Name', 'Vendorname', ('First used', 'datetime'), ('Last used', 'datetime'))
+    data_headers = (('Last used', 'datetime'), 'Landevice', 'UID', 'IP', 'MAC', 'Name', 'Friendly Name', 'Vendorname', ('First used', 'datetime'))
     return data_headers, data_list, source_path
 
 

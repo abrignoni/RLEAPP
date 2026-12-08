@@ -22,8 +22,8 @@
     }
   },
   "headers": [
-    "Heading ID",
     "Create Time",
+    "Heading ID",
     "Update Time",
     "Rule ID",
     "API Name",
@@ -35,8 +35,8 @@
   ],
   "data": [
     [
-      "90000001",
       "2021-03-04 05:06:07",
+      "90000001",
       "2021-03-05 05:06:07",
       "SYNTH-RULE-1",
       "synth-api",
