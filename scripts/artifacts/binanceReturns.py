@@ -49,7 +49,7 @@ __artifacts_v2__ = {
                  "column a return adds that this artifact does not name.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-08",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -64,7 +64,7 @@ __artifacts_v2__ = {
                  "produced.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-08",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -368,7 +368,7 @@ __artifacts_v2__ = {
                  "every row.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-08",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -425,7 +425,7 @@ __artifacts_v2__ = {
                  "Orders.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-08",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -639,7 +639,7 @@ __artifacts_v2__ = {
                  "exercised on synthetic data. Times carry no zone in the return and are reported as produced.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-11",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-08",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -658,7 +658,7 @@ __artifacts_v2__ = {
                  "been seen to confirm their form.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-11",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-08",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -964,9 +964,20 @@ _CUSTOMER_COLUMNS = {
 }
 _DEVICE_COLUMNS = ("Device Name", "Client", "IP Address", "Geolocation", "Recent Usage Timestamp (UTC)",
                    "Status")
-# Artifacts whose first listed column, a time, leads the report ahead of sheet or heading columns.
-_TIME_LED = ("binanceCustomerInfo", "binanceApiInfo", "binanceOrders", "binanceAssetLogs",
-             "binanceFiatHistory", "binanceFiatOrders", "binanceGiftCards", "binanceLoans")
+# Artifacts whose report starts with the columns named here, in this order, ahead of the sheet and
+# heading columns. The first is the artifact's first listed column. Heading Time (as produced) is the
+# heading's time range as text; it is placed with the times and is not interpreted.
+_TIME_LED = {
+    "binanceCustomerInfo": ("Registration time", "Heading Time (as produced)", "User authentication time",
+                            "2FA Opening time", "SMS Opening time", "TnC Sign Date"),
+    "binanceApiInfo": ("Create Time", "Update Time"),
+    "binanceOrders": ("Time", "Update Time"),
+    "binanceAssetLogs": ("Time",),
+    "binanceFiatHistory": ("Create Time", "Completed Time", "Arrived Time", "Update Time"),
+    "binanceFiatOrders": ("orderCreateTime",),
+    "binanceGiftCards": ("mint_time", "redeemed_time", "card_redeem_time"),
+    "binanceLoans": ("Confirmed Time[UTC]", "Deadline[UTC)", "Repaid Time[UTC + 8]", "Borrowed Time[UTC + 8]"),
+}
 _OWN_SHEETS = ("Customer Information", "Approved Devices", "KYC Documents") + _BLOCK_SHEETS
 
 _HEADING = re.compile(r"^User Basic Information\s*[(（]\s*id:\s*(?P<id>\S*)\s+email:\s*(?P<email>\S*)"
@@ -1263,9 +1274,14 @@ def _heading_parts(heading):
 
 
 # ------------------------------------------------------------------ artifact builders
-def _lead_with(values, index):
-    """values with the one at index moved to the front."""
-    return [values[index]] + values[:index] + values[index + 1:]
+def _lead_with(values, indexes):
+    """values with the ones at indexes moved to the front, in the order given."""
+    return [values[i] for i in indexes] + [v for i, v in enumerate(values) if i not in indexes]
+
+
+def _time_indexes(headers, artifact):
+    """Positions in headers of the artifact's time columns, lead first; [] for an artifact not time-led."""
+    return [headers.index(column) for column in _TIME_LED.get(artifact, ())]
 
 
 def _table_artifact(context, artifact):
@@ -1279,7 +1295,7 @@ def _table_artifact(context, artifact):
         else:
             headers.append(column)
     headers += ["Other Columns (as produced)", "Sheet Row", "Source File"]
-    lead = headers.index(known[0]) if artifact in _TIME_LED else 0
+    lead = _time_indexes(headers, artifact)
     headers = _lead_with(headers, lead)
     rows, sources = [], set()
     for source, sheets in _workbooks(context):
@@ -1319,7 +1335,7 @@ def _customer_artifact(context, artifact):
     if len(titles) > 1:
         headers.append("Block (as produced)")
     headers += list(known) + ["Other Columns (as produced)", "Sheet Row", "Source File"]
-    lead = headers.index(known[0]) if artifact in _TIME_LED else 0
+    lead = _time_indexes(headers, artifact)
     headers = _lead_with(headers, lead)
     rows, sources = [], set()
     for source, sheets in _workbooks(context):

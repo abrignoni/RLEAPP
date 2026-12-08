@@ -23,9 +23,9 @@
   },
   "headers": [
     "mint_time",
-    "Sheet",
     "redeemed_time",
     "card_redeem_time",
+    "Sheet",
     "minter_id",
     "redeemer_id",
     "user_id",
@@ -44,9 +44,9 @@
   "data": [
     [
       "2023-12-01 00:00:00",
-      "Gift Card Creation",
       "2023-12-02 00:00:00",
       "",
+      "Gift Card Creation",
       "90000003",
       "90000012",
       "",
@@ -64,9 +64,9 @@
     ],
     [
       "",
-      "Gift Card Transfer",
       "",
       "2023-12-02 00:00:00",
+      "Gift Card Transfer",
       "",
       "",
       "90000003",
