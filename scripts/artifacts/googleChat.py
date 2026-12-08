@@ -4,13 +4,16 @@ __artifacts_v2__ = {
         "description": "Google Chat messages from Takeout (Groups/*/messages.json)",
         "author": "@KevinPagano3 & John Hyla {jfhyla@gmail.com}",
         "creation_date": "2022-03-08",
-        "last_update_date": "2026-06-27",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Google",
         "notes": "When a message record has no created_date, Created Timestamp holds its "
                  "deleted_date and Sender Name reads deleted. A record with neither date is not "
                  "reported. Group Members repeats the member list of group_info.json on every "
-                 "row.",
+                 "row. An attachment is the file named by export_name in the folder of the "
+                 "messages.json it is listed in. If it is not there, a file of that name "
+                 "elsewhere is used only when it is the one such file in a folder holding no "
+                 "messages.json; otherwise no attachment is shown.",
         "paths": ('*/Google Chat/Groups/*/**',),
         "output_types": "standard",
         "html_columns": ["Group Members"],
@@ -23,7 +26,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from scripts.ilapfuncs import artifact_processor, check_in_media
+from scripts.ilapfuncs import artifact_processor, check_in_media, logfunc
 from scripts.html_safe import safe_join
 
 _MONTHS = {'January': 1, 'February': 2, 'March': 3, 'April': 4, 'May': 5, 'June': 6,
@@ -61,12 +64,42 @@ def _parse_gchat_date(value):
         return value
 
 
+def _normal(path):
+    return str(path).replace('\\', '/')
+
+
+def _attachment_path(by_name, record_folders, export_name, messages_file):
+    """The found file export_name names for this messages.json, or None.
+
+    Two exports in one input can hold the same export_name. The file beside the
+    messages.json wins. Failing that, a file elsewhere is used only when it is the one
+    file of that name in a folder that holds no messages.json, since a folder with one
+    belongs to another conversation.
+    """
+    named = by_name.get(os.path.basename(export_name), {})
+    beside = named.get(os.path.dirname(_normal(messages_file)) + '/' + export_name)
+    if beside:
+        return beside
+    elsewhere = [path for normal, path in named.items()
+                 if os.path.dirname(normal) not in record_folders]
+    if len(elsewhere) == 1:
+        return elsewhere[0]
+    if named:
+        logfunc(f'No attachment taken for "{export_name}": it is not beside the messages.json, '
+                f'and {len(elsewhere)} files of that name sit outside conversation folders')
+    return None
+
+
 @artifact_processor
 def googleChat(context):
     data_list = []
     source_path = ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
+    files_found = [str(path) for path in context.get_files_found()]
+    by_name = {}
+    for path in files_found:
+        by_name.setdefault(os.path.basename(_normal(path)), {})[_normal(path)] = path
+    record_folders = {os.path.dirname(normal) for normal in by_name.get('messages.json', {})}
+    for file_found in files_found:
         if os.path.basename(file_found) != 'messages.json':
             continue
         source_path = file_found
@@ -98,8 +131,9 @@ def googleChat(context):
             attachments = []
             for att in chat_message.get('attached_files', []):
                 export_name = att.get('export_name', '')
-                if export_name:
-                    ref = check_in_media(export_name, export_name)
+                media_path = _attachment_path(by_name, record_folders, export_name, file_found) if export_name else None
+                if media_path:
+                    ref = check_in_media(media_path, export_name)
                     if ref:
                         attachments.append(ref)
 

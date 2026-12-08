@@ -4,13 +4,16 @@ __artifacts_v2__ = {
         "description": "Photo library (Metadata.txt) from an iCloud law enforcement return, with media, and with EXIF and GPS for HEIC files.",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-09-16",
-        "last_update_date": "2026-11-07",
+        "last_update_date": "2026-12-08",
         "requirements": "Pillow, heicreader",
         "category": "Apple (iCloud, AirDrop)",
         "notes": "Timestamp is the record's originalCreationDate. Latitude, Longitude and Exif "
                  "are filled only for HEIC files found in the return; blank on other file types "
                  "does not mean the file has none. A record whose file name does not decode as "
-                 "ASCII, or ends in txt, is not reported.",
+                 "ASCII, or ends in txt, is not reported. Media, Latitude, Longitude and Exif "
+                 "come from the file of that name in the folder of the record's Metadata.txt. If "
+                 "it is not there, a file of that name elsewhere is used only when it is the one "
+                 "such file in a folder holding no Metadata.txt; otherwise they are blank.",
         "paths": ('*/*/cloudphotolibrary/*',),
         "output_types": ['html', 'tsv', 'timeline', 'lava', 'kml'],
         "html_columns": ["Exif"],
@@ -25,7 +28,7 @@ import os
 import heicreader
 from PIL import Image
 
-from scripts.ilapfuncs import artifact_processor, check_in_media, convert_unix_ts_to_utc
+from scripts.ilapfuncs import artifact_processor, check_in_media, convert_unix_ts_to_utc, logfunc
 from scripts.html_safe import esc
 
 _EXIF_TAGS = {271: 'Manufacturer', 272: 'Model', 305: 'Software', 274: 'Orientation',
@@ -79,14 +82,43 @@ def _exif_summary(image_path):
     return lat, lon, summary
 
 
+def _normal(path):
+    return str(path).replace('\\', '/')
+
+
+def _media_path(by_name, record_folders, filename, metadata_file):
+    """The found file named filename for this Metadata.txt, or None.
+
+    Two returns in one input can hold the same file name. The file beside the
+    Metadata.txt wins. Failing that, a file elsewhere is used only when it is the one
+    file of that name in a folder that holds no Metadata.txt, since a folder with one
+    belongs to another photo library.
+    """
+    named = by_name.get(filename, {})
+    beside = named.get(os.path.dirname(_normal(metadata_file)) + '/' + filename)
+    if beside:
+        return beside
+    elsewhere = [path for normal, path in named.items()
+                 if os.path.dirname(normal) not in record_folders]
+    if len(elsewhere) == 1:
+        return elsewhere[0]
+    if named:
+        logfunc(f'No media taken for "{filename}": it is not beside the Metadata.txt, '
+                f'and {len(elsewhere)} files of that name sit outside photo library folders')
+    return None
+
+
 @artifact_processor
 def icloudReturnsphotolibrary(context):
-    media_lookup = {os.path.basename(str(f)): str(f) for f in context.get_files_found()}
+    files_found = [str(path) for path in context.get_files_found()]
+    by_name = {}
+    for path in files_found:
+        by_name.setdefault(os.path.basename(_normal(path)), {})[_normal(path)] = path
+    record_folders = {os.path.dirname(normal) for normal in by_name.get('Metadata.txt', {})}
 
     data_list = []
     source_path = ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
+    for file_found in files_found:
         if os.path.basename(file_found) != 'Metadata.txt':
             continue
         source_path = file_found
@@ -117,10 +149,10 @@ def icloudReturnsphotolibrary(context):
             is_expunged = fields.get('isExpunged')
 
             latitude = longitude = exifdata = ''
-            media_path = media_lookup.get(filename)
+            media_path = _media_path(by_name, record_folders, filename, file_found)
             # check_in_media attaches a HEIC as a JPEG or PNG copy the report can show, or as
             # itself when it cannot be decoded.
-            media_ref = check_in_media(filename, filename)
+            media_ref = check_in_media(media_path, filename) if media_path else None
             if filename.upper().endswith('HEIC') and media_path:
                 latitude, longitude, exifdata = _exif_summary(media_path)
 

@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "export is not shown to state.",
         "author": "@C_Peter",
         "creation_date": "2026-06-01",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
         "notes": "Outgoing, Sender and Receiver depend on treating the first listed participant as "
@@ -14,7 +14,10 @@ __artifacts_v2__ = {
                  "confirm direction against the participants list. Attachment File shows the first "
                  "media item of a message that resolves to a file in the export. Attachment URIs (as "
                  "stored) lists the uri value of every media item of the message, one per line, in "
-                 "stored order, including items the export marks as not downloaded.",
+                 "stored order, including items the export marks as not downloaded. A uri is "
+                 "looked up from the folder of the message's JSON file upward, nearest first. If "
+                 "no folder there holds it, a file elsewhere is used only when it is the one file "
+                 "ending in that uri and the folder the uri starts from holds no JSON file.",
         "paths": ('*/*.json','*/media/*',),
         "output_types": "standard",
         'artifact_icon': 'message',
@@ -36,13 +39,53 @@ __artifacts_v2__ = {
 import os
 import datetime
 import json
+import posixpath
 from scripts.ilapfuncs import artifact_processor, \
-    check_in_media
+    check_in_media, logfunc
+
+
+def _normal(path):
+    return str(path).replace('\\', '/')
+
+
+def _media_path(by_name, json_folders, uri, json_file):
+    """The found file uri names for this JSON file, or None.
+
+    Two exports in one input can hold the same uri. The file under the nearest folder
+    above the JSON file wins. Failing that, a file elsewhere is used only when it is the
+    one file whose path ends in the uri and the folder the uri starts from holds no JSON
+    file, since a folder with one belongs to another export.
+    """
+    relative = posixpath.normpath(_normal(uri)).lstrip('/')
+    named = by_name.get(posixpath.basename(relative), {})
+    folder = posixpath.dirname(_normal(json_file))
+    while folder:
+        match = named.get(posixpath.join(folder, relative))
+        if match:
+            return match
+        parent = posixpath.dirname(folder)
+        if parent == folder:
+            break
+        folder = parent
+    elsewhere = [path for normal, path in named.items() if normal.endswith('/' + relative)]
+    if len(elsewhere) == 1:
+        start = _normal(elsewhere[0])[:-len(relative) - 1]
+        if not any(folder == start or folder.startswith(start + '/') for folder in json_folders):
+            return elsewhere[0]
+    if elsewhere:
+        logfunc(f'No media taken for "{uri}": it is not under the JSON file\'s folders, '
+                f'and {len(elsewhere)} files end in it')
+    return None
 
 @artifact_processor
 def get_fb_messages(context):
     """Extracts chat messages from a Facebook Messenger JSON export"""
-    files_found = context.get_files_found()
+    files_found = [str(path) for path in context.get_files_found()]
+    by_name = {}
+    for path in files_found:
+        by_name.setdefault(posixpath.basename(_normal(path)), {})[_normal(path)] = path
+    json_folders = {posixpath.dirname(_normal(path)) for path in files_found
+                    if path.endswith('.json')}
     data_list = []
     source_paths = set()
     for file_found in files_found:
@@ -89,7 +132,8 @@ def get_fb_messages(context):
                         continue
                     media_uris.append(fpath)
                     if attach_file is None and "Failed to download media" not in fpath:
-                        attach_file = check_in_media(fpath, fpath)
+                        media_path = _media_path(by_name, json_folders, fpath, file_found)
+                        attach_file = check_in_media(media_path, fpath) if media_path else None
                 if sender_name == owner:
                     out = 1
                     receiver = without_owner
