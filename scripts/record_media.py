@@ -34,7 +34,8 @@ def _parts(folder):
 
 
 def _folder(path):
-    return posixpath.dirname(_evidence_path(path).replace('\\', '/'))
+    # normpath folds "." and "x/.." parts, so two spellings of one folder match.
+    return posixpath.dirname(posixpath.normpath(_evidence_path(path).replace('\\', '/')))
 
 
 def _common(parts_a, parts_b):
