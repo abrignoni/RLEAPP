@@ -51,6 +51,16 @@ class SnapIPdColumnsTest(unittest.TestCase):
         self.assertEqual(str(by_ip['10.0.0.1']['Timestamp']), '2021-08-19 12:00:00+00:00')
         self.assertEqual(by_ip['10.0.0.2']['Timestamp'], 'Wed Aug 19 12:00:00 PDT 2021')
 
+    def test_both_spellings_in_one_section(self):
+        text = ('"Legend"\n"=========="\n"ip","first seen time","first_seen_time"\n'
+                '"10.0.0.5","2026-04-15 08:06:00 UTC",""\n'
+                '"10.0.0.6","2026-04-15 08:06:00 UTC","2026-04-16 09:07:00 UTC"\n')
+        names, rows = _run(text)
+        self.assertEqual(names.count('First Seen Time'), 1)
+        by_ip = {row['IP']: row for row in rows}
+        self.assertEqual(str(by_ip['10.0.0.5']['First Seen Time']), '2026-04-15 08:06:00+00:00')
+        self.assertEqual(str(by_ip['10.0.0.6']['First Seen Time']), '2026-04-16 09:07:00+00:00')
+
 
 if __name__ == '__main__':
     unittest.main()

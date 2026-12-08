@@ -120,7 +120,7 @@ def snapIPd(context):
                 for name, cell in zip(keys, raw):
                     if cell.strip() or name not in values:
                         values[name] = cell
-                for name in keys:
+                for name in values:
                     if _is_time_field(name) and values.get(name):
                         values[name] = _snap_ts(values[name])
                 records.append(values)
