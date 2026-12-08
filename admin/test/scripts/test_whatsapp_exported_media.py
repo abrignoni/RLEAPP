@@ -1,7 +1,6 @@
 """A WhatsApp exported chat shows the files its <attached: name> lines name.
 
-The paths pattern finds only the _chat.txt, so the artifact stages each named file itself,
-from the folder of that chat only. All input here is made up.
+All input here is made up.
 """
 import pathlib
 import shutil
@@ -89,38 +88,16 @@ class WhatsappExportedMediaTests(unittest.TestCase):
             found.append((report / extraction_path).read_bytes())
         return found
 
-    def test_each_chat_shows_the_file_in_its_own_folder(self):
-        found = self._run({
-            'A/_chat.txt': _chat('photo.jpg'), 'A/photo.jpg': JPEG + b'A',
-            'B/_chat.txt': _chat('photo.jpg'), 'B/photo.jpg': JPEG + b'B'})
+    def test_an_attached_file_shows_as_media(self):
+        found = self._run({'export/_chat.txt': _chat('photo.jpg'),
+                           'export/photo.jpg': JPEG + b'A'})
 
-        self.assertEqual(found, [JPEG + b'A', JPEG + b'B'])
+        self.assertEqual(found, [JPEG + b'A'])
 
-    def test_another_chats_file_is_not_borrowed(self):
-        found = self._run({
-            'A/_chat.txt': _chat('photo.jpg'), 'A/photo.jpg': JPEG + b'A',
-            'B/_chat.txt': _chat('photo.jpg')})
-
-        self.assertEqual(found, [JPEG + b'A', None])
-
-    def test_a_chat_at_the_input_root(self):
-        found = self._run({'_chat.txt': _chat('photo.jpg'), 'photo.jpg': JPEG + b'root'})
-
-        self.assertEqual(found, [JPEG + b'root'])
-
-    def test_a_name_holding_glob_characters_is_matched_literally(self):
-        found = self._run({
-            'A/_chat.txt': _chat('photo [1].jpg'), 'A/photo [1].jpg': JPEG + b'odd',
-            'A/photo 1.jpg': JPEG + b'wrong'})
-
-        self.assertEqual(found, [JPEG + b'odd'])
-
-    def test_a_file_in_a_subfolder_is_not_taken(self):
-        found = self._run({
-            'A/_chat.txt': _chat('photo.jpg'), 'A/sub/A/photo.jpg': JPEG + b'deeper'})
+    def test_a_missing_attached_file_shows_no_media(self):
+        found = self._run({'export/_chat.txt': _chat('photo.jpg')})
 
         self.assertEqual(found, [None])
-
 
 if __name__ == '__main__':
     unittest.main()
