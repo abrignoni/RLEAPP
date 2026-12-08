@@ -7,7 +7,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "Media is taken from the folders above the JSON file that names it. Failing that, a single file elsewhere in the input with the same path is used, if its folder holds none of the JSON files read here.",
+        "notes": "Media is looked up by the path the record names, under the folder of the JSON file and then each folder above it. If it is not there, a file elsewhere is used only when it is the one file found with that path and the folder the path starts from holds none of the JSON files this artifact reads. Such a file is not shown to belong to the record's archive.",
         "paths": ('*/content/stories.json', '*/media/stories/*'),
         "output_types": "standard",
         "artifact_icon": "brand-instagram",
@@ -40,7 +40,9 @@ def instagramStories(context):
                 timestamp = x.get('creation_timestamp', '')
                 timestamp = convert_unix_ts_to_utc(timestamp) if timestamp else ''
                 media_path = archive_media.find(uri, file_found) if uri else None
-                media_ref = check_in_media(media_path, title) if media_path else None
+                media_ref = check_in_media(
+                    media_path, title,
+                    force_extension=os.path.splitext(uri)[1]) if media_path else None
                 data_list.append((timestamp, title, media_ref, context.get_relative_path(file_found)))
 
     data_headers = (('Timestamp', 'datetime'), 'Title', ('Media', 'media'), 'Source File')

@@ -8,7 +8,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
         "notes": "Only message_1.json of each thread folder is read; check the folder for "
-                 "further message_N.json files. Media is taken from the folders above the JSON file that names it. Failing that, a single file elsewhere in the input with the same path is used, if its folder holds none of the JSON files read here.",
+                 "further message_N.json files. Media is looked up by the path the record names, under the folder of the JSON file and then each folder above it. If it is not there, a file elsewhere is used only when it is the one file found with that path and the folder the path starts from holds none of the JSON files this artifact reads. Such a file is not shown to belong to the record's archive.",
         "paths": ('*/messages/message_requests/*'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",
@@ -132,5 +132,5 @@ def instagramMessageReq(context):
                 
                 data_list.append((timestamp, title, names, sender_name, content, media_items, agregator_reac, is_unsent, msg_type, thread_type, is_still_participant, context.get_relative_path(file_found)))
     
-    data_headers = (('Timestamp', 'datetime'), 'Party Account Name', 'Participants', 'Sender Account Name', 'Content', ('Media','media'), 'Reactions', 'Is Unsent', 'Type', 'Thread Type', 'Is Still Participant','Source File')
+    data_headers = (('Timestamp', 'datetime'), 'Thread Title', 'Participants', 'Sender', 'Content', ('Media','media'), 'Reactions', 'Is Unsent', 'Type', 'Thread Type', 'Is Still Participant','Source File')
     return data_headers, data_list, '\n'.join(sorted(source_paths))

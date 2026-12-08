@@ -50,7 +50,7 @@ CASES = {
         'personal_information/personal_information.json',
         {'profile_user': [{'media_map_data': {'Profile Photo': {
             'uri': PHOTO, 'title': 't', 'creation_timestamp': TIME}}}]},
-        PHOTO, 'URI'),
+        PHOTO, 'Media'),
     'instagramMessages': (
         'messages/inbox/thread_1/message_1.json', _message(INBOX), INBOX, 'Media'),
     'instagramMessageReq': (
@@ -126,6 +126,7 @@ class InstagramMediaPerArchiveTests(unittest.TestCase):
                 extraction_path = lavafuncs.lava_db.execute(
                     'SELECT extraction_path FROM _lava_media_info WHERE media_ref_id = ?',
                     (ref,)).fetchone()[0]
+                self.assertEqual(pathlib.Path(extraction_path).suffix, '.jpg')
                 content.append((report / extraction_path).read_bytes())
             found[row[names.index('Source File')]] = content
         return found
@@ -186,6 +187,30 @@ class InstagramMediaPerArchiveTests(unittest.TestCase):
                 })
 
                 self.assertEqual(found, {f'part1/{record_file}': []})
+
+    def test_one_of_two_files_elsewhere_is_not_picked(self):
+        for artifact, (_, _, uri, _) in CASES.items():
+            record_file, record = self._record(artifact)
+            with self.subTest(artifact=artifact):
+                found = self._run(artifact, {
+                    f'A/{record_file}': record,
+                    f'A/{uri}': JPEG + b'A',
+                    f'B/{record_file}': record,
+                    f'part/{uri}': JPEG + b'part',
+                })
+
+                self.assertEqual(found, {f'A/{record_file}': [JPEG + b'A'],
+                                         f'B/{record_file}': []})
+
+    def test_a_skipped_facebook_thread_does_not_rule_out_its_folder(self):
+        record_file, record = self._record('instagramMessages')
+        found = self._run('instagramMessages', {
+            f'part1/{record_file}': record,
+            f'part2/{INBOX}': JPEG + b'part2',
+            'part2/your_facebook_activity/messages/inbox/thread_2/message_1.json': record,
+        })
+
+        self.assertEqual(found, {f'part1/{record_file}': [JPEG + b'part2']})
 
 
 if __name__ == '__main__':

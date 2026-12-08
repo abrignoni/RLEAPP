@@ -30,8 +30,8 @@ class ArchiveMedia:
         """Return the found file for uri as recorded in record_path, or None.
 
         The file under the nearest folder above record_path wins. Failing that, a file
-        elsewhere is used when it is the only one with that path and the folder it sits
-        in holds none of the record files.
+        elsewhere is used when it is the only one found with that path and the folder
+        the path starts from holds none of the record files.
         """
         named = self.by_name.get(posixpath.basename(uri), {})
         folder = posixpath.dirname(_normal(record_path))
@@ -45,11 +45,10 @@ class ArchiveMedia:
             folder = parent
 
         suffix = '/' + uri
-        elsewhere = [
-            path for normal, path in named.items()
-            if normal.endswith(suffix) and not any(
-                record.startswith(normal[:-len(uri)]) for record in self.record_paths)]
+        elsewhere = [normal for normal in named if normal.endswith(suffix)]
         if len(elsewhere) == 1:
-            return elsewhere[0]
-        logfunc(f'No media file for "{uri}" in the archive of its record')
+            start = elsewhere[0][:-len(uri)]
+            if not any(record.startswith(start) for record in self.record_paths):
+                return named[elsewhere[0]]
+        logfunc(f'No media file taken for "{uri}"')
         return None

@@ -7,7 +7,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "Media is taken from the folders above the JSON file that names it. Failing that, a single file elsewhere in the input with the same path is used, if its folder holds none of the JSON files read here.",
+        "notes": "Media is looked up by the path the record names, under the folder of the JSON file and then each folder above it. If it is not there, a file elsewhere is used only when it is the one file found with that path and the folder the path starts from holds none of the JSON files this artifact reads. Such a file is not shown to belong to the record's archive.",
         "paths": ('*/*_information/personal_information.json', '*/media/other/*.jpg'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",
@@ -65,7 +65,7 @@ def instagramPersinfo(context):
                                     data_list.append((timestamp, a, value, '', href,
                                                       context.get_relative_path(file_found)))
                                                    
-    data_headers = (('Timestamp', 'datetime'), 'Key', 'Value', ('URI','media'), 'HREF', 'Source File')
+    data_headers = (('Timestamp', 'datetime'), 'Key', 'Value', ('Media', 'media'), 'HREF', 'Source File')
     #('HREF/URI','media'))
     source_files = "\n".join(context.get_relative_path(s) for s in dict.fromkeys(sources))
     return data_headers, data_list, source_files

@@ -8,7 +8,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
         "notes": "Only message_1.json of each thread folder is read; check the folder for "
-                 "further message_N.json files. Media is taken from the folders above the JSON file that names it. Failing that, a single file elsewhere in the input with the same path is used, if its folder holds none of the JSON files read here.",
+                 "further message_N.json files. Media is looked up by the path the record names, under the folder of the JSON file and then each folder above it. If it is not there, a file elsewhere is used only when it is the one file found with that path and the folder the path starts from holds none of the JSON files this artifact reads. Such a file is not shown to belong to the record's archive.",
         "paths": ('*/messages/inbox/*'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",
@@ -29,7 +29,8 @@ def instagramMessages(context):
     data_list = []
     source_paths = set()
     archive_media = ArchiveMedia(files_found, [
-        path for path in files_found if os.path.basename(str(path)).startswith('message_1.json')])
+        path for path in files_found if os.path.basename(str(path)).startswith('message_1.json')
+        and 'your_facebook_activity' not in str(path).replace('\\', '/')])
     for file_found in files_found:
         file_found = str(file_found)
 
