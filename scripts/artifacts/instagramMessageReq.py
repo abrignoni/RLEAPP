@@ -4,11 +4,11 @@ __artifacts_v2__ = {
         "description": "Parses Instagram message requests from each thread's message_1.json in an Instagram data archive",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-08-30",
-        "last_update_date": "2025-07-03",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
         "notes": "Only message_1.json of each thread folder is read; check the folder for "
-                 "further message_N.json files.",
+                 "further message_N.json files. Media is looked up by the path the record names, in the folders from the JSON file up to its archive folder (the one above content, messages or the personal information folder, and above any your_..._activity folder) and no higher. If it is not there, a file elsewhere is used only when it is the one file found with that path and the folder the path starts from holds none of the JSON files this artifact reads. Such a file is not shown to belong to the record's archive.",
         "paths": ('*/messages/message_requests/*'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",
@@ -21,12 +21,15 @@ import json
 
 from scripts.ilapfuncs import artifact_processor, utf8_in_extended_ascii, check_in_media, convert_unix_ts_to_utc
 from scripts.html_safe import esc
+from scripts.instagram_media import ArchiveMedia
 
 @artifact_processor
 def instagramMessageReq(context):
     files_found = context.get_files_found()
     data_list = []
     source_paths = set()
+    archive_media = ArchiveMedia(files_found, [
+        path for path in files_found if os.path.basename(str(path)).startswith('message_1.json')])
     for file_found in files_found:
         file_found = str(file_found)
 
@@ -111,8 +114,9 @@ def instagramMessageReq(context):
                 if photos:
                     for pics in photos:
                         uri = pics.get('uri', '')
-                        if uri:
-                            ref = check_in_media(uri, os.path.basename(uri))
+                        media_path = archive_media.find(uri, file_found) if uri else None
+                        if media_path:
+                            ref = check_in_media(media_path, os.path.basename(uri))
                             if ref:
                                 media_items.append(ref)
                 
@@ -120,12 +124,13 @@ def instagramMessageReq(context):
                 if videos:
                     for vids in videos:
                         uri = vids.get('uri', '')
-                        if uri:
-                            ref = check_in_media(uri, os.path.basename(uri))
+                        media_path = archive_media.find(uri, file_found) if uri else None
+                        if media_path:
+                            ref = check_in_media(media_path, os.path.basename(uri))
                             if ref:
                                 media_items.append(ref)
                 
                 data_list.append((timestamp, title, names, sender_name, content, media_items, agregator_reac, is_unsent, msg_type, thread_type, is_still_participant, context.get_relative_path(file_found)))
     
-    data_headers = (('Timestamp', 'datetime'), 'Party Account Name', 'Participants', 'Sender Account Name', 'Content', ('Media','media'), 'Reactions', 'Is Unsent', 'Type', 'Thread Type', 'Is Still Participant','Source File')
+    data_headers = (('Timestamp', 'datetime'), 'Thread Title', 'Participants', 'Sender', 'Content', ('Media','media'), 'Reactions', 'Is Unsent', 'Type', 'Thread Type', 'Is Still Participant','Source File')
     return data_headers, data_list, '\n'.join(sorted(source_paths))
