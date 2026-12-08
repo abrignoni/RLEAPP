@@ -11,13 +11,29 @@ files given to its own folder.
 """
 import posixpath
 
+from scripts.context import Context
+
+
+def _evidence_path(path):
+    """Where the file sits in the evidence, as the seeker recorded it, else path.
+
+    A staged copy's folder can join folders the evidence keeps apart (a name with a
+    character the examiner's file system cannot hold is copied under another name), so
+    folders are compared by the evidence path.
+    """
+    try:
+        info = Context.get_seeker().file_infos.get(str(path))
+    except (AttributeError, ValueError):
+        info = None
+    return info.source_path if info and info.source_path else str(path)
+
 
 def _parts(folder):
     return [part for part in folder.split('/') if part]
 
 
 def _folder(path):
-    return posixpath.dirname(str(path).replace('\\', '/'))
+    return posixpath.dirname(_evidence_path(path).replace('\\', '/'))
 
 
 def _common(parts_a, parts_b):

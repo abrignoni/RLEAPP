@@ -8,7 +8,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Snapchat",
-        "notes": "Each media file belongs to the deepest folder holding a CSV file of the return that holds it, or, when no such folder holds it, to the one such folder sharing the most leading folders with it (a tie gives it to none). A record shows only media of its own CSV's folder, the first match by media id.",
+        "notes": "Each media file belongs to the deepest folder holding a Snapchat return CSV (one of the five these artifacts read) that holds it, or, when no such folder holds it, to the one such folder sharing the most leading folders with it (a tie gives it to none). A record shows only media of its own CSV's folder, the first match by media id.",
         "paths": ('*/ai_conversations.csv', '*/*.*'),
         "output_types": "standard",
         "artifact_icon": "message-circle",

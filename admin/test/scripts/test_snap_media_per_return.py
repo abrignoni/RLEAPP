@@ -11,13 +11,14 @@ import sys
 import tempfile
 import types
 import unittest
+import zipfile
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
 
 from scripts import lavafuncs  # pylint: disable=wrong-import-position
 from scripts.context import Context  # pylint: disable=wrong-import-position
-from scripts.search_files import FileSeekerDir  # pylint: disable=wrong-import-position
+from scripts.search_files import FileSeekerDir, FileSeekerZip  # pylint: disable=wrong-import-position
 
 JPEG = b'\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00' + b'\x00' * 64
 V4 = 'image~media_v4~2026-01-01~a~b~saved~b~ABC~v4.jpg'
@@ -57,7 +58,7 @@ class SnapMediaPerReturnTests(unittest.TestCase):
         Context.clear()
         Context.set_output_params(None)
 
-    def _run(self, artifact, files):
+    def _run(self, artifact, files, as_zip=False):
         """Return ({Source File: [media bytes]}, source path) for one run over files."""
         self._close()
         self.run_number += 1
@@ -69,10 +70,16 @@ class SnapMediaPerReturnTests(unittest.TestCase):
         html_media = report / '_HTML' / 'media'
         for folder in (source, data_folder, media_folder, html_media):
             folder.mkdir(parents=True)
-        for rel_path, content in files.items():
-            path = source / rel_path
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(content)
+        if as_zip:
+            archive = root / 'input.zip'
+            with zipfile.ZipFile(archive, 'w') as zipped:
+                for rel_path, content in files.items():
+                    zipped.writestr(rel_path, content)
+        else:
+            for rel_path, content in files.items():
+                path = source / rel_path
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
 
         module = importlib.import_module(f'scripts.artifacts.{artifact}')
         lavafuncs.initialize_lava(str(report), str(report), 'fs')
@@ -82,7 +89,8 @@ class SnapMediaPerReturnTests(unittest.TestCase):
             data_folder=str(data_folder), output_folder_base=str(report)))
         Context.set_module_name(artifact)
         Context.set_artifact_name(artifact)
-        seeker = FileSeekerDir(str(source), str(data_folder))
+        seeker = (FileSeekerZip(str(archive), str(data_folder)) if as_zip
+                  else FileSeekerDir(str(source), str(data_folder)))
         Context.set_seeker(seeker)
         patterns = module.__artifacts_v2__[artifact]['paths']
         found = []
@@ -165,6 +173,24 @@ class SnapMediaPerReturnTests(unittest.TestCase):
                     f'B/csv/{other}': _csv('x'), 'B/media/m1.jpg': JPEG + b'B'})
 
                 self.assertEqual(found, {f'A/csv/{record}': []})
+
+    def test_another_csv_above_the_return_does_not_claim_its_media(self):
+        for artifact, record in CASES.items():
+            with self.subTest(artifact=artifact):
+                found, _ = self._run(artifact, {
+                    'manifest.csv': b'"a","b"\n"1","2"\n',
+                    f'R/csv/{record}': _csv('m1'), 'R/media/m1.jpg': JPEG + b'R'})
+
+                self.assertEqual(found, {f'R/csv/{record}': [JPEG + b'R']})
+
+    def test_folders_joined_by_the_copy_stay_apart(self):
+        # 'A:B' cannot be a folder name on every system, so its copy can share a folder
+        # with 'A_B'; the two are still different folders in the evidence.
+        found, _ = self._run('snapConvN', {
+            'A:B/conversations.csv': _csv('m1'),
+            'A_B/memories.csv': _csv('x'), 'A_B/m1.jpg': JPEG + b'B'}, as_zip=True)
+
+        self.assertEqual(list(found.values()), [[]])
 
     def test_media_in_a_folder_of_its_own_is_still_found(self):
         for artifact, record in CASES.items():
