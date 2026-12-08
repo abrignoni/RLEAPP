@@ -147,7 +147,7 @@ __artifacts_v2__ = {
                        "return ('BTID of the Roblox user' CSV).",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Roblox",
         "notes": "created/updated are shown exactly as delivered. Their column names carry "
@@ -608,13 +608,13 @@ def robloxReturnBTID(context):
         for row in _dict_rows(file_found):
             data_list.append((
                 row.get('created', ''),
+                row.get('updated', ''),
                 row.get('accountid', ''),
                 row.get('browsertrackerid', ''),
-                row.get('updated', ''),
             ))
 
-    data_headers = ('Created (as stored)', 'Account ID', 'Browser Tracker ID',
-                    'Updated (as stored)')
+    data_headers = ('Created (as stored)', 'Updated (as stored)', 'Account ID',
+                    'Browser Tracker ID')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 

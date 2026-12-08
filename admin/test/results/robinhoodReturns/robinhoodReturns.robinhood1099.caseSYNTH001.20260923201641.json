@@ -23,10 +23,10 @@
   },
   "headers": [
     "SALE DATE",
+    "DATE ACQUIRED",
     "1099-B",
     "ACCOUNT NUMBER",
     "TAX YEAR",
-    "DATE ACQUIRED",
     "DESCRIPTION",
     "SHARES",
     "COST BASIS",
@@ -62,10 +62,10 @@
   "data": [
     [
       "20240821",
+      "",
       "1099-B",
       "SYNTH00001C",
       "2024",
-      "",
       "Bitcoin",
       "0.1",
       "0",
@@ -100,10 +100,10 @@
     ],
     [
       "20241215",
+      "20241002",
       "1099-B",
       "SYNTH00001C",
       "2024",
-      "20241002",
       "Ethereum",
       "0.02",
       "0",

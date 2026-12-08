@@ -23,8 +23,8 @@
   },
   "headers": [
     "Create Time",
-    "Heading ID",
     "Update Time",
+    "Heading ID",
     "Rule ID",
     "API Name",
     "Trade IP",
@@ -36,8 +36,8 @@
   "data": [
     [
       "2021-03-04 05:06:07",
-      "90000001",
       "2021-03-05 05:06:07",
+      "90000001",
       "SYNTH-RULE-1",
       "synth-api",
       "192.0.2.10",

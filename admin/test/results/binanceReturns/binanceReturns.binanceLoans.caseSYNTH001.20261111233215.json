@@ -23,10 +23,10 @@
   },
   "headers": [
     "Confirmed Time[UTC]",
-    "Sheet",
     "Deadline[UTC)",
     "Repaid Time[UTC + 8]",
     "Borrowed Time[UTC + 8]",
+    "Sheet",
     "Seq",
     "Order ID",
     "Order Group Id",
@@ -73,10 +73,10 @@
   "data": [
     [
       "2023-12-10 00:00:00",
-      "Loan Order",
       "2023-12-17 00:00:00",
       "",
       "",
+      "Loan Order",
       "1",
       "SYNTH-LOAN-1",
       "",
@@ -122,10 +122,10 @@
     ],
     [
       "",
-      "Repayment History",
       "",
       "2023-12-17 08:00:00",
       "2023-12-10 08:00:00",
+      "Repayment History",
       "1",
       "SYNTH-LOAN-1",
       "SYNTH-GROUP-1",

@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "IP data parsed from a Snapchat law enforcement return (ip_data.csv).",
         "author": "@AlexisBrignoni",
         "creation_date": "2024-06-13",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Snapchat",
         "notes": "",
@@ -80,7 +80,8 @@ def snapIPd(context):
     # Columns are mapped by header name, never by position: newer returns replaced the
     # separate per-source sections with one consolidated table of 20+ columns, and the
     # layout keeps changing. Every section in the file is parsed into the union of the
-    # columns seen; fields Snapchat adds later are appended as they appear.
+    # columns seen. A field not seen before is added in the order it appears, then grouped
+    # with the time fields below if its name ends in 'time' or 'timestamp'.
     field_names = ['timestamp', 'ip', 'first_seen_time', 'last_seen_time']
     records = []
     source_path = ''
@@ -108,6 +109,11 @@ def snapIPd(context):
                         values[name] = _snap_ts(values[name])
                 records.append(values)
 
+    # timestamp stays first. Fields whose name ends in 'time' or 'timestamp' come next, then the
+    # rest. In each group the seeded names come first, then names in the order the file first
+    # shows them.
+    field_names = (field_names[:1] + [name for name in field_names[1:] if _is_time_field(name)]
+                   + [name for name in field_names[1:] if not _is_time_field(name)])
     data_headers = tuple(_column(name) for name in field_names)
     data_list = [[values.get(name, '') for name in field_names] for values in records]
 
