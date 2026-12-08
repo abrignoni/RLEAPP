@@ -166,6 +166,18 @@ class MediaPerExportTests(unittest.TestCase):
         # Rows follow the sorted record paths, and the inner thread sorts first.
         self.assertEqual(found, [[], [JPEG + b'A']])
 
+    def test_a_uri_cannot_climb_into_an_outer_export(self):
+        record_file, record, beside, _, _ = CASES['get_fb_messages']
+        climbing = json.dumps({'participants': ['n', 'o'], 'threadName': 't', 'messages': [{
+            'senderName': 'o', 'timestamp': 1600000000000,
+            'media': [{'uri': '../../media/one.jpg'}]}]}).encode()
+        found = self._run('get_fb_messages', {
+            f'A/{record_file}': record, f'A/{beside}': JPEG + b'A',
+            f'A/messenger/B/{record_file}': climbing})
+
+        # Rows follow the sorted record paths, and the inner thread sorts first.
+        self.assertEqual(found, [[], [JPEG + b'A']])
+
     def test_a_uri_that_climbs_to_a_parent_folder_is_found(self):
         thread = json.dumps({'participants': ['n', 'o'], 'threadName': 't', 'messages': [{
             'senderName': 'o', 'timestamp': 1600000000000,

@@ -81,14 +81,24 @@ def _media_path(by_name, thread_folders, uri, json_file):
     file elsewhere is used only when it is the one file whose path ends in the uri and
     no folder at or under the one the uri starts from holds a Messenger JSON file.
     """
-    uri = _normal(uri).lstrip('/')
+    uri = posixpath.normpath(_normal(uri).lstrip('/'))
     folder = posixpath.dirname(_normal(json_file))
+    # Leading ../ steps climb like the walk does, so they stop at the same boundary.
+    parts = uri.split('/')
+    while parts and parts[0] == '..':
+        parts.pop(0)
+        parent = posixpath.dirname(folder)
+        if parent == folder or parent in thread_folders:
+            folder = ''
+            break
+        folder = parent
+    uri = '/'.join(part for part in parts if part != '.')
     first = True
-    while folder:
+    while folder and uri:
         if not first and folder in thread_folders:
             break
         first = False
-        wanted = posixpath.normpath(posixpath.join(folder, uri))
+        wanted = posixpath.join(folder, uri)
         match = by_name.get(posixpath.basename(wanted), {}).get(wanted)
         if match:
             return match
@@ -96,12 +106,9 @@ def _media_path(by_name, thread_folders, uri, json_file):
         if parent == folder:
             break
         folder = parent
-    # A uri that climbs out of its folder cannot be matched by its end, so only the part
-    # after its leading ./ and ../ steps is.
-    parts = posixpath.normpath(uri).split('/')
-    while parts and parts[0] in ('.', '..'):
-        parts.pop(0)
-    relative = '/'.join(parts)
+    # A uri that climbs out of its folder is matched by its end, the part after its
+    # leading ../ steps.
+    relative = uri
     named = by_name.get(posixpath.basename(relative), {}) if relative else {}
     elsewhere = [path for normal, path in named.items() if normal.endswith('/' + relative)]
     if len(elsewhere) == 1:
