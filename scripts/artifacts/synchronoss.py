@@ -7,7 +7,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and do not populate timeline/date filters. Daily CSV SMS/MMS rows. Explicit offsets are converted to UTC; zone-less and unsupported date values remain text.',
+        "notes": 'Mixed time columns use text storage and are not typed as date columns. Daily CSV SMS/MMS rows. Explicit offsets are converted to UTC; zone-less and unsupported date values remain text.',
         "paths": ('*/messages/2*.csv',),
         "output_types": "standard",
         "html_columns": ['Recipients'],
@@ -21,7 +21,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and do not populate timeline/date filters. Daily CSV rows whose Type is call. Explicit offsets are converted to UTC; zone-less and unsupported date values remain text.',
+        "notes": 'Mixed time columns use text storage and are not typed as date columns. Daily CSV rows whose Type is call. Explicit offsets are converted to UTC; zone-less and unsupported date values remain text.',
         "paths": ('*/messages/2*.csv',),
         "output_types": "standard",
         "artifact_icon": "phone",
@@ -34,7 +34,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-07",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": "Mixed time columns use text storage and do not populate timeline/date filters. Media at <LCID>/messages/attachments/mms/in/YYYY-MM-DD/. "
+        "notes": "Mixed time columns use text storage and are not typed as date columns. Media at <LCID>/messages/attachments/mms/in/YYYY-MM-DD/. "
                  "Link Status records how each attachment token that carries a file extension "
                  "resolved. Tokens that start with smil, null or text0, tokens ending .smi, .sml or "
                  ".txt, and tokens with no extension get no row here. 'linked' means a file of "
@@ -65,7 +65,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-07",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": "Mixed time columns use text storage and do not populate timeline/date filters. Media at <LCID>/messages/attachments/mms/out/YYYY-MM-DD/. "
+        "notes": "Mixed time columns use text storage and are not typed as date columns. Media at <LCID>/messages/attachments/mms/out/YYYY-MM-DD/. "
                  "Link Status records how each attachment token that carries a file extension "
                  "resolved. Tokens that start with smil, null or text0, tokens ending .smi, .sml or "
                  ".txt, and tokens with no extension get no row here. 'linked' means a file of "
@@ -98,7 +98,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and do not populate timeline/date filters. Files not resolved by the same direction/date-folder and unique-name rules as linked MMS media. Repeating names in other folders remain listed. Date Folder is the folder name, with no upload meaning inferred.',
+        "notes": 'Files not resolved by the same direction/date-folder and unique-name rules as linked MMS media. Repeating names in other folders remain listed. Date Folder is the folder name, with no upload meaning inferred.',
         "paths": (
             '*/messages/2*.csv',
             '*/messages/attachments/mms/in/*/*',
@@ -115,7 +115,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and do not populate timeline/date filters. One row per phone number; contacts with no number receive one row. created and deleted are stored fields. Explicit offsets convert to UTC; zone-less and numeric values remain text because their time basis is not established.',
+        "notes": 'Mixed time columns use text storage and are not typed as date columns. One row per phone number; contacts with no number receive one row. created and deleted are stored fields. Explicit offsets convert to UTC; zone-less and numeric values remain text because their time basis is not established.',
         "paths": ('*contacts_*.txt',),
         "output_types": "standard",
         "artifact_icon": "users",
@@ -128,7 +128,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "openpyxl",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and do not populate timeline/date filters. CSV/workbook rows selected by a 64-character hexadecimal checksum parameter, with no hash algorithm or upload meaning inferred. Explicit offsets convert to UTC; zone-less values remain text. The first IP and subsequent IPs are split by position; their roles are not established.',
+        "notes": 'Mixed time columns use text storage and are not typed as date columns. CSV/workbook rows selected by a 64-character hexadecimal checksum parameter, with no hash algorithm or upload meaning inferred. Explicit offsets convert to UTC; zone-less values remain text. The first IP and subsequent IPs are split by position; their roles are not established.',
         "paths": ('*[Dd][Vv]*[Aa]ccess*[Ll]ogs*.csv', '*.xlsx'),
         "output_types": "standard",
         "artifact_icon": "upload",
@@ -141,7 +141,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "openpyxl",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and do not populate timeline/date filters. CSV/workbook rows without the selected checksum parameter. Operation is the first querystring key; no sync event meaning is inferred. Explicit offsets convert to UTC; zone-less values remain text.',
+        "notes": 'Mixed time columns use text storage and are not typed as date columns. CSV/workbook rows without the selected checksum parameter. Operation is the first querystring key; no sync event meaning is inferred. Explicit offsets convert to UTC; zone-less values remain text.',
         "paths": ('*[Dd][Vv]*[Aa]ccess*[Ll]ogs*.csv', '*.xlsx'),
         "output_types": "standard",
         "artifact_icon": "refresh",
@@ -157,7 +157,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "openpyxl",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and do not populate timeline/date filters. Each matching filename is hashed as a standalone file and joined to log rows by checksum. Hash Verified compares SHA-256 with the filename hash. Comparable explicit-offset times sort chronologically; other values sort as text. The first matched row is shown, without claiming it is the earliest upload. No reporting to NCMEC is inferred.',
+        "notes": 'Mixed time columns use text storage and are not typed as date columns. Each matching filename is hashed as a standalone file and joined to log rows by checksum. Hash Verified compares SHA-256 with the filename hash. Comparable explicit-offset times sort chronologically; other values sort as text. The first matched row is shown, without claiming it is the earliest upload. No reporting to NCMEC is inferred.',
         "paths": (
             '*[Qq]uarantined*.zip_file_*',
             '*[Dd][Vv]*[Aa]ccess*[Ll]ogs*.csv',
@@ -174,7 +174,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and do not populate timeline/date filters. Files under VZMOBILE date/device folders are listed. Date Folder is the folder name, with no upload meaning inferred.',
+        "notes": 'Files under VZMOBILE date/device folders are listed. Date Folder is the folder name, with no upload meaning inferred.',
         "paths": ('*/VZMOBILE/*/*/**',),
         "output_types": "standard",
         "artifact_icon": "device-mobile",

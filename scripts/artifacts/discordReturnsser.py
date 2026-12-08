@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "Discord",
         "notes": "",
         "paths": ('*/servers/*.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "html_columns": ["Channels"],
         "artifact_icon": "server",
     }

@@ -14,7 +14,7 @@ __artifacts_v2__ = {
                  "The HTML report shows it as source text with the markup escaped and does not render "
                  "it. LAVA and the TSV export hold the same text without HTML escaping.",
         "paths": ('*/*MyActivity.MyActivity_*/My Activity/Image Search/MyActivity.html',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "multiline_columns": ["Image Search Activity"],
         "artifact_icon": "photo",
     }

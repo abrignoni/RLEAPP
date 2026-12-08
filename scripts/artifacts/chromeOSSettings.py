@@ -23,7 +23,7 @@ __artifacts_v2__ = {
         "category": "Google",
         "notes": "Gender Value (as stored) returns the decoded preference JSON's gender value without enum interpretation. Missing gender and explicit null both return None and are not distinguished. User Birth Year retains the decoded birth_year value, with an empty-string default only when the key is absent; no event timestamp is inferred. Files named OS Settings.json are read in supplied order, preserving preference order and repeated inputs. The report-level source names the last eligible file, including one that produces no rows; it does not associate individual rows with a file. Original artifact contributions: @upintheairsheep & @KevinPagano3.",
         "paths": ('*/Chrome/OS Settings.json'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
     }
 }

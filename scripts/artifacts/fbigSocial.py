@@ -43,7 +43,7 @@ __artifacts_v2__ = {
                  "Per the provider's embedded definition the section lists the accounts awaiting approval to follow the account holder. No time column is reported. Every text field of a record in this section is reported as a Requester row; whether the provider's section can carry a time field is not established here. "
                  "Requester is reported as stored, 'username (Instagram: numeric id) [display name]' on the tested return, and its three parts are also split into their own columns.",
         "paths": ('*/records.html', '*/preservation*.html'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user-plus",
     },
     "fbigSearches": {

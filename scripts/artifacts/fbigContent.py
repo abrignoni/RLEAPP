@@ -57,7 +57,7 @@ __artifacts_v2__ = {
         "notes": "One row per snapshot file (records.html and every preservation_N.html) whose Profile Picture section names a linked media file; per the provider's embedded definition it is the profile image at the time of production. "
                  "A snapshot whose section holds 'No responsive records' produces no row here: on the private return this was built against, a snapshot had no profile picture while the other snapshots carried the same file; no sample data is recorded for it.",
         "paths": ('*/records.html', '*/preservation*.html', '*/linked_media/*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user-circle",
     },
     "fbigComments": {

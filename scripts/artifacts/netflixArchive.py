@@ -19,6 +19,7 @@ __artifacts_v2__ = {
     "netflixMessagesSent": _meta("Messages Sent By Netflix", ('**/MessagesSentByNetflix.csv',),
                                  "mail"),
 }
+__artifacts_v2__["netflixProfiles"]["last_update_date"] = "2026-12-07"
 
 import csv
 import os
@@ -101,12 +102,12 @@ def netflixProfiles(context):
             for item in reader:
                 if len(item) < 3:
                     continue
-                data_list.append((item[0], item[1], _ts(item[2])))
+                data_list.append((_ts(item[2]), item[0], item[1]))
                 if item[1]:
                     user_list.append((item[1], 'Netflix', 'netflixProfiles', '', None))
     if user_list:
         usergen(context.get_report_folder(), user_list)
-    data_headers = ('Profile_Name', 'Email_Address', ('Profile_Creation_Time', 'datetime'))
+    data_headers = (('Profile_Creation_Time', 'datetime'), 'Profile_Name', 'Email_Address')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 

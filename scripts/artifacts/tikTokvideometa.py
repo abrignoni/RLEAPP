@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "(*- video metadata.xlsx + Video Content/*).",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-09-29",
-        "last_update_date": "2026-06-28",
+        "last_update_date": "2026-12-07",
         "requirements": "openpyxl",
         "category": "TikTok",
         "notes": "Reads the active sheet of each '- video metadata.xlsx' file. The first row is "
@@ -66,12 +66,12 @@ def tikTokvideometa(context):
                 cells = list(row) + ['', '', '']
                 videoid = cells[0]
                 media = check_in_media(str(videoid), str(videoid)) if videoid not in (None, '') else ''
-                data_list.append((media, _to_utc(cells[1]),
+                data_list.append((_to_utc(cells[1]), media,
                                   '' if videoid is None else videoid,
                                   '' if cells[2] is None else cells[2], rel))
         finally:
             wb.close()
 
-    data_headers = (('Media', 'media'), ('Timestamp Upload', 'datetime'), 'Media ID',
+    data_headers = (('Timestamp Upload', 'datetime'), ('Media', 'media'), 'Media ID',
                     'Media Caption', 'Source File')
     return data_headers, data_list, context.get_relative_path(source_path)

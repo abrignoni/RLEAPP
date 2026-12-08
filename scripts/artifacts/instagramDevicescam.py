@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "Meta (Facebook, Instagram, WhatsApp)",
         "notes": "",
         "paths": ('*/device_information/camera_information.json'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "brand-instagram",
     }
 }

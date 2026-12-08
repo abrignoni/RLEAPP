@@ -35,7 +35,7 @@ __artifacts_v2__ = {
                   'recognised header resumes. Other blocks continue the preceding table. This heuristic does not '
                   'establish support for every future layout.'),
         'paths': ('*compliance_report*.csv',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'user',
     },
     'coinbaseCRIdVerification': {
@@ -94,7 +94,7 @@ __artifacts_v2__ = {
                   'recognised header resumes. Other blocks continue the preceding table. This heuristic does not '
                   'establish support for every future layout.'),
         'paths': ('*compliance_report*.csv',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'phone',
     },
     'coinbaseCRPreviousEmails': {
@@ -154,7 +154,7 @@ __artifacts_v2__ = {
                   'recognised header resumes. Other blocks continue the preceding table. This heuristic does not '
                   'establish support for every future layout.'),
         'paths': ('*compliance_report*.csv',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'map-pin',
     },
     'coinbaseCRBankAccounts': {
@@ -180,7 +180,7 @@ __artifacts_v2__ = {
                   'recognised header resumes. Other blocks continue the preceding table. This heuristic does not '
                   'establish support for every future layout.'),
         'paths': ('*compliance_report*.csv',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'dollar-sign',
     },
     'coinbaseCRPaymentMethods': {
@@ -207,7 +207,7 @@ __artifacts_v2__ = {
                   'are kept there too until a recognised header resumes. Other blocks continue the preceding '
                   'table. This heuristic does not establish support for every future layout.'),
         'paths': ('*compliance_report*.csv',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'credit-card',
     },
     'coinbaseCRCryptoAddresses': {
@@ -271,7 +271,7 @@ __artifacts_v2__ = {
                   'continue the preceding table. This heuristic does not establish support for every future '
                   'layout.'),
         'paths': ('*compliance_report*.csv',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'bar-chart-2',
     },
     'coinbaseCRTransactions': {
@@ -429,7 +429,7 @@ __artifacts_v2__ = {
                   'header resumes. Other blocks continue the preceding table. This heuristic does not establish '
                   'support for every future layout.'),
         'paths': ('*compliance_report*.csv',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'file-text',
     },
 }

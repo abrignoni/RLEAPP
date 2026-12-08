@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "Kik",
         "notes": "Located at package/subscriber-data-<username>_<id>.pdf",
         "paths": ('*/package/subscriber-data-*.pdf',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user"
     },
     "kik_subscriber_pics": {
@@ -24,7 +24,7 @@ __artifacts_v2__ = {
                  "are extracted separately and matched by position; confirm each pairing against "
                  "the PDF.",
         "paths": ('*/package/subscriber-data-*.pdf',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "html_columns": ['Profile Pic URL'],
         "artifact_icon": "photo"
     },

@@ -13,7 +13,8 @@ __artifacts_v2__ = {
         "author": "@AlexisBrignoni", "creation_date": "2023-12-11",
         "last_update_date": "2026-06-28", "requirements": "none",
         "category": "Snapchat", "notes": "",
-        "paths": ('*/account.json',), "output_types": "standard", "artifact_icon": "device-mobile",
+        "paths": ('*/account.json',), "output_types": ['html', 'tsv', 'lava'],
+        "artifact_icon": "device-mobile",
     },
     "snapArchiveDeviceHistory": {
         "name": "Snapchat - Device History",

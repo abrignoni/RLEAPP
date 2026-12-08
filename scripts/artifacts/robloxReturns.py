@@ -26,7 +26,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Roblox",
-        "notes": "Mixed time columns use text storage and do not populate timeline/date filters. In the reviewed sample rows arrive grouped by conversation with a fully "
+        "notes": "Timestamp is stored as text and is not typed as a date column. DS is typed as a date. In the reviewed sample rows arrive grouped by conversation with a fully "
                  "empty separator row between groups; empty rows are skipped. Two row "
                  "layouts were observed in the reviewed sample: rows that populate every column, "
                  "and rows that carry only ts, text, conversation_id, user_id and request_user_id. "
@@ -124,7 +124,7 @@ __artifacts_v2__ = {
         "category": "Roblox",
         "notes": "Fields mapped from a private sample.",
         "paths": ('*/Device information of the Roblox user*.csv',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "device-mobile",
     },
     "robloxReturnDeviceIDs": {
@@ -138,7 +138,7 @@ __artifacts_v2__ = {
         "category": "Roblox",
         "notes": "Fields mapped from a private sample.",
         "paths": ('*/Device ID of the Roblox user*.csv',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "device-mobile",
     },
     "robloxReturnBTID": {
@@ -147,7 +147,7 @@ __artifacts_v2__ = {
                        "return ('BTID of the Roblox user' CSV).",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-08-14",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Roblox",
         "notes": "created/updated are shown exactly as delivered. Their column names carry "
@@ -172,7 +172,7 @@ __artifacts_v2__ = {
                  "exactly 'ad_id' is treated as this record type. Fields mapped from a "
                  "private sample.",
         "paths": ('*/*.csv',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "list",
     },
     "robloxReturnUGC": {
@@ -209,7 +209,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Roblox",
-        "notes": "Mixed time columns use text storage and do not populate timeline/date filters. The dump was observed delivered twice, once with bare hash-and-label "
+        "notes": "Mixed time columns use text storage and are not typed as date columns. The dump was observed delivered twice, once with bare hash-and-label "
                  "names (hash-IMAGE, hash-MODEL, hash-PLACE, hash-ANIMATION) and once with "
                  "extensions (.png, .rbxm, .rbxl); duplicate metadata rows are collapsed. "
                  "Two metadata header layouts were observed for the same records in one "
@@ -238,7 +238,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Roblox",
-        "notes": "Mixed time columns use text storage and do not populate timeline/date filters. Field names id, status, type, subject, recipient, tags, via, created_at and "
+        "notes": "Mixed time columns use text storage and are not typed as date columns. Field names id, status, type, subject, recipient, tags, via, created_at and "
                  "updated_at match the published Zendesk Tickets API ticket object "
                  "(https://developer.zendesk.com/api-reference/ticketing/tickets/tickets/, read "
                  "2026-10-03). That published object lists requester as write only and has no "
@@ -262,7 +262,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Roblox",
-        "notes": "Mixed time columns use text storage and do not populate timeline/date filters. Field names id, type, public, via, created_at, plain_body and metadata match the "
+        "notes": "Mixed time columns use text storage and are not typed as date columns. Field names id, type, public, via, created_at, plain_body and metadata match the "
                  "published Zendesk Ticket Comments API comment object "
                  "(https://developer.zendesk.com/api-reference/ticketing/tickets/ticket_comments/, "
                  "read 2026-10-03). The embedded author object is not part of that published "
@@ -292,7 +292,7 @@ __artifacts_v2__ = {
                  "in a private sample.",
         "paths": ('*/Information of the account*.pdf',
                   '*/Block list of the Roblox user*.pdf'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "book",
     },
 }
@@ -607,13 +607,13 @@ def robloxReturnBTID(context):
         source_path = file_found
         for row in _dict_rows(file_found):
             data_list.append((
+                row.get('created', ''),
                 row.get('accountid', ''),
                 row.get('browsertrackerid', ''),
-                row.get('created', ''),
                 row.get('updated', ''),
             ))
 
-    data_headers = ('Account ID', 'Browser Tracker ID', 'Created (as stored)',
+    data_headers = ('Created (as stored)', 'Account ID', 'Browser Tracker ID',
                     'Updated (as stored)')
     return data_headers, data_list, context.get_relative_path(source_path)
 

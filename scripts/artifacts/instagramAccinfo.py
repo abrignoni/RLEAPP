@@ -40,7 +40,7 @@ def instagramAccinfo(context):
                         value = b.get('value', '')
                         timestamp = b.get('timestamp', '')
                         timestamp = convert_unix_ts_to_utc(timestamp) if timestamp else ''
-                        data_list.append((insights_cat, timestamp, value, href, context.get_relative_path(file_found)))
+                        data_list.append((timestamp, insights_cat, value, href, context.get_relative_path(file_found)))
 
-    data_headers = ('Insights Category', ('Timestamp', 'datetime'), 'Value', 'Href', 'Source File')
+    data_headers = (('Timestamp', 'datetime'), 'Insights Category', 'Value', 'Href', 'Source File')
     return data_headers, data_list, '\n'.join(sorted(source_paths))

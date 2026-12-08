@@ -86,7 +86,7 @@ __artifacts_v2__ = {
         'description': 'Rows of a Robinhood 1099 CSV file.',
         'author': '@CyberMike81',
         'creation_date': '2026-09-23',
-        'last_update_date': '2026-09-24',
+        'last_update_date': '2026-12-07',
         'requirements': 'none',
         'category': 'Finance & Crypto',
         'notes': ('Values are as produced. BASIS NOT SHOWN and COST BASIS are reported as produced. How one '
@@ -126,7 +126,7 @@ __artifacts_v2__ = {
                   'inferred from adjacent PDFs or shared folder names; review Source File and the original return '
                   'to establish attribution.'),
         'paths': ('*[Aa]ccount [Mm]aster*.pdf',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'user',
     },
     'robinhoodAccountMasterEditLog': {
@@ -194,7 +194,7 @@ __artifacts_v2__ = {
                   'missing labels. On RHC statements Account is the value printed under RHS ACCOUNT NUMBER, as '
                   'identified by Account Basis.'),
         'paths': ('*_account_statement_*.pdf', '*_rhc_statement_*.pdf'),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'book-open',
     },
     'robinhoodStatementActivity': {
@@ -247,7 +247,7 @@ __artifacts_v2__ = {
                   'reported. Layouts are those of synthetic files and one 2025 production; other production years '
                   'and layouts may differ.'),
         'paths': ('*[Aa]ccount [Mm]aster*.pdf', '*_account_statement_*.pdf', '*_rhc_statement_*.pdf', '*crypto_account_transfers*.csv', '*crypto_account_orders*.csv', '*data_request_ip_timestamps*.csv', '*_1099_*.csv'),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'alert-triangle',
     },
 }
@@ -1283,7 +1283,7 @@ _ORDER_COLUMNS = ("Time Entered", "UUID", "Symbol", "Side", "Quantity", "State",
                   "Entered Price", "Average Price", "Notional")
 _IPLOG_COLUMNS = ("event_date_time", "account_number", "user__secret", "user__username", "device_platform",
                   "user_agent", "client_ip", "geo_ip", "geo_ip_timezone", "geo_ip_city_name", "geo_ip_country_name")
-_1099_COLUMNS = ("1099-B", "ACCOUNT NUMBER", "TAX YEAR", "DATE ACQUIRED", "SALE DATE", "DESCRIPTION", "SHARES",
+_1099_COLUMNS = ("SALE DATE", "1099-B", "ACCOUNT NUMBER", "TAX YEAR", "DATE ACQUIRED", "DESCRIPTION", "SHARES",
                  "COST BASIS", "SALES PRICE", "TERM", "ORDINARY", "FED TAX WITHHELD", "WASH AMT DISALLOWED",
                  "ACCRDMKTDISCOUNT", "FORM8949CODE", "GROSSPROCEEDSINDICATOR", "LOSSNOTALLOWED", "NON COVERED",
                  "BASIS NOT SHOWN", "FORM 1099 NOT REC", "COLLECTIBLE", "QOF", "PROFIT", "UNRELPROFITPREV",

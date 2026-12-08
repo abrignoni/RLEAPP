@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "Discord",
         "notes": "",
         "paths": ('*/relationships_*.csv',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     }
 }

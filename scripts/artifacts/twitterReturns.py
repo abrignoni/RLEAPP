@@ -74,7 +74,7 @@ __artifacts_v2__ = {
         "category": "X (Twitter, Grok)",
         "notes": "",
         "paths": ('*/*-block*.txt',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "brand-twitter",
     }
 }

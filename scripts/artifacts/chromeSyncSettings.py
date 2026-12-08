@@ -39,7 +39,7 @@ __artifacts_v2__ = {
                  "JSON string. Name and Value are reported as stored; no section or value is given a meaning "
                  "here.",
         "paths": ('*/Chrome/SyncSettings.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
         "sample_data": {
             "thisisdfir_takeout": "Google Takeout | 10 rows (Preferences; Apps, App Settings and Themes empty)",
