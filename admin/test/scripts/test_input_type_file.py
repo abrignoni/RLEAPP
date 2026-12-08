@@ -36,9 +36,10 @@ class TestInputTypeFile(unittest.TestCase):
         self.temp.cleanup()
 
     def run_tool(self, source):
-        # HOME is private so the run cannot touch the examiner's history; the user site folder
-        # is pinned first, since it is found from HOME.
-        environment = dict(os.environ, HOME=str(self.home), PYTHONUSERBASE=site.getuserbase())
+        # HOME (USERPROFILE on Windows) is private so the run cannot touch the examiner's
+        # history; the user site folder is pinned first, since it is found from the home folder.
+        environment = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home),
+                           PYTHONUSERBASE=site.getuserbase())
         return subprocess.run(
             [sys.executable, str(REPO_ROOT / 'rleapp.py'), '-t', 'file', '-i', str(source),
              '-o', str(self.output), '-m', str(self.profile)],
