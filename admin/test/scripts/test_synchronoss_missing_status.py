@@ -106,7 +106,8 @@ class MissingStatus(unittest.TestCase):
                     self.assertEqual(len(headers), 9)
                     self.assertEqual(rows, expected[direction])
                     self.assertEqual(calls, [r[4] for r in expected[direction] if r[4]])
-                    self.assertEqual(source, 'return/fixture/messages/20251202.csv')
+                    self.assertEqual(source, 'return/fixture/messages/20251201.csv\n'
+                                             'return/fixture/messages/20251202.csv')
                     self.assertEqual(sum(r[6] == MISSING for r in rows), 4)
 
     def test_existing_registration_failure_status_unchanged(self):

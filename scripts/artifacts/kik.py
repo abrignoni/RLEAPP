@@ -74,11 +74,19 @@ __artifacts_v2__ = {
         "description": "Parses data-media.csv from Kik returns content folder - media message metadata",
         "author": "@OneSixForensics",
         "creation_date": "2026-05-08",
-        "last_update_date": "2026-06-25",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Kik",
         "notes": "Located at package/content/data-media.csv. Media is matched by the filename "
-                 "value as stored. A row whose file is not found has an empty Media cell.",
+                 "value as stored. A row whose file is not found has an empty Media cell. "
+                 "Every data-media.csv found is read. A row is matched only to a file inside "
+                 "the folder of its own data-media.csv; a file inside a deeper folder that has "
+                 "its own data-media.csv belongs to that one instead. When several are found, "
+                 "one that lacks any of the columns id, filename, sender_id, receiver_id, "
+                 "sent_at, sent_at_ts or app_name is skipped and logged; a single file that "
+                 "lacks one is shown with its own columns as stored. Sent At is the sent_at "
+                 "text read as UTC, with or without a UTC label; the zone of an unlabelled "
+                 "value is assumed. A value in any other format is shown as stored text.",
         "paths": ('*/package/content/data-media.csv', '*/package/content/medias/*'),
         "output_types": "standard",
         "artifact_icon": "photo"
@@ -211,6 +219,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 
+from scripts.record_media import RecordFolders
 from scripts.ilapfuncs import artifact_processor, check_in_media, logfunc
 from scripts.html_safe import safe_url
 
@@ -536,15 +545,17 @@ def kik_chat_media(context):
     (handles the Base64-encoded names), rendered in HTML and LAVA.
     Referenced-but-absent media shows the filename with an empty media cell.
     """
-    csv_file = None
-    media_lookup = {}  # basename -> raw files_found path
+    csv_files = []
+    media_lookup = {}  # basename -> [(cleaned path, raw files_found path)]
     for f in context.get_files_found():
         raw = str(f)
         cf = _clean_path(raw)
         if cf.endswith('data-media.csv'):
-            csv_file = cf
+            if cf not in csv_files:
+                csv_files.append(cf)
         elif os.path.isfile(cf):
-            media_lookup[os.path.basename(cf)] = raw
+            media_lookup.setdefault(os.path.basename(cf), []).append((cf, raw))
+    folders = RecordFolders(csv_files)
 
     data_headers = (
         ('Sent At', 'datetime'), 'Sent At (ms Epoch)', ('Sent At (Epoch UTC)', 'datetime'),
@@ -553,34 +564,46 @@ def kik_chat_media(context):
         'Parent ID', 'Source File'
     )
     data_list = []
-    if not csv_file:
+    if not csv_files:
         logfunc('Kik data-media.csv: CSV not found in files_found')
         return data_headers, data_list, ''
 
-    headers, rows = _open_csv(csv_file)
-    rel_source = context.get_relative_path(csv_file)
-    if not headers:
-        return data_headers, data_list, ''
-
     expected = {'id', 'filename', 'sender_id', 'receiver_id', 'sent_at', 'sent_at_ts', 'app_name'}
-    if not expected.issubset(set(headers)):
-        logfunc(f'Kik data-media.csv: Unexpected schema. Found: {headers}. Raw fallback.')
-        fb_headers, fb_list = _fallback_rows(headers, rows)
-        return tuple(fb_headers), fb_list, rel_source
+    sources = []
+    for csv_file in csv_files:
+        headers, rows = _open_csv(csv_file)
+        if not headers:
+            continue
+        rel_source = context.get_relative_path(csv_file)
+        sources.append(csv_file)
+        if not expected.issubset(set(headers)):
+            # One file of another layout keeps the raw columns, as before; it is
+            # reported alone, so the other files' rows are not mixed into it.
+            if len(csv_files) == 1:
+                logfunc(f'Kik data-media.csv: Unexpected schema. Found: {headers}. Raw fallback.')
+                fb_headers, fb_list = _fallback_rows(headers, rows)
+                return tuple(fb_headers), fb_list, rel_source
+            logfunc(f'Kik data-media.csv: Unexpected schema in {rel_source}. Found: {headers}. '
+                    'Skipped.')
+            sources.pop()
+            continue
 
-    for row in rows:
-        raw_ms = row.get('sent_at_ts', '')
-        fname = row.get('filename', '')
-        media_cell = _register_media(media_lookup[fname], fname) if fname in media_lookup else ''
-        data_list.append((
-            _kik_ts(row.get('sent_at', '')), raw_ms, _ms_to_utc(raw_ms),
-            row.get('sender_id', ''), row.get('receiver_id', ''),
-            media_cell, fname, row.get('message', ''), row.get('app_name', ''),
-            row.get('id', ''), row.get('content_id', ''), row.get('ip', ''),
-            row.get('port', ''), row.get('parent_id', ''), rel_source
-        ))
+        for row in rows:
+            raw_ms = row.get('sent_at_ts', '')
+            fname = row.get('filename', '')
+            candidates = media_lookup.get(fname, [])
+            own = set(folders.files_for([cf for cf, _ in candidates], csv_file, held_only=True))
+            media = next((raw for cf, raw in candidates if cf in own), None)
+            media_cell = _register_media(media, fname) if media else ''
+            data_list.append((
+                _kik_ts(row.get('sent_at', '')), raw_ms, _ms_to_utc(raw_ms),
+                row.get('sender_id', ''), row.get('receiver_id', ''),
+                media_cell, fname, row.get('message', ''), row.get('app_name', ''),
+                row.get('id', ''), row.get('content_id', ''), row.get('ip', ''),
+                row.get('port', ''), row.get('parent_id', ''), rel_source
+            ))
 
-    return data_headers, data_list, rel_source
+    return data_headers, data_list, '\n'.join(sources)
 
 
 # ---------------------------------------------------------------------------

@@ -4,13 +4,13 @@ __artifacts_v2__ = {
         "description": "Tweets from the tweets file of a Twitter return, with time, text, the "
                        "first matched file in the tweets media folder whose name contains the tweet "
                        "id (one file per row, even when more exist), tweet id, edit info, the "
-                       "retweeted value as stored and entities.",
+                       "retweeted value (a stored true or false shows as True or False) and entities.",
         "author": "@AlexisBrignoni",
         "creation_date": "2025-06-23",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "X (Twitter, Grok)",
-        "notes": "",
+        "notes": "With more than one return in the input, the file is taken only from inside the folder of the tweets file it belongs to; a file inside a deeper folder that has its own tweets file belongs to that one instead.",
         "paths": ('*/*_tweets_media/*.*','*/*-tweets*.txt',),
         "output_types": "standard",
         "artifact_icon": "brand-twitter",
@@ -20,13 +20,13 @@ __artifacts_v2__ = {
         "description": "Deleted tweets from the deleted-tweets file of a Twitter return, with "
                        "time, text, the first matched file in the deleted tweets media folder whose "
                        "name contains the tweet id (one file per row, even when more exist), tweet "
-                       "id, edit info, the retweeted value as stored and entities.",
+                       "id, edit info, the retweeted value (a stored true or false shows as True or False) and entities.",
         "author": "@AlexisBrignoni",
         "creation_date": "2025-06-24",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "X (Twitter, Grok)",
-        "notes": "",
+        "notes": "With more than one return in the input, the file is taken only from inside the folder of the deleted-tweets file it belongs to; a file inside a deeper folder that has its own deleted-tweets file belongs to that one instead.",
         "paths": ('*/*_deleted_tweets_media/*.*','*/*deleted-tweets*.txt',),
         "output_types": "standard",
         "artifact_icon": "brand-twitter",
@@ -38,7 +38,7 @@ __artifacts_v2__ = {
                        "reactions.",
         "author": "@AlexisBrignoni",
         "creation_date": "2025-06-25",
-        "last_update_date": "2025-06-25",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "X (Twitter, Grok)",
         "notes": "",
@@ -55,10 +55,10 @@ __artifacts_v2__ = {
                        "conversation id, media URLs and reactions.",
         "author": "@AlexisBrignoni",
         "creation_date": "2025-07-01",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "X (Twitter, Grok)",
-        "notes": "",
+        "notes": "With more than one return in the input, the file is taken only from inside the folder of the deleted-direct-messages file it belongs to; a file inside a deeper folder that has its own deleted-direct-messages file belongs to that one instead.",
         "paths": ('*/*_deleted_direct_messages_media/*.*','*/*-deleted-direct-messages*.txt',),
         "output_types": "standard",
         "artifact_icon": "brand-twitter",
@@ -86,16 +86,22 @@ import json
 from pathlib import Path
 
 from scripts.ilapfuncs import artifact_processor, check_in_media
+from scripts.record_media import RecordFolders
 
-def _media_for(files_found, ident, folder_suffix):
+def _media_for(files_found, ident, folder_suffix, record_path):
     """Return the first matched file in a media folder whose name contains ident.
 
-    Only the file name is tested, never the folders above it.
+    Only the file name is tested, never the folders above it. A file is taken only
+    from the return of record_path: each .txt file found marks a return folder.
     """
     if not ident:
         return ''
     ident = str(ident)
-    for candidate in files_found:
+    files_found = [str(path) for path in files_found]
+    folders = RecordFolders([
+        path for path in files_found
+        if path.endswith('.txt') and not Path(path).parent.name.endswith('_media')])
+    for candidate in folders.files_for(files_found, record_path, held_only=True):
         candidate = str(candidate)
         media_path = Path(candidate)
         if media_path.name.startswith('.') or not os.path.isfile(candidate):
@@ -175,10 +181,10 @@ def tweets(context):
                 
                 entities = (items['tweet'].get('entities'))
             
-                media_item = _media_for(files_found, idstr, '_tweets_media')
+                media_item = _media_for(files_found, idstr, '_tweets_media', file_found)
                 
                 data_list.append((timestamp, idstr, fulltext, media_item, tweetid,
-                                    initial, retweeted, entities, filename))
+                                    initial, retweeted, entities, context.get_relative_path(file_found)))
             
     data_headers = (('Timestamp', 'datetime'), 'ID Str', 'Full Text', ('Image', 'media'),
                 'Tweet ID', 'Edit Info Initial', 'Retweeted', 'Entities', 'File Source')
@@ -229,10 +235,10 @@ def deltweets(context):
                 
                 entities = (items['tweet'].get('entities'))
                 
-                media_item = _media_for(files_found, idstr, '_deleted_tweets_media')
+                media_item = _media_for(files_found, idstr, '_deleted_tweets_media', file_found)
 
                 data_list.append((timestamp, idstr, fulltext, media_item, tweetid,
-                                    initial, retweeted, entities, filename))
+                                    initial, retweeted, entities, context.get_relative_path(file_found)))
                 
     data_headers = (('Timestamp', 'datetime'), 'ID Str', 'Full Text', ('Image', 'media'),
                 'Tweet ID', 'Edit Info Initial', 'Retweeted', 'Entities', 'File Source')
@@ -279,7 +285,7 @@ def dmtwitter(context):
                     timestamp = datetime.strptime(timestamp, '%Y-%m-%dT%H:%M:%S.%fZ').replace(tzinfo=timezone.utc)
                     mediaurls = message['messageCreate']['mediaUrls']
                     reactions = message['messageCreate']['reactions']
-                    data_list.append((timestamp,senderid,recipientid,text,convid,mediaurls,reactions,filename))
+                    data_list.append((timestamp,senderid,recipientid,text,convid,mediaurls,reactions,context.get_relative_path(file_found)))
 
     data_headers = (('Timestamp', 'datetime'),'Sender ID','Recipient ID','Text','Conversation ID','Media URLs','Reactions','File Source')
 
@@ -326,9 +332,9 @@ def deleteddmtwitter(context):
                     mediaurls = message['messageCreate']['mediaUrls']
                     reactions = message['messageCreate']['reactions']
                     
-                    media_item = _media_for(files_found, idstr, '_deleted_direct_messages_media')
+                    media_item = _media_for(files_found, idstr, '_deleted_direct_messages_media', file_found)
 
-                    data_list.append((timestamp,senderid,recipientid,text,media_item,convid,mediaurls,reactions,filename))
+                    data_list.append((timestamp,senderid,recipientid,text,media_item,convid,mediaurls,reactions,context.get_relative_path(file_found)))
                     
     data_headers = (('Timestamp', 'datetime'),'Sender ID','Recipient ID','Text',('Image', 'media'),'Conversation ID','Media URLs','Reactions','File Source')
     

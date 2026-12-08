@@ -31,7 +31,7 @@ __artifacts_v2__ = {
         "description": "Parses received MMS media with inline display, linked to message CSV metadata",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-07",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Synchronoss",
         "notes": "Mixed time columns use text storage and are not typed as date columns. Media at <LCID>/messages/attachments/mms/in/YYYY-MM-DD/. "
@@ -39,8 +39,8 @@ __artifacts_v2__ = {
                  "resolved. Tokens that start with smil, null or text0, tokens ending .smi, .sml or "
                  ".txt, and tokens with no extension get no row here. 'linked' means a file of "
                  "that name in the message's own date folder, or -- when that name occurs in only one "
-                 "folder in the return -- that single copy. Attachment names repeat across date "
-                 "folders in these returns (image000000.jpg and the extensionless '0' recur daily), so "
+                 "folder in the return -- that single copy. Attachment names can repeat across date "
+                 "folders, so "
                  "where a name is in more than one folder and none is the message's own date, the "
                  "token is reported as not linked, with the number of folders carrying the name, "
                  "rather than linked to another date's copy. A Link Status that begins 'referenced' "
@@ -48,7 +48,10 @@ __artifacts_v2__ = {
                  "missing file is not on its own a finding about the file. The status does not establish "
                  "quarantine, removal or any other cause for a missing match. Direction is "
                  "constant in this artifact by construction, since the artifact selects one direction. "
-                 "Original contribution credited to @OneSixForensics.",
+                 "With more than one return in the input, a message takes only files inside the folder "
+                 "of its own daily messages CSV; a file inside a deeper folder that has its own daily "
+                 "messages CSV belongs to that one instead. Original contribution credited to "
+                 "@OneSixForensics.",
         "paths": (
             '*/messages/2*.csv',
             '*/messages/attachments/mms/in/*/*',
@@ -62,7 +65,7 @@ __artifacts_v2__ = {
         "description": "Parses sent MMS media with inline display, linked to message CSV metadata",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-07",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Synchronoss",
         "notes": "Mixed time columns use text storage and are not typed as date columns. Media at <LCID>/messages/attachments/mms/out/YYYY-MM-DD/. "
@@ -70,8 +73,8 @@ __artifacts_v2__ = {
                  "resolved. Tokens that start with smil, null or text0, tokens ending .smi, .sml or "
                  ".txt, and tokens with no extension get no row here. 'linked' means a file of "
                  "that name in the message's own date folder, or -- when that name occurs in only one "
-                 "folder in the return -- that single copy. Attachment names repeat across date "
-                 "folders in these returns (image000000.jpg and the extensionless '0' recur daily), so "
+                 "folder in the return -- that single copy. Attachment names can repeat across date "
+                 "folders, so "
                  "where a name is in more than one folder and none is the message's own date, the "
                  "token is reported as not linked, with the number of folders carrying the name, "
                  "rather than linked to another date's copy. A Link Status that begins 'referenced' "
@@ -79,7 +82,10 @@ __artifacts_v2__ = {
                  "missing file is not on its own a finding about the file. The status does not establish "
                  "quarantine, removal or any other cause for a missing match. Direction is "
                  "constant in this artifact by construction, since the artifact selects one direction. "
-                 "Original contribution credited to @OneSixForensics.",
+                 "With more than one return in the input, a message takes only files inside the folder "
+                 "of its own daily messages CSV; a file inside a deeper folder that has its own daily "
+                 "messages CSV belongs to that one instead. Original contribution credited to "
+                 "@OneSixForensics.",
         "paths": (
             '*/messages/2*.csv',
             '*/messages/attachments/mms/out/*/*',
@@ -95,10 +101,10 @@ __artifacts_v2__ = {
                        "only via SMIL placeholders). Lists folder media not resolved to a real-extension attachment token.",
         "author": "@OneSixForensics, @AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": 'Files not resolved by the same direction/date-folder and unique-name rules as linked MMS media. Repeating names in other folders remain listed. Date Folder is the folder name, with no upload meaning inferred.',
+        "notes": 'Files not resolved by the same direction/date-folder, unique-name and own-return rules as linked MMS media. Repeating names in other folders remain listed. Date Folder is the folder name, with no upload meaning inferred.',
         "paths": (
             '*/messages/2*.csv',
             '*/messages/attachments/mms/in/*/*',
@@ -193,6 +199,7 @@ from openpyxl.utils.exceptions import InvalidFileException
 
 from scripts.ilapfuncs import artifact_processor, logfunc, check_in_media
 from scripts.html_safe import safe_join
+from scripts.record_media import RecordFolders
 
 
 def _register_media(file_path, name):
@@ -499,10 +506,41 @@ def _date_from_media_path(path):
     """Return the date-folder name from an MMS media path, e.g.
     '.../mms/in/2025-12-01/image000000.jpg' -> '2025-12-01'."""
     parts = _clean_path(path).replace('\\', '/').split('/')
-    for i, part in enumerate(parts):
-        if part in ('in', 'out') and i + 1 < len(parts):
-            return parts[i + 1]
+    # Read only the folders below the last "mms" folder, so an examiner folder
+    # named "in" or "out" higher up the path is never taken for the direction.
+    mms = [i for i, part in enumerate(parts) if part.lower() == 'mms']
+    if not mms:
+        return ''
+    below = parts[mms[-1] + 1:]
+    if len(below) >= 3 and below[0].lower() in ('in', 'out'):
+        return below[1]
     return ''
+
+
+def _mms_record_folders(context):
+    """Return folders for every daily messages CSV found, rows or none.
+
+    Record and media paths are both given as found (raw), so each is looked up in
+    the seeker the same way on every platform.
+    """
+    csv_pattern = re.compile(r'\d{8}\.csv$', re.IGNORECASE)
+    return RecordFolders(sorted(
+        raw for raw, cf in _dedupe(context.get_files_found())
+        if csv_pattern.search(os.path.basename(cf))))
+
+
+def _resolve_mms_token(folders, name_paths, tok, source_path, date_folder):
+    """Return (file path or None, candidates) for one attachment token.
+
+    Only files inside the folder of the message's own CSV are candidates. The
+    file in the message's date folder wins; otherwise a single candidate does.
+    """
+    candidates = folders.files_for(name_paths.get(tok, []), source_path, held_only=True)
+    dated = [p for p in candidates if _date_from_media_path(p) == date_folder]
+    fpath = dated[-1] if dated else None
+    if not fpath and len(candidates) == 1:
+        fpath = candidates[0]
+    return fpath, candidates
 
 
 def _index_mms_media(media_paths):
@@ -557,13 +595,15 @@ def _synchronoss_mms_media(context, direction):
             for row in rows:
                 row['source_file'] = rel
                 row['source_path'] = cf
+                row['record_path'] = raw
             csv_rows.extend(rows)
         elif mms_path_fragment in cf.replace('\\', '/'):
             media_paths.append(raw)
 
     csv_rows.sort(key=lambda r: r.get('Date', ''))
 
-    name_paths, date_media = _index_mms_media(media_paths)
+    name_paths, _ = _index_mms_media(media_paths)
+    folders = _mms_record_folders(context)
 
     data_headers = (
         'Date', 'Direction', ('Sender', 'phonenumber'),
@@ -571,7 +611,7 @@ def _synchronoss_mms_media(context, direction):
         'Message ID', 'Source File'
     )
     data_list = []
-    source_path = ''
+    sources = []
 
     for row in csv_rows:
         if row.get('Type', '').lower() != 'mms':
@@ -580,9 +620,10 @@ def _synchronoss_mms_media(context, direction):
             continue
 
         source_path = row.get('source_path', '')
+        if source_path not in sources:
+            sources.append(source_path)
         msg_date = row.get('Date', '')
         date_folder = msg_date[:10] if msg_date else ''   # YYYY-MM-DD
-        folder_files = date_media.get(date_folder, {})
 
         recipients_fmt = safe_join(
             r.strip() for r in row.get('Recipients', '').split(';') if r.strip()
@@ -611,12 +652,9 @@ def _synchronoss_mms_media(context, direction):
             if not ext:
                 continue
 
-            fpath = folder_files.get(tok)
-            candidates = []
-            if not fpath:
-                candidates = name_paths.get(tok, [])
-                if len(candidates) == 1:
-                    fpath = candidates[0]
+            # Only files of this message's own return are considered.
+            fpath, candidates = _resolve_mms_token(
+                folders, name_paths, tok, row['record_path'], date_folder)
 
             if fpath:
                 media_cell = _register_media(fpath, tok)
@@ -644,7 +682,7 @@ def _synchronoss_mms_media(context, direction):
                 row.get('source_file', ''),
             ))
 
-    return data_headers, data_list, _rel(context, source_path)
+    return data_headers, data_list, '\n'.join(_rel(context, p) for p in sources)
 
 
 @artifact_processor
@@ -675,6 +713,7 @@ def synchronoss_mms_unlinked(context):
         if csv_pattern.search(basename):
             _, rows = _open_csv(cf)
             for row in rows:
+                row['record_path'] = raw
                 if (row.get('Type', '') or '').lower() != 'mms':
                     continue
                 for tok in (t.strip() for t in (row.get('Attachments') or '').split(';') if t.strip()):
@@ -689,17 +728,18 @@ def synchronoss_mms_unlinked(context):
             if m:
                 media.append((m.group(1).lower(), m.group(2), m.group(3), raw, cf))
 
+    folders = _mms_record_folders(context)
     for direction in ('in', 'out'):
         paths = [raw for media_direction, _, _, raw, _ in media if media_direction == direction]
-        name_paths, date_media = _index_mms_media(paths)
+        name_paths, _ = _index_mms_media(paths)
         for row, tok in message_rows:
             if (row.get('Direction') or '').lower() != direction:
                 continue
             date_folder = (row.get('Date') or '')[:10]
-            resolved = date_media.get(date_folder, {}).get(tok)
-            candidates = name_paths.get(tok, [])
-            if not resolved and len(candidates) == 1:
-                resolved = candidates[0]
+            # The same rule the linked artifacts use, so a file is shown in one
+            # of them and never in neither.
+            resolved, _ = _resolve_mms_token(
+                folders, name_paths, tok, row['record_path'], date_folder)
             if resolved:
                 referenced.add(os.path.realpath(_clean_path(resolved)))
 
