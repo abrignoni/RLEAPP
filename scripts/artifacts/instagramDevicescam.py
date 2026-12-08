@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Parses camera device information from an Instagram data archive (camera_information.json)",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-08-21",
-        "last_update_date": "2026-06-27",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
         "notes": "",
@@ -23,11 +23,11 @@ from scripts.ilapfuncs import artifact_processor
 @artifact_processor
 def instagramDevicescam(context):
     data_list = []
-    source_path = ''
+    source_paths = set()
     for file_found in context.get_files_found():
         file_found = str(file_found)
         if os.path.basename(file_found).startswith('camera_information.json'):
-            source_path = file_found
+            source_paths.add(file_found)
             with open(file_found, 'r', encoding='utf-8') as fp:
                 deserialized = json.load(fp)
 
@@ -37,7 +37,7 @@ def instagramDevicescam(context):
                 compression = smd['Compression'].get('value', '')
                 ftversion = smd['Face Tracker Version'].get('value', '')
                 sdksup = smd['Supported SDK Versions'].get('value', '')
-                data_list.append((deviceid, compression, ftversion, sdksup))
+                data_list.append((deviceid, compression, ftversion, sdksup, context.get_relative_path(file_found)))
 
-    data_headers = ('Device ID', 'Compression', 'Face Tracker Version', 'Supported SDK Versions')
-    return data_headers, data_list, context.get_relative_path(source_path)
+    data_headers = ('Device ID', 'Compression', 'Face Tracker Version', 'Supported SDK Versions', 'Source File')
+    return data_headers, data_list, '\n'.join(sorted(source_paths))

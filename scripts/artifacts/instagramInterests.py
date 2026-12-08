@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Parses inferred advertising interests from an Instagram data archive (ads_interests.json)",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-08-30",
-        "last_update_date": "2026-06-27",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
         "notes": "",
@@ -23,17 +23,17 @@ from scripts.ilapfuncs import artifact_processor
 @artifact_processor
 def instagramInterests(context):
     data_list = []
-    source_path = ''
+    source_paths = set()
     for file_found in context.get_files_found():
         file_found = str(file_found)
         if os.path.basename(file_found).startswith('ads_interests.json'):
-            source_path = file_found
+            source_paths.add(file_found)
             with open(file_found, 'r', encoding='utf-8') as fp:
                 deserialized = json.load(fp)
 
             for x in deserialized['inferred_data_ig_interest']:
                 interest = x['string_map_data']['Interest'].get('value', '')
-                data_list.append((interest,))
+                data_list.append((interest, context.get_relative_path(file_found)))
 
-    data_headers = ('Interests',)
-    return data_headers, data_list, context.get_relative_path(source_path)
+    data_headers = ('Interests', 'Source File')
+    return data_headers, data_list, '\n'.join(sorted(source_paths))
