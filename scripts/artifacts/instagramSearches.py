@@ -1,7 +1,7 @@
 __artifacts_v2__ = {
     "instagramSearches": {  # This should match the function name exactly
         "name": "Instagram Archive - Searches",
-        "description": "Parses Instagram searches",
+        "description": "Parses account searches (searches_user) from an Instagram data archive (account_searches.json)",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-08-30",
         "last_update_date": "2026-12-08",

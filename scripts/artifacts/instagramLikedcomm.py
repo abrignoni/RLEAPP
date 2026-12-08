@@ -7,7 +7,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "",
+        "notes": "The column headed Account Name holds the record's title as stored, and the column headed Post URL holds its href as stored.",
         "paths": ('*/likes/liked_comments.json'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",

@@ -7,7 +7,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "",
+        "notes": "The column headed User holds the record's title as stored.",
         "paths": ('*/story_sticker_interactions/polls.json'),
         "output_types": "standard",
         "artifact_icon": "brand-instagram",

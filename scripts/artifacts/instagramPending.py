@@ -7,7 +7,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "",
+        "notes": "The column headed User holds the record's value as stored.",
         "paths": ('*/followers_and_following/pending_follow_requests.json'),
         "output_types": "standard",
         "artifact_icon": "brand-instagram",

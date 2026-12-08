@@ -7,7 +7,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "",
+        "notes": "The column headed Removed Account Suggestion holds the record's value as stored in relationships_dismissed_suggested_users, and the column headed Profile URL holds its href as stored.",
         "paths": ('*/followers_and_following/removed_suggestions.json'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",

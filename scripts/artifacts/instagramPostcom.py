@@ -7,7 +7,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "",
+        "notes": "The column headed Comment holds the record's value as stored in comments_media_comments.",
         "paths": ('*/comments/post_comments.json'),
         "output_types": "standard",
         "artifact_icon": "brand-instagram",
