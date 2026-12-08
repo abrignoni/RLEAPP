@@ -193,7 +193,7 @@ def profile_plugins_not_found(profile_plugins, available_plugins):
 def main():
     parser = argparse.ArgumentParser(
         description=f'{leapp.name} v{leapp.version}: {leapp.description}.')
-    parser.add_argument('-t', choices=['fs', 'tar', 'zip', 'gz', 'raw'], required=False, action="store",
+    parser.add_argument('-t', choices=['fs', 'tar', 'zip', 'gz', 'file', 'raw'], required=False, action="store",
                         help=("Specify the input type. "
                               "'fs' for a folder containing extracted files with normal paths and names, "
                               "'tar', 'zip', or 'gz' for compressed packages containing files with normal names, "
