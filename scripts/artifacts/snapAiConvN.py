@@ -2,13 +2,13 @@ __artifacts_v2__ = {
     "snapAiConvN": {
         "name": "Snapchat - My AI Conversations",
         "description": "Rows of ai_conversations.csv from a Snapchat law enforcement return, with "
-                       "the columns the file carries.",
+                       "the columns the file carries, plus Media and Source File.",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-07-09",
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Snapchat",
-        "notes": "Media is looked up by media id in the folder of the CSV file and below it. If it is not there, a file elsewhere is used only when this CSV is the one record file of this artifact that shares the most leading folders with it.",
+        "notes": "Each media file belongs to the deepest folder holding a CSV file of the return that holds it, or, when no such folder holds it, to the one such folder sharing the most leading folders with it (a tie gives it to none). A record shows only media of its own CSV's folder, the first match by media id.",
         "paths": ('*/ai_conversations.csv', '*/*.*'),
         "output_types": "standard",
         "artifact_icon": "message-circle",
@@ -70,8 +70,7 @@ def snapAiConvN(context):
     # token so any return layout links. Note: My AI returns seen so far carry a
     # different media_id form (e.g. "snap_<id>") and shipped no matching media,
     # so this path is present for completeness but not yet exercised by data.
-    snap_media = SnapMedia(files_found, [
-        path for path in files_found if os.path.basename(path).startswith('ai_conversations.csv')])
+    snap_media = SnapMedia(files_found)
 
     checked_in = {}
 

@@ -142,6 +142,30 @@ class SnapMediaPerReturnTests(unittest.TestCase):
 
                 self.assertEqual(found, {f'A/{record}': [JPEG + b'A'], f'A/B/{record}': []})
 
+    def test_an_outer_return_does_not_take_the_inner_media(self):
+        for artifact, record in CASES.items():
+            for both in (False, True):
+                with self.subTest(artifact=artifact, outer_has_file=both):
+                    files = {f'A/{record}': _csv('m1'), f'A/B/{record}': _csv('m1'),
+                             'A/B/m1.jpg': JPEG + b'B'}
+                    if both:
+                        files['A/m1.jpg'] = JPEG + b'A'
+
+                    found, _ = self._run(artifact, files)
+
+                    self.assertEqual(found, {f'A/{record}': [JPEG + b'A'] if both else [],
+                                             f'A/B/{record}': [JPEG + b'B']})
+
+    def test_a_return_with_only_another_csv_keeps_its_media(self):
+        for artifact, record in CASES.items():
+            other = 'memories.csv' if record != 'memories.csv' else 'story.csv'
+            with self.subTest(artifact=artifact):
+                found, _ = self._run(artifact, {
+                    f'A/csv/{record}': _csv('m1'),
+                    f'B/csv/{other}': _csv('x'), 'B/media/m1.jpg': JPEG + b'B'})
+
+                self.assertEqual(found, {f'A/csv/{record}': []})
+
     def test_media_in_a_folder_of_its_own_is_still_found(self):
         for artifact, record in CASES.items():
             with self.subTest(artifact=artifact):

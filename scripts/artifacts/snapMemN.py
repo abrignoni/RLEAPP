@@ -7,7 +7,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Snapchat",
-        "notes": "Media is looked up by media id in the folder of the CSV file and below it. If it is not there, a file elsewhere is used only when this CSV is the one record file of this artifact that shares the most leading folders with it.",
+        "notes": "Each media file belongs to the deepest folder holding a CSV file of the return that holds it, or, when no such folder holds it, to the one such folder sharing the most leading folders with it (a tie gives it to none). A record shows only media of its own CSV's folder, the first match by media id.",
         "paths": ('*/memories.csv', '*/*.*'),
         "output_types": ['html', 'tsv', 'timeline', 'lava', 'kml'],
         "artifact_icon": "photo",
@@ -67,8 +67,7 @@ def snapMemN(context):
     files_found = [str(f) for f in context.get_files_found()]
 
     # Media files in the return are named by media_id (with or without an extension).
-    snap_media = SnapMedia(files_found, [
-        path for path in files_found if os.path.basename(path).startswith('memories.csv')])
+    snap_media = SnapMedia(files_found)
 
     checked_in = {}
 

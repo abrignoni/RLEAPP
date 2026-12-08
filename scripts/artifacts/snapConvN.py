@@ -7,7 +7,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Snapchat",
-        "notes": "Media is looked up by media id in the folder of the CSV file and below it. If it is not there, a file elsewhere is used only when this CSV is the one record file of this artifact that shares the most leading folders with it.",
+        "notes": "Each media file belongs to the deepest folder holding a CSV file of the return that holds it, or, when no such folder holds it, to the one such folder sharing the most leading folders with it (a tie gives it to none). A record shows only media of its own CSV's folder, the first match by media id.",
         "paths": ('*/conversations.csv', '*/*.*'),
         "output_types": "standard",
         "artifact_icon": "message",
@@ -72,8 +72,7 @@ def snapConvN(context):
     # the conversations.csv media_id column holds the "b~<id>" token; older returns
     # simply name the file "<media_id>.<ext>". Key the lookup by every form so
     # either layout links.
-    snap_media = SnapMedia(files_found, [
-        path for path in files_found if os.path.basename(path).startswith('conversations.csv')])
+    snap_media = SnapMedia(files_found)
 
     checked_in = {}
 
