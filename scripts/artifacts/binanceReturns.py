@@ -34,7 +34,7 @@ __artifacts_v2__ = {
                  "heading line.",
         "notes": "Columns are named as the return names them and are the union of the layouts observed: Name in "
                  "the 2022 returns; First Name, Last Name, Tax ID, TnC and TnC Sign Date in the 2024 return. A "
-                 "column a workbook lacks is blank. Heading (as produced) is the sheet's first line; Heading ID, "
+                 "column a workbook lacks is blank. Heading (as produced) is column A of the first row above the sheet's first block that begins 'User Basic Information'; Heading ID, "
                  "Heading Email and Heading Time (as produced) are the values that line labels id, email and time,"
                  " split from it as written. The module does not interpret the heading time range. The return does"
                  " not state a time zone for Registration time or the other times in this block, so they are "

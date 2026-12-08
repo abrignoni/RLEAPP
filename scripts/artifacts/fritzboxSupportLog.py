@@ -54,7 +54,9 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "FritzBox",
-        "notes": "",
+        "notes": "Last used and First used are the lastused and firstused values read as Unix "
+                 "seconds and shown in UTC; no source for that unit is recorded here. An empty or "
+                 "zero value is shown blank. Only the first support file found is read.",
         "paths": ('*/support_FRITZ*.txt'),
         "output_types": "standard",
         'artifact_icon': 'devices',
