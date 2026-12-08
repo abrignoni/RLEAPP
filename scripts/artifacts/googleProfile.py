@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "Google",
         "notes": "",
         "paths": ('*/Profile/Profile.json', '*/Profile/ProfilePhoto.jpg'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
     }
 }

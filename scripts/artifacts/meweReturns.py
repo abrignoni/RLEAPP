@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "MeWe",
         "notes": "",
         "paths": ('**/mewe-content/contacts.txt',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     },
     "meweDevices": {
@@ -48,7 +48,7 @@ __artifacts_v2__ = {
         "category": "MeWe",
         "notes": "",
         "paths": ('**/mewe-content/group-memberships.txt',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users-group",
     },
     "meweProfile": {
@@ -120,7 +120,7 @@ __artifacts_v2__ = {
         "category": "MeWe",
         "notes": "",
         "paths": ('**/mewe-content/logins/stats.txt',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "login",
     },
     "meweLoginLogs": {

@@ -164,7 +164,7 @@ __artifacts_v2__ = {
                  "first file found is read. Field mapping was done against a private sample; no sample "
                  "data is recorded for it.",
         "paths": ('*/logged_information/location/primary_location.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "map-pin",
     },
     "facebookArchiveProfileInformation": {
@@ -184,7 +184,7 @@ __artifacts_v2__ = {
                  "first file found is read. Field mapping was done against a private sample; no sample "
                  "data is recorded for it.",
         "paths": ('*/personal_information/profile_information/profile_information.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
     },
     "facebookArchiveDevices": {
@@ -203,7 +203,7 @@ __artifacts_v2__ = {
                  "one export only the first file found is read. Field mapping was done against a "
                  "private sample; no sample data is recorded for it.",
         "paths": ('*/personal_information/profile_information/your_devices.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "device-mobile",
     },
     "facebookArchiveFriends": {
@@ -361,7 +361,7 @@ __artifacts_v2__ = {
                  "file found is read. Field mapping was done against a private sample; no sample data "
                  "is recorded for it.",
         "paths": ('*/your_facebook_activity/facebook_payments/payment_history.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "credit-card",
     },
 }

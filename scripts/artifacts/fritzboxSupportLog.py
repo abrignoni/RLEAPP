@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "FritzBox",
         "notes": "",
         "paths": ('*/support_FRITZ*.txt'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         'artifact_icon': 'router',
     },
     "get_fritz_callog": {

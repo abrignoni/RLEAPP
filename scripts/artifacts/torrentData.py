@@ -18,7 +18,7 @@ __artifacts_v2__ = {
                  "'BEP 3: The BitTorrent Protocol Specification', "
                  "https://www.bittorrent.org/beps/bep_0003.html",
         "paths": ('*/*.torrent',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "html_columns": ["Path"],
         "artifact_icon": "cloud-download",
     }

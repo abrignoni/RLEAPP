@@ -74,7 +74,7 @@ __artifacts_v2__ = {
         "category": "Google",
         "notes": "",
         "paths": "*/Chrome/Extensions.json",
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "tool",
     },
     "chrome_history": {
@@ -105,7 +105,7 @@ __artifacts_v2__ = {
                  "User Birth Year is the stored birth_year value; no event timestamp is inferred. Only the first "
                  "matching OS Settings.json is read. Original artifact contributions: @stark4n6 and @upintheairsheep.",
         "paths": "*/Chrome/OS Settings.json",
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
     },
     "chrome_arc_packages": {

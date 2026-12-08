@@ -35,7 +35,7 @@ __artifacts_v2__ = {
         "category": "OpenAI (ChatGPT)",
         "notes": "",
         "paths": ('**/shared_conversations.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "share",
     },
     "chatgptMessageFeedback": {

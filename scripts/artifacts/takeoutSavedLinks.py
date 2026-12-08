@@ -11,7 +11,7 @@ __artifacts_v2__ = {
         "category": "Google",
         "notes": "",
         "paths": ('*/Saved/Default list.csv',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "link",
     },
     "takeoutSavedLinksFavImages": {
@@ -25,7 +25,7 @@ __artifacts_v2__ = {
         "category": "Google",
         "notes": "",
         "paths": ('*/Saved/Favorite images.csv',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "link",
     },
     "takeoutSavedLinksFavPages": {
@@ -39,7 +39,7 @@ __artifacts_v2__ = {
         "category": "Google",
         "notes": "",
         "paths": ('*/Saved/Favorite pages.csv',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "link",
     },
     "takeoutSavedLinksWantToGo": {
@@ -53,7 +53,7 @@ __artifacts_v2__ = {
         "category": "Google",
         "notes": "",
         "paths": ('*/Saved/Want to go.csv',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "link",
     }
 }

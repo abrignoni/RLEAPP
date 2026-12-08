@@ -41,7 +41,8 @@ __artifacts_v2__ = {
         "author": "@AlexisBrignoni", "creation_date": "2024-06-13",
         "last_update_date": "2026-07-09", "requirements": "none",
         "category": "Snapchat", "notes": "",
-        "paths": ('*/subscriber_info.csv',), "output_types": "standard", "artifact_icon": "lock",
+        "paths": ('*/subscriber_info.csv',), "output_types": ['html', 'tsv', 'lava'],
+        "artifact_icon": "lock",
     },
     "snapSubBitmoji": {
         "name": "Snapchat - Bitmoji",
@@ -49,7 +50,8 @@ __artifacts_v2__ = {
         "author": "@AlexisBrignoni", "creation_date": "2024-06-13",
         "last_update_date": "2026-07-09", "requirements": "none",
         "category": "Snapchat", "notes": "",
-        "paths": ('*/subscriber_info.csv',), "output_types": "standard", "artifact_icon": "mood-smile",
+        "paths": ('*/subscriber_info.csv',), "output_types": ['html', 'tsv', 'lava'],
+        "artifact_icon": "mood-smile",
     }
 }
 

@@ -13,7 +13,7 @@ __artifacts_v2__ = {
                  "contents are not parsed into rows. The Service column is taken from the "
                  "folder name under 'My Activity' in the Takeout path.",
         "paths": ('*/My Activity/*/MyActivity.html',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "activity",
     }
 }

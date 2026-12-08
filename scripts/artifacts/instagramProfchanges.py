@@ -10,7 +10,7 @@ __artifacts_v2__ = {
         "notes": "",
         "paths": ('*/account_information/profile_changes.json',
                   '*/personal_information/profile_changes.json'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "html_columns": ["Items"],
         "artifact_icon": "brand-instagram",
     }

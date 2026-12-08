@@ -39,7 +39,7 @@ __artifacts_v2__ = {
         "category": "Omega Chat",
         "notes": "",
         "paths": ('*/hicht.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     },
 }

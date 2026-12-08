@@ -15,7 +15,7 @@ __artifacts_v2__ = {
                  "Target is the field the message artifacts use to tell the account's own messages from everyone else's. That mapping was made on a private return, where the messages whose Author id equalled Target were the messages whose Author username equalled the Vanity Name; no sample data is recorded for it. "
                  "Timestamps in this table are kept as text because the Value column is heterogeneous; the provider prints them as 'YYYY-MM-DD HH:MM:SS UTC'.",
         "paths": ('*/records.html', '*/preservation*.html', '*/linked_media/*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "info-circle",
     },
     "fbigAccountChanges": {
@@ -63,7 +63,7 @@ __artifacts_v2__ = {
                  "A record can carry several User fields; they are joined one per line. On the return this was built against Type was the word 'UUID' on every record, Id an identifier reported as stored, and Users was filled on some records and blank on others; no sample data is recorded for it. "
                  "The richer per-device history (family device id, first and last seen, OS, associated users) is in the Devices Info artifact.",
         "paths": ('*/records.html', '*/preservation*.html'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "device-mobile",
     },
     "fbigDevicesInfo": {
@@ -95,7 +95,7 @@ __artifacts_v2__ = {
                  "Per the provider's embedded definition this section describes the device the account holder used to access end-to-end encrypted features, and can also reflect opening the app from a non-running state, receiving push notifications, or sharing through the iOS share sheet or Android chat bubble. "
                  "The return this was built against carried Device Type, Device Manufacturer, Device Model and Device Os Version; the definition also lists Current Connected IP, Current Connected Port, Device OS Build Number, Last Active Time, Last Connected IP and Online Since, which are reported in Other Fields as 'label: value' when present and are unexercised.",
         "paths": ('*/records.html', '*/preservation*.html'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "lock",
     },
     "fbigPrivacyBlocks": {
@@ -110,7 +110,7 @@ __artifacts_v2__ = {
                  "Per the provider's embedded definition the section lists any account that has blocked the account holder, with Blocker the account holder who blocked and Blocked the account holder who was blocked. "
                  "Both are reported as stored ('username [display name] (numeric id)' on the tested return) with the username and numeric id also split into their own columns. No time is recorded in this section. On the tested return the Blocked account was the same account on every row, consistent with the definition (accounts that have blocked the account holder).",
         "paths": ('*/records.html', '*/preservation*.html'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "ban",
     },
 }

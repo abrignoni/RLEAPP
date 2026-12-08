@@ -14,8 +14,8 @@ __artifacts_v2__ = {
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
+            'Time columns preserve mixed values as text and are not typed '
+            'as date columns.'
         ),
         'paths': ('**/*-direct-messages.txt',),
         'output_types': 'standard',
@@ -29,12 +29,9 @@ __artifacts_v2__ = {
         'last_update_date': '2026-10-09',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
-        'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
-        ),
+        'notes': '',
         'paths': ('**/*-account-creation-ip.txt',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'globe',
     },
     'twitterAccountSuspension': {
@@ -46,8 +43,8 @@ __artifacts_v2__ = {
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
+            'Time columns preserve mixed values as text and are not typed '
+            'as date columns.'
         ),
         'paths': ('**/*-account-suspension.txt',),
         'output_types': 'standard',
@@ -66,8 +63,8 @@ __artifacts_v2__ = {
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
+            'Time columns preserve mixed values as text and are not typed '
+            'as date columns.'
         ),
         'paths': ('**/*-account.txt',),
         'output_types': 'standard',
@@ -81,12 +78,9 @@ __artifacts_v2__ = {
         'last_update_date': '2026-10-09',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
-        'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
-        ),
+        'notes': 'Birthdate is stored as text and is not typed as a date column.',
         'paths': ('**/*-ageinfo.txt',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'calendar',
     },
     'twitterBlock': {
@@ -97,12 +91,9 @@ __artifacts_v2__ = {
         'last_update_date': '2026-10-09',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
-        'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
-        ),
+        'notes': '',
         'paths': ('**/*-block.txt',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'slash',
     },
     'twitterDeviceToken': {
@@ -114,8 +105,8 @@ __artifacts_v2__ = {
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
+            'Time columns preserve mixed values as text and are not typed '
+            'as date columns.'
         ),
         'paths': ('**/*-device-token.txt',),
         'output_types': 'standard',
@@ -129,12 +120,9 @@ __artifacts_v2__ = {
         'last_update_date': '2026-10-09',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
-        'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
-        ),
+        'notes': '',
         'paths': ('**/*-follower.txt',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'users',
     },
     'twitterFollowing': {
@@ -145,12 +133,9 @@ __artifacts_v2__ = {
         'last_update_date': '2026-10-09',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
-        'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
-        ),
+        'notes': '',
         'paths': ('**/*-following.txt',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'users',
     },
     'twitterIpAudit': {
@@ -162,8 +147,8 @@ __artifacts_v2__ = {
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
+            'Time columns preserve mixed values as text and are not typed '
+            'as date columns.'
         ),
         'paths': ('**/*-ip-audit.txt',),
         'output_types': 'standard',
@@ -182,12 +167,9 @@ __artifacts_v2__ = {
         'last_update_date': '2026-10-09',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
-        'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
-        ),
+        'notes': '',
         'paths': ('**/*-like.txt',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'heart',
     },
     'twitterMute': {
@@ -198,12 +180,9 @@ __artifacts_v2__ = {
         'last_update_date': '2026-10-09',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
-        'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
-        ),
+        'notes': '',
         'paths': ('**/*-mute.txt',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'volume-x',
     },
     'twitterTweet': {
@@ -221,8 +200,8 @@ __artifacts_v2__ = {
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
-            'Time columns preserve mixed values as text and do not populate timeline/date '
-            'filters.'
+            'Time columns preserve mixed values as text and are not typed '
+            'as date columns.'
         ),
         'paths': ('**/*-tweet.txt',),
         'output_types': 'standard',

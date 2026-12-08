@@ -7,7 +7,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Google",
-        "notes": "Mixed time columns use text storage and do not populate timeline/date filters. ",
+        "notes": "Mixed time columns use text storage and are not typed as date columns. ",
         "paths": ('*/Access Log Activity/Activities*.csv',),
         "output_types": "standard",
         "artifact_icon": "activity",
@@ -20,7 +20,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Google",
-        "notes": "Mixed time columns use text storage and do not populate timeline/date filters. Old-format last country and activity time are read after their labels in "
+        "notes": "Mixed time columns use text storage and are not typed as date columns. Old-format last country and activity time are read after their labels in "
                  "the free-text field. First Activity and Device Last Location Timestamp are "
                  "blank for that layout. Zone-less timestamps remain stored text.",
         "paths": ('*/Access Log Activity/Devices*.csv',),

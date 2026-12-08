@@ -90,7 +90,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "id",
     },
     "binanceBalanceOverview": {
@@ -111,7 +111,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "chart-pie",
     },
     "binanceBalanceHoldings": {
@@ -135,7 +135,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "wallet",
     },
     "binanceBalanceEarnProducts": {
@@ -154,7 +154,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "percentage",
     },
     "binanceBalanceFuturesPositions": {
@@ -179,7 +179,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "trending-up",
     },
     "binanceBalanceFuturesBalances": {
@@ -202,7 +202,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "scale",
     },
     "binanceBalanceFuturesCollateral": {
@@ -224,7 +224,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "lock",
     },
     "binanceBalanceMargin": {
@@ -244,7 +244,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "stack-2",
     },
     "binanceBalanceBlocks": {
@@ -262,7 +262,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "list",
     },
     "binanceOtherBlocks": {
@@ -280,7 +280,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "layout-grid",
     },
     "binanceCurrentAssets": {
@@ -298,7 +298,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "wallet",
     },
     "binanceDeposits": {
@@ -500,7 +500,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "credit-card",
     },
     "binanceOtcPaymentIdHistory": {
@@ -537,7 +537,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "wallet",
     },
     "binanceSend": {
@@ -697,7 +697,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "list-details",
     },
     "binanceEmbeddedImages": {
@@ -715,7 +715,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "photo",
     },
     "binanceOtherSheets": {
@@ -730,7 +730,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "table",
     },
     "binanceParsingNotes": {
@@ -748,7 +748,7 @@ __artifacts_v2__ = {
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "alert-triangle",
     },
 }

@@ -126,7 +126,7 @@ __artifacts_v2__ = {
                   'inferred from adjacent PDFs or shared folder names; review Source File and the original return '
                   'to establish attribution.'),
         'paths': ('*[Aa]ccount [Mm]aster*.pdf',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'user',
     },
     'robinhoodAccountMasterEditLog': {
@@ -194,7 +194,7 @@ __artifacts_v2__ = {
                   'missing labels. On RHC statements Account is the value printed under RHS ACCOUNT NUMBER, as '
                   'identified by Account Basis.'),
         'paths': ('*_account_statement_*.pdf', '*_rhc_statement_*.pdf'),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'book-open',
     },
     'robinhoodStatementActivity': {
@@ -247,7 +247,7 @@ __artifacts_v2__ = {
                   'reported. Layouts are those of synthetic files and one 2025 production; other production years '
                   'and layouts may differ.'),
         'paths': ('*[Aa]ccount [Mm]aster*.pdf', '*_account_statement_*.pdf', '*_rhc_statement_*.pdf', '*crypto_account_transfers*.csv', '*crypto_account_orders*.csv', '*data_request_ip_timestamps*.csv', '*_1099_*.csv'),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'alert-triangle',
     },
 }

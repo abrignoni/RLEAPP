@@ -24,7 +24,7 @@ __artifacts_v2__ = {
                  "than one document gives a row, a Source File column is added with the "
                  "evidence-relative path of each row's document.",
         "paths": ('*/*.docx',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "multiline_columns": ["User Data"],
         "artifact_icon": "user",
     }

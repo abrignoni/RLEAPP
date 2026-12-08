@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "Meta (Facebook, Instagram, WhatsApp)",
         "notes": "",
         "paths": ("*/ads_and_businesses/information_you've_submitted_to_advertisers.json"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "brand-instagram",
     }
 }

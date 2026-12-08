@@ -15,7 +15,7 @@ __artifacts_v2__ = {
                  "it. LAVA and the TSV export hold the same text without HTML escaping.",
         "paths": ('*/*GoogleAccount.ChangeHistory_*.Preserved/Google Account/*.ChangeHistory.html',
                   '*/*GoogleAccount.ChangeHistory_*/Google Account/*.ChangeHistory.html'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "multiline_columns": ["Account Change History"],
         "artifact_icon": "clock",
     }

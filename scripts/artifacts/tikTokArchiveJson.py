@@ -86,7 +86,7 @@ def _register(key, name, icon, headers, extractor, description=None):
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "TikTok",
-        "notes": "Time columns preserve mixed values as text and do not populate timeline/date filters. "
+        "notes": "Time columns preserve mixed values as text and are not typed as date columns. "
                  "Gemini Code Assist was used during the script's development. No registered real "
                  "export has been validated for this artifact. Where this artifact converts a "
                  "date, a value with no time zone remains stored text; an all-digit value is read "
@@ -713,3 +713,17 @@ _register('tikTokLocationReviews', 'TikTok Location Reviews', 'map-pin',
           ('Place Name', ('Date', 'datetime'), 'Rating', 'Status', 'Likes', 'Review Text'), _x_location_reviews)
 _register('tikTokRecentlyDeletedPosts', 'TikTok Recently Deleted Posts', 'trash',
           ('Post Data (JSON)',), _x_recently_deleted_posts)
+
+# No event time can lead these rows, so they are left out of the timeline.
+for _key in (
+        'tikTokHashtagsUsed', 'tikTokStatusInfo', 'tikTokProfileAutoFill',
+        'tikTokProfileInformation', 'tikTokAppSettings', 'tikTokGoLiveSettings',
+        'tikTokShopSavedAddresses', 'tikTokAdsConfiguration', 'tikTokActivitySummary',
+        'tikTokRecentlyDeletedPosts',
+):
+    __artifacts_v2__[_key]['output_types'] = ['html', 'tsv', 'lava']
+    # These declare no time column, so the shared sentence about time columns is removed.
+    __artifacts_v2__[_key]['notes'] = __artifacts_v2__[_key]['notes'].replace(
+        'Time columns preserve mixed values as text and are not typed as date columns. ',
+        'Birth Date is stored as text and is not typed as a date column. '
+        if _key == 'tikTokProfileInformation' else '')

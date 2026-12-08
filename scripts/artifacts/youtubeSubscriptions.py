@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "Google",
         "notes": "",
         "paths": ('*/YouTube and YouTube Music/subscriptions/subscriptions.csv'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "brand-youtube",
     }
 }

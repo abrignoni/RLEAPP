@@ -42,7 +42,7 @@ __artifacts_v2__ = {
                  "decoded to Unicode are shown as U+FFFD. Source File is kept beside Section "
                  "because Section does not separate two returns parsed in one input.",
         "paths": ('*/Profile/BSI.pdf', '*/App/LocationInfo.pdf'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
     },
     "tikTokReturnPdfLoginLogout": {
@@ -225,7 +225,7 @@ __artifacts_v2__ = {
                   '*/Content/StoriesMetadata.pdf', '*/Content/Stories/*',
                   '*/Content/PhotoMetadata.pdf', '*/Content/Photo Post/*',
                   '*/Content/Photo Comments/*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "film",
     },
 }

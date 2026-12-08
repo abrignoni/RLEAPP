@@ -1308,7 +1308,7 @@ __artifacts_v2__ = {
             'rocketchat_server_9_0_0_known_data_r4': 'Rocket.Chat 9.0.0, MongoDB 8.0.38 | 88 rows (87 rocketchat, 1 admin)',
         },
         'paths': ('*.archive', '*.archive.gz'),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'archive',
     },
 }

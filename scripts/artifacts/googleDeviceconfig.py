@@ -15,7 +15,7 @@ __artifacts_v2__ = {
                  "it. LAVA and the TSV export hold the same text without HTML escaping.",
         "paths": ('*/*AndroidDeviceConfigurationService.DeviceAndUserProfile_*/'
                   'Android Device Configuration Service/Device-*.html',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "multiline_columns": ["Device Configuration"],
         "artifact_icon": "settings",
     }

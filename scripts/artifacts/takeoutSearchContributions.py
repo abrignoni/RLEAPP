@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Google",
-        "notes": "Mixed time columns use text storage and do not populate timeline/date filters. Published values that are ISO 8601 strings with a Z or an offset are converted "
+        "notes": "Mixed time columns use text storage and are not typed as date columns. Published values that are ISO 8601 strings with a Z or an offset are converted "
                  "to timezone-aware UTC; unparseable values are kept verbatim as text. A value "
                  "with no Z or offset is retained as stored text.",
         "paths": ('*/Search Contributions/Streaming video providers.json',),
@@ -24,7 +24,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Google",
-        "notes": "Mixed time columns use text storage and do not populate timeline/date filters. Published and Updated values that are ISO 8601 strings with a Z or an offset are "
+        "notes": "Mixed time columns use text storage and are not typed as date columns. Published and Updated values that are ISO 8601 strings with a Z or an offset are "
                  "converted to timezone-aware UTC; unparseable values are kept verbatim as text. A "
                  "value with no Z or offset is retained as stored text.",
         "paths": ('*/Search Contributions/Reviews.json',),
@@ -39,7 +39,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Google",
-        "notes": "Mixed time columns use text storage and do not populate timeline/date filters. Published values that are ISO 8601 strings with a Z or an offset are converted "
+        "notes": "Mixed time columns use text storage and are not typed as date columns. Published values that are ISO 8601 strings with a Z or an offset are converted "
                  "to timezone-aware UTC; unparseable values are kept verbatim as text. A value "
                  "with no Z or offset is retained as stored text.",
         "paths": ('*/Search Contributions/Watched.json',),
@@ -54,7 +54,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-10-04",
         "requirements": "none",
         "category": "Google",
-        "notes": "Mixed time columns use text storage and do not populate timeline/date filters. Published and Updated values that are ISO 8601 strings with a Z or an offset are "
+        "notes": "Mixed time columns use text storage and are not typed as date columns. Published and Updated values that are ISO 8601 strings with a Z or an offset are "
                  "converted to timezone-aware UTC; unparseable values are kept verbatim as text. A "
                  "value with no Z or offset is retained as stored text.",
         "paths": ('*/Search Contributions/Thumbs.json',),

@@ -228,7 +228,7 @@ __artifacts_v2__ = {
                  "name and holds one value when the return covers one account.",
         "paths": ('*/*_assets_media/*', '*/*-asset.txt', '*/*-media-posts.txt',
                   '*/*-conversations.txt'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "files",
     },
 }

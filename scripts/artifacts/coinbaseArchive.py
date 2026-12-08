@@ -17,6 +17,13 @@ __artifacts_v2__ = {
     "coinbasePersonalData": _meta("Personal Data", "user"),
 }
 
+# No event time can lead these rows, so they are left out of the timeline.
+for _key in (
+        'coinbaseCardPayment', 'coinbaseConfirmedDevices', 'coinbaseDevicesUsed',
+        'coinbaseThirdParty', 'coinbasePersonalData',
+):
+    __artifacts_v2__[_key]['output_types'] = ['html', 'tsv', 'lava']
+
 import json
 import os
 from datetime import datetime, timezone

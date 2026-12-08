@@ -37,6 +37,15 @@ __artifacts_v2__ = {
     "redditUserPreferences": _meta("User Prefs", "user_preferences.csv", "settings"),
 }
 
+# No event time can lead these rows, so they are left out of the timeline.
+for _key in (
+        'redditCommentVotes', 'redditGildedComments', 'redditGildedPosts', 'redditHiddenPosts',
+        'redditRegistrationIp', 'redditLinkedPhone', 'redditLiveStreamPosts',
+        'redditPollVotes', 'redditPostVotes', 'redditSavedComments', 'redditSavedPosts',
+        'redditScheduledPosts', 'redditStatistics', 'redditUserPreferences',
+):
+    __artifacts_v2__[_key]['output_types'] = ['html', 'tsv', 'lava']
+
 import csv
 import os
 from datetime import datetime, timezone
