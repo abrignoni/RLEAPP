@@ -5,10 +5,10 @@ __artifacts_v2__ = {
                        "the columns the file carries.",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-07-09",
-        "last_update_date": "2026-07-09",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Snapchat",
-        "notes": "",
+        "notes": "Media is looked up by media id in the folder of the CSV file and below it. If it is not there, a file elsewhere is used only when this CSV is the one record file of this artifact that shares the most leading folders with it.",
         "paths": ('*/ai_conversations.csv', '*/*.*'),
         "output_types": "standard",
         "artifact_icon": "message-circle",
@@ -17,10 +17,10 @@ __artifacts_v2__ = {
 
 import csv
 import os
-import re
 from datetime import datetime, timezone
 
 from scripts.ilapfuncs import artifact_processor, check_in_media
+from scripts.snap_media import SnapMedia
 
 _DATETIME_COLUMNS = ('timestamp',)
 
@@ -70,23 +70,15 @@ def snapAiConvN(context):
     # token so any return layout links. Note: My AI returns seen so far carry a
     # different media_id form (e.g. "snap_<id>") and shipped no matching media,
     # so this path is present for completeness but not yet exercised by data.
-    media_lookup = {}
-    for path in files_found:
-        name = os.path.basename(path)
-        if name.lower().endswith('.csv'):
-            continue
-        media_lookup.setdefault(name, path)
-        media_lookup.setdefault(os.path.splitext(name)[0], path)
-        token = re.search(r'~(b~[^~]+)~v4', name)
-        if token:
-            media_lookup.setdefault(token.group(1), path)
+    snap_media = SnapMedia(files_found, [
+        path for path in files_found if os.path.basename(path).startswith('ai_conversations.csv')])
 
     checked_in = {}
 
-    def _media_refs(media_field):
+    def _media_refs(media_field, record_path):
         refs = []
         for token in (t.strip() for t in (media_field or '').split(';')):
-            path = media_lookup.get(token)
+            path = snap_media.find(token, record_path) if token else None
             if not token or not path:
                 continue
             if path not in checked_in:
@@ -97,7 +89,7 @@ def snapAiConvN(context):
 
     field_names = []
     records = []
-    source_path = ''
+    source_paths = []
     parsed = set()
     for file_found in files_found:
         if not os.path.basename(file_found).startswith('ai_conversations.csv'):
@@ -106,7 +98,7 @@ def snapAiConvN(context):
         if real_path in parsed:
             continue
         parsed.add(real_path)
-        source_path = file_found
+        source_paths.append(file_found)
         for header, rows in _read_sections(file_found):
             header = [h.strip().lower() for h in header]
             for name in header:
@@ -116,16 +108,17 @@ def snapAiConvN(context):
                 if not any(cell.strip() for cell in raw):
                     continue
                 values = dict(zip(header, raw))
+                source_file = context.get_relative_path(file_found)
                 timestamps = [_snap_ts(values.pop(name, '')) for name in _DATETIME_COLUMNS]
-                records.append((timestamps, values, _media_refs(values.get('media_id', ''))))
+                records.append((source_file, timestamps, values, _media_refs(values.get('media_id', ''), file_found)))
 
     # Media is placed right after Timestamp for readability.
     data_headers = tuple([('Timestamp', 'datetime'), ('Media', 'media')]
-                         + [name.capitalize() for name in field_names])
+                         + [name.capitalize() for name in field_names] + ['Source File'])
     # A single media reference is emitted as a bare id (what the LAVA viewer
     # resolves); a list is kept only when a record links more than one file.
     data_list = [timestamps + [(refs[0] if len(refs) == 1 else refs) if refs else '']
-                 + [values.get(name, '') for name in field_names]
-                 for timestamps, values, refs in records]
+                 + [values.get(name, '') for name in field_names] + [source_file]
+                 for source_file, timestamps, values, refs in records]
 
-    return data_headers, data_list, context.get_relative_path(source_path)
+    return data_headers, data_list, '\n'.join(source_paths)

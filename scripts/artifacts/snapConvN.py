@@ -4,10 +4,10 @@ __artifacts_v2__ = {
         "description": "Conversations parsed from a Snapchat law enforcement return (conversations.csv).",
         "author": "@AlexisBrignoni",
         "creation_date": "2024-06-13",
-        "last_update_date": "2026-07-09",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Snapchat",
-        "notes": "",
+        "notes": "Media is looked up by media id in the folder of the CSV file and below it. If it is not there, a file elsewhere is used only when this CSV is the one record file of this artifact that shares the most leading folders with it.",
         "paths": ('*/conversations.csv', '*/*.*'),
         "output_types": "standard",
         "artifact_icon": "message",
@@ -16,10 +16,10 @@ __artifacts_v2__ = {
 
 import csv
 import os
-import re
 from datetime import datetime, timezone
 
 from scripts.ilapfuncs import artifact_processor, check_in_media
+from scripts.snap_media import SnapMedia
 
 _MONTHS = {'Jan': 1, 'Feb': 2, 'Mar': 3, 'Apr': 4, 'May': 5, 'Jun': 6,
            'Jul': 7, 'Aug': 8, 'Sep': 9, 'Oct': 10, 'Nov': 11, 'Dec': 12}
@@ -72,23 +72,15 @@ def snapConvN(context):
     # the conversations.csv media_id column holds the "b~<id>" token; older returns
     # simply name the file "<media_id>.<ext>". Key the lookup by every form so
     # either layout links.
-    media_lookup = {}
-    for path in files_found:
-        name = os.path.basename(path)
-        if name.lower().endswith('.csv'):
-            continue
-        media_lookup.setdefault(name, path)
-        media_lookup.setdefault(os.path.splitext(name)[0], path)
-        token = re.search(r'~(b~[^~]+)~v4', name)
-        if token:
-            media_lookup.setdefault(token.group(1), path)
+    snap_media = SnapMedia(files_found, [
+        path for path in files_found if os.path.basename(path).startswith('conversations.csv')])
 
     checked_in = {}
 
-    def _media_refs(media_field):
+    def _media_refs(media_field, record_path):
         refs = []
         for token in (t.strip() for t in (media_field or '').split(';')):
-            path = media_lookup.get(token)
+            path = snap_media.find(token, record_path) if token else None
             if not token or not path:
                 continue
             if path not in checked_in:
@@ -101,7 +93,7 @@ def snapConvN(context):
     # were added mid-2026), so columns are mapped by header name, never by position.
     field_names = []
     records = []
-    source_path = ''
+    source_paths = []
     parsed = set()
     for file_found in files_found:
         if not os.path.basename(file_found).startswith('conversations.csv'):
@@ -110,7 +102,7 @@ def snapConvN(context):
         if real_path in parsed:  # the same file can match more than one search pattern
             continue
         parsed.add(real_path)
-        source_path = file_found
+        source_paths.append(file_found)
         for header, rows in _read_sections(file_found):
             header = [h.strip().lower() for h in header]
             for name in header:
@@ -120,12 +112,13 @@ def snapConvN(context):
                 if not any(cell.strip() for cell in raw):
                     continue
                 values = dict(zip(header, raw))
+                source_file = context.get_relative_path(file_found)
                 timestamp = _snap_ts(values.pop('timestamp', ''))
-                refs = _media_refs(values.get('media_id', ''))
+                refs = _media_refs(values.get('media_id', ''), file_found)
                 # A single media reference is emitted as a bare id (what the LAVA
                 # viewer resolves); a list is kept only for multi-media messages.
                 media = (refs[0] if len(refs) == 1 else refs) if refs else ''
-                records.append((timestamp, values, media))
+                records.append((source_file, timestamp, values, media))
 
     # Promote Media and the key participant/content columns to just after
     # message_type for readability; the rest keep their return (file) order.
@@ -142,10 +135,11 @@ def snapConvN(context):
         ordered += ['__media__'] + promoted
 
     data_headers = tuple([('Timestamp', 'datetime')] + [
-        ('Media', 'media') if name == '__media__' else name.capitalize() for name in ordered])
+        ('Media', 'media') if name == '__media__' else name.capitalize() for name in ordered]
+        + ['Source File'])
     data_list = [
         [timestamp] + [media if name == '__media__' else values.get(name, '')
-                       for name in ordered]
-        for timestamp, values, media in records]
+                       for name in ordered] + [source_file]
+        for source_file, timestamp, values, media in records]
 
-    return data_headers, data_list, context.get_relative_path(source_path)
+    return data_headers, data_list, '\n'.join(source_paths)
