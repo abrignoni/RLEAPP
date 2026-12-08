@@ -4,10 +4,10 @@ __artifacts_v2__ = {
         "description": "Parses the Profile Photo, Email, Phone Number, Gender, Date of birth and Website entries of personal_information.json in an Instagram data archive; other keys in the file are not reported",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-08-30",
-        "last_update_date": "2025-07-06",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "",
+        "notes": "Media is taken from the folders above the JSON file that names it. Failing that, a single file elsewhere in the input with the same path is used, if its folder holds none of the JSON files read here.",
         "paths": ('*/*_information/personal_information.json', '*/media/other/*.jpg'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",
@@ -18,6 +18,7 @@ import json
 import os
 
 from scripts.ilapfuncs import artifact_processor, check_in_media, convert_unix_ts_to_utc
+from scripts.instagram_media import ArchiveMedia
 
 def timestamp_check(timestamp):
     if timestamp:
@@ -29,6 +30,8 @@ def instagramPersinfo(context):
     files_found = context.get_files_found()
     data_list = []
     sources = []
+    archive_media = ArchiveMedia(files_found, [
+        path for path in files_found if os.path.basename(str(path)).startswith('personal_information.json')])
     
     for file_found in files_found:
         file_found = str(file_found)
@@ -43,36 +46,26 @@ def instagramPersinfo(context):
                         if key == 'media_map_data':
                             for a, b in values.items():
                                 if a == 'Profile Photo':
-                                    photo = (b.get('uri', '')).replace('media/other/','')
+                                    uri = b.get('uri', '')
                                     value = (b.get('title', ''))
                                     timestamp = timestamp_check(b.get('creation_timestamp', ''))
-                                    
                                     media_item = ''
-                                    
-                                    for match in files_found:
-                                        if photo in match:
-                                            if str(match).startswith('\\'):
-                                                sources.append(match[4:])
-                                            else:
-                                                sources.append(match)
-                                            # locationfiles = f'{report_folder}/media/other'
-                                            # filename = os.path.basename(match)
-                                            # Path(f'{locationfiles}').mkdir(parents=True, exist_ok=True)
-                                            # shutil.copy2(match, locationfiles)
-                                            # thumb = f'<img src="{locationfiles}/{filename}" width="300"></img>'
-                                            media_item = check_in_media(match,photo)
-                                            break
-                                                    
-                                    data_list.append((timestamp, a, value, media_item, ''))
+                                    media_path = archive_media.find(uri, file_found) if uri else None
+                                    if media_path:
+                                        sources.append(media_path)
+                                        media_item = check_in_media(media_path, os.path.basename(uri))
+                                    data_list.append((timestamp, a, value, media_item, '',
+                                                      context.get_relative_path(file_found)))
                         elif key == 'string_map_data':
                             for a, b in values.items():
                                 if a in ['Email','Phone Number','Gender','Date of birth','Website']:
                                     href = (b.get('href', ''))
                                     value = (b.get('value', ''))
                                     timestamp = timestamp_check(b.get('timestamp', ''))
-                                    data_list.append((timestamp, a, value, '',href))
+                                    data_list.append((timestamp, a, value, '', href,
+                                                      context.get_relative_path(file_found)))
                                                    
-    data_headers = (('Timestamp', 'datetime'), 'Key', 'Value', ('URI','media'), 'HREF')
+    data_headers = (('Timestamp', 'datetime'), 'Key', 'Value', ('URI','media'), 'HREF', 'Source File')
     #('HREF/URI','media'))
-    source_files = "\n".join(context.get_relative_path(s) for s in sources)
+    source_files = "\n".join(context.get_relative_path(s) for s in dict.fromkeys(sources))
     return data_headers, data_list, source_files
