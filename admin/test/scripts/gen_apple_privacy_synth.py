@@ -13,8 +13,9 @@ Covered:
     Sign-In Information, with different rows, which must both be read
   - a Devices.csv with its three tables, 0 for a time that is not set, and a lost mode time
   - an Activation Lock.csv with the Mac table and the table for other devices
-  - a row with more values than headings, and a time in a layout the reader does not know,
-    which must both be shown in Other Fields
+  - a row with more values than headings, rows cut to one value in the middle and at the end
+    of a file, and a time in a layout the reader does not know, which must all be shown in
+    Other Fields and leave the rows after them intact
 
 Usage:
     python admin/test/scripts/gen_apple_privacy_synth.py output.zip
@@ -48,7 +49,9 @@ def sign_ins_old_name():
         ["iCloud Account Services", "1000000001", "", "192.0.2.10", "2025-03-01T10:11:12Z", "0", ""],
         ["iTunes Music Store", "1000000001", "SYNTHDEVICE01", "198.51.100.7", "2025-03-02T23:59:59Z", "0",
          "Synthetic Person"],
+        ["cut short"],
         ["FaceTime", "1000000001", "", "2001:db8::5", "2 March 2025", "0", ""],
+        ["cut short at the end"],
     ])
 
 

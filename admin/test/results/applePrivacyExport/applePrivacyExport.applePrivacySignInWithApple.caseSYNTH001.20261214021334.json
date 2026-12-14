@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacySignInWithApple.caseSYNTH001.zip",
-    "start_time": "2026-12-14T02:05:54.205733+00:00",
-    "end_time": "2026-12-14T02:05:54.240320+00:00",
-    "run_time_seconds": 0.0001900196075439453,
+    "start_time": "2026-12-14T02:13:34.805671+00:00",
+    "end_time": "2026-12-14T02:13:34.840341+00:00",
+    "run_time_seconds": 0.0002868175506591797,
     "last_commit": {
-      "hash": "Uncommitted",
-      "author_name": "N/A",
-      "author_email": "N/A",
-      "date": "2026-12-13T21:05:54.238088",
-      "message": "File not yet committed to git"
+      "hash": "dac99f309ee288dde9113d22580ec38d1588cb02",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T21:07:55-05:00",
+      "message": "Add account and device artifacts for the Apple Data and Privacy export"
     }
   },
   "headers": [

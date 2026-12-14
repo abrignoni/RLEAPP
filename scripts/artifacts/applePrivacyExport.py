@@ -225,7 +225,8 @@ def _export_files(files_found, wanted):
 def _tables(text):
     """Yield (section title, records, misaligned row count) for each table of an export CSV.
 
-    A file holds either one table, or several, each under a line holding only its title. A row
+    A file holds either one table, or several, each under a line holding only its title. A title
+    opens the file or follows a blank line, and has the headings on the next line. Any other row
     with more or fewer values than its table has headings is kept whole, under one name.
     """
     rows = list(csv.reader(io.StringIO(text, newline='')))
@@ -233,8 +234,9 @@ def _tables(text):
     for position, row in enumerate(rows):
         if not any(cell.strip() for cell in row):
             continue
+        after_blank = position == 0 or not any(cell.strip() for cell in rows[position - 1])
         following = rows[position + 1] if position + 1 < len(rows) else []
-        if len(row) == 1 and (header is None or len(header) > 1) and len(following) != 1:
+        if len(row) == 1 and after_blank and len(following) > 1:
             if header is not None:
                 yield title, records, misaligned
             title, header, records, misaligned = row[0].strip(), None, [], 0

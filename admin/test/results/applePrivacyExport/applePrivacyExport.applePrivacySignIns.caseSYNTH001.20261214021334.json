@@ -5,20 +5,20 @@
     "function_name": "applePrivacySignIns",
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
-    "number_of_rows": 4,
-    "total_data_size_bytes": 329,
+    "number_of_rows": 6,
+    "total_data_size_bytes": 448,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacySignIns.caseSYNTH001.zip",
-    "start_time": "2026-12-14T02:05:54.240707+00:00",
-    "end_time": "2026-12-14T02:05:54.271084+00:00",
-    "run_time_seconds": 0.0004782676696777344,
+    "start_time": "2026-12-14T02:13:34.863667+00:00",
+    "end_time": "2026-12-14T02:13:34.887203+00:00",
+    "run_time_seconds": 0.0007951259613037109,
     "last_commit": {
-      "hash": "Uncommitted",
-      "author_name": "N/A",
-      "author_email": "N/A",
-      "date": "2026-12-13T21:05:54.267875",
-      "message": "File not yet committed to git"
+      "hash": "dac99f309ee288dde9113d22580ec38d1588cb02",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T21:07:55-05:00",
+      "message": "Add account and device artifacts for the Apple Data and Privacy export"
     }
   },
   "headers": [
@@ -54,6 +54,16 @@
     ],
     [
       "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Row that does not match the column headings: cut short"
+    ],
+    [
+      "",
       "FaceTime",
       "2001:db8::5",
       "",
@@ -61,6 +71,16 @@
       "",
       "1000000001",
       "Logged In Date: 2 March 2025"
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Row that does not match the column headings: cut short at the end"
     ],
     [
       "",
