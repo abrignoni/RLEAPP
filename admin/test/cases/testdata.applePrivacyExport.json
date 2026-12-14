@@ -5,13 +5,13 @@
     "make_data": {
       "input_data_path": "apple-privacy-synthetic.zip",
       "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
-      "timestamp": "2026-12-14T00:31:24.297645",
+      "timestamp": "2026-12-14T00:39:21.555359",
       "last_commit": {
-        "hash": "96fb8991aa69e34efef81339432320a10982cecb",
+        "hash": "3eab1b53f0121ea7aae2c7d63a23912a94b68e0e",
         "author_name": "Brigs",
         "author_email": "abrignoni@gmail.com",
-        "date": "2026-12-14T00:26:15-05:00",
-        "message": "Keep files that share a name apart in the iCloud artifacts"
+        "date": "2026-12-14T00:33:28-05:00",
+        "message": "Tell copies of a note from different notes by file content"
       }
     },
     "artifacts": {
@@ -216,7 +216,7 @@
           "*/iCloud Notes*/*",
           "*/iCloud Notes*.zip"
         ],
-        "file_count": 7,
+        "file_count": 8,
         "expected_output": {
           "headers": [],
           "data": []

@@ -388,6 +388,7 @@ def notes():
              " ContentHash at Import"],
             ["Synthetic list", "01-31-2025 10:11:12", "02-01-2025 10:11:12", "true", "false", "false", ""],
             ["New Note", "02-06-2025 10:11:12", "02-07-2025 10:11:12", "false", "false", "false", ""],
+            ["Synthetic pair", "02-08-2025 10:11:12", "02-09-2025 10:11:12", "false", "false", "false", ""],
             ["Synthetic twin", "02-02-2025 10:11:12", "02-03-2025 10:11:12", "false", "false", "false", ""],
             ["Synthetic twin", "02-04-2025 10:11:12", "02-05-2025 10:11:12", "false", "true", "false", ""],
         ])),
@@ -395,6 +396,8 @@ def notes():
         ("Notes/Synthetic list/Attachment.png", png(9, 9, 9)),
         ("Notes/New Note/New Note.txt", "New Note\n"),
         ("Notes/New Note/Attachment.png", png(8, 8, 8)),
+        ("Notes/Synthetic pair/Synthetic pair.txt", "Synthetic pair\n"),
+        ("Notes/Synthetic pair/Attachment.png", png(6, 6, 6)),
         ("Notes/Synthetic twin/Synthetic twin.txt", "Synthetic twin\nOne of two\n"),
     ]
 
@@ -405,10 +408,13 @@ def notes_second_part():
             ["Title", " Created On", " Modified On", " Pinned", " Deleted", " Drawing/Handwriting",
              " ContentHash at Import"],
             ["New Note", "03-03-2025 10:11:12", "03-04-2025 10:11:12", "false", "false", "false", ""],
+            ["Synthetic pair", "03-05-2025 10:11:12", "03-06-2025 10:11:12", "false", "false", "false", ""],
+            ["Synthetic pair", "03-07-2025 10:11:12", "03-08-2025 10:11:12", "false", "false", "false", ""],
             ["Synthetic list", "03-01-2025 10:11:12", "03-02-2025 10:11:12", "false", "false", "false", ""],
         ])),
         ("Notes/New Note/New Note.txt", "New Note\n"),
         ("Notes/New Note/Attachment.png", png(7, 7, 7)),
+        ("Notes/Synthetic pair/Synthetic pair.txt", "Synthetic pair\n"),
         ("Notes/Synthetic list/Synthetic list.txt", "Another note with the same title\n"),
         ("Notes/Synthetic list/Attachment.zip", b"not a zip"),
     ]

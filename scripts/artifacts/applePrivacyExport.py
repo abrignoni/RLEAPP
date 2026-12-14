@@ -544,7 +544,8 @@ def _with_versions(files_found):
     """
     others = {}
     for path in map(str, files_found):
-        if os.path.isdir(path):
+        # An empty folder of the input is listed too, and may not be there to read.
+        if not os.path.isfile(path):
             continue
         yield path, path
         folder, name = os.path.split(path)
@@ -1368,15 +1369,20 @@ def applePrivacyNotes(context):
 
     shown = {}
 
+    def part_and_title(key):
+        (_, folder), title = key
+        return posixpath.basename(folder), title
+
     def with_files(record, key):
         texts, others, files = notes.pop(key)
-        shown.setdefault(key[1], []).append(files)
+        shown.setdefault(part_and_title(key), []).append(files)
         record['Text'] = '\n\n'.join(texts)
         if others:
             record["Other files in the note's folder"] = ', '.join(others)
 
     def is_copy(key):
-        return any(notes[key][2] <= files for files in shown.get(key[1], ()))
+        # Zipped and unpacked copies of one part only; another part's note is not a copy.
+        return any(notes[key][2] <= files for files in shown.get(part_and_title(key), ()))
     titles = Counter(record.get('Title', '') for _, record in details)
     here = Counter((location, record.get('Title', '')) for location, record in details)
     unmatched = []
