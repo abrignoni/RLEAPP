@@ -3,7 +3,7 @@
 The export comes as zips named for an app or service, and a service can be split into
 numbered parts. The Apple Media Services zip holds most of its files in a second zip,
 Apple_Media_Services.zip, and one of the Other Data parts holds Apple Features Using
-iCloud.zip. The artifacts accept the zips as downloaded, or the folders they
+iCloud.zip and a zip of iCloud usage data. The artifacts accept the zips as downloaded, or the folders they
 unpack to. A file is read once per content, so a copy present zipped and unpacked gives its rows once.
 iCloud Drive zips are the exception: they hold the files themselves and can be very large, so
 one is read only when unpacked or when it is the input itself.
@@ -17,8 +17,8 @@ Update History (May 2019), Subscription History (February 2026), Customer Device
 (April and May 2019), Billing Information History (January 2026), TV App Favorites and
 Activity (May 2019), Playback Activity (May 2019), Podcasts Playstate (April 2019), App
 Store Click Activity (October 2026), iCloud Photos Photo Detail (January 2020), iCloud
-Bookmarks Recently Deleted (May 2019) and Devices Registered with Apple Messaging (May
-2019). No guide was found for the Drive Details, Notes Details, bookmark CSV, album list,
+Bookmarks Recently Deleted (May 2019), Devices Registered with Apple Messaging (May
+2019) and Other iCloud Usage Data (October 2025). No guide was found for the Drive Details, Notes Details, bookmark CSV, album list,
 iCalendar, vCard and voice memo files read here.
 """
 
@@ -401,6 +401,74 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "microphone",
     },
+    "applePrivacyDeviceEvents": {
+        "name": "Apple Privacy Export - Device Events",
+        "description": "Device events such as logins, iCloud sign-outs, restarts and name changes, with device model and the city of the IP address, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-14",
+        "last_update_date": "2026-12-14",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Reads the Device Events Information and Summary of Device Events Information tables from the iCloudUsageData CSV in an Other Data zip, as downloaded or unpacked. Apple's guide does not state a time zone for either. In testing, half of the times in Device Events Information fell within a minute of an account sign-in, which is marked as UTC, and none did at any other whole-hour offset. They are read as UTC. The tested rows were all in standard time. Times in the summary table were whole hours. They lined up with the same events in standard time, and with sign-ins in daylight and standard time, only when read as US Pacific time, although the devices were set to another zone. They are converted to UTC from Pacific time and show the start of the hour. The Timezone value in the Apple Account Updates Information table of the same file was also Pacific in testing, so it is not established whether the zone is Apple's or follows that value. If that table names another zone, do not rely on the converted time; use Time as Stored. A summary time in the hour that repeats when daylight time ends, or is skipped when it starts, is shown only as stored. An event can be in both tables, so do not add their rows together. The guide calls Event Type the type of event the user performs and does not say what starts each one, so an event alone does not show that a person was using the device. IP City is the city Apple determined from the device's IP address, per the guide. The guide does not describe it as a location reported by the device. In testing UDID Number was a 64-character code and not a readable UDID, so it tells devices apart. The file's Serial Number column was also a 64-character code, one per device. Neither could be matched to a readable serial number or UDID. The file writes the Services Enabled list in a way that breaks its row into extra values. The list is put back together, and the values after it are counted from the end of the row. The file's remaining columns, such as Serial Number and its other identifiers, country settings and storage size, are not shown. An Other Fields column is added only for a row that does not line up with its headings or a time that could not be read.",
+        "paths": (
+            '*/iCloudUsageData Set*.csv',
+            '*/other-data-iCloudUsageData*.zip',
+            '*/Other Data*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "smartphone",
+    },
+    "applePrivacyKeychainEvents": {
+        "name": "Apple Privacy Export - Keychain Events",
+        "description": "iCloud Keychain events, grouped with a count, with device model and the city of the IP address, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-14",
+        "last_update_date": "2026-12-14",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Reads the Keychain Feature Events table from the iCloudUsageData CSV in an Other Data zip, as downloaded or unpacked. Each row groups events: Event Count is how many, and Last Event Time is when the last one occurred, per Apple's guide. In testing every time was a whole hour. The guide does not state a time zone. In testing, more account sign-ins, which are marked as UTC, shared an hour with a row when the times were read as UTC than at any other whole-hour offset, in summer and in winter. They are read as UTC. The guide ties the table to adding new items in Keychain, but event types seen include Modify, Delete and Zone Subscribe. In testing the Application value was securityd on every row that had one. The guide does not describe it. An event alone does not show that a person was using the device or opened a password. IP City is the city Apple determined from the device's IP address, per the guide. The guide does not describe it as a location reported by the device. Device model and city are blank on rows where the file has none. Device Status and Keychain Device Status are reported as stored. The table has no column for the names of Keychain items. Other columns, such as Application, Record ID, Platform, the country and region settings and the size columns, are not shown. An Other Fields column is added only for a row that does not line up with its headings or a time that could not be read.",
+        "paths": (
+            '*/iCloudUsageData Set*.csv',
+            '*/other-data-iCloudUsageData*.zip',
+            '*/Other Data*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "key",
+    },
+    "applePrivacyPrivateRelay": {
+        "name": "Apple Privacy Export - iCloud Private Relay",
+        "description": "iCloud Private Relay requests with device model, and the city of the IP address where given, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-14",
+        "last_update_date": "2026-12-14",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Reads the Daily and Hourly iCloud Private Relay Requests tables from the iCloudUsageData CSV in an Other Data zip, as downloaded or unpacked. These tables have no column for web addresses. Request Time is when a Private Relay request was made, per Apple's guide, which does not state a time zone. In testing the times in the daily table were whole hours. Read as UTC and turned into a US Pacific date, each matched the Last Private Relay Usage Date on its own row. The hourly table matched the daily table hour for hour over the dates both cover, all in standard time, so both are read as UTC. The guide says the daily table groups requests by day, so its time is not the only time Private Relay was used that day. In testing the day was a US Pacific day, so one UTC date can hold more than one row for a device. A request alone does not show that a person was using the device. The same use can be in both tables. Only the daily table has a city. IP City is the city Apple determined from the device's IP address, per the guide. The guide does not describe it as a location reported by the device. Tokens Granted and Enablement Source are only in the hourly table. Other columns, such as first and last usage dates, active age, platform and the country settings, are not shown. An Other Fields column is added only for a row that does not line up with its headings or a time that could not be read.",
+        "paths": (
+            '*/iCloudUsageData Set*.csv',
+            '*/other-data-iCloudUsageData*.zip',
+            '*/Other Data*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "globe",
+    },
+    "applePrivacyEscrowEvents": {
+        "name": "Apple Privacy Export - Escrow Events",
+        "description": "Escrow events, which Apple's guide ties to adding a device, removing a device or signing in to a device, with device model and event status, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-14",
+        "last_update_date": "2026-12-14",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Reads the Escrow Events for Accounts with Two-Factor Authentication table from the iCloudUsageData CSV in an Other Data zip, as downloaded or unpacked. Apple's guide says these events happen when a user adds a device, removes a device or signs in to a device. It does not state a time zone. In testing every time fell within seconds of an account sign-in, which is marked as UTC, so they are read as UTC. The tested rows were all in standard time. One sign-in can give several rows. Event Type is blank on rows where the file has none. Event Status and Escrow Status are reported as stored; the guide does not list what the Escrow Status numbers mean. In testing the table iCloud Data Protection for a User with Two-Factor Authentication Enabled held the same events with times to the hour only. It is not read. Other columns, such as Password Recovery, Flow ID, the device's build and the account's storage plan, are not shown. An Other Fields column is added only for a row that does not line up with its headings or a time that could not be read.",
+        "paths": (
+            '*/iCloudUsageData Set*.csv',
+            '*/other-data-iCloudUsageData*.zip',
+            '*/Other Data*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "shield",
+    },
 }
 
 import base64
@@ -452,6 +520,8 @@ _CONTACT_CARD = re.compile(r'(^|/)[^/]+\.vcf$', re.I)
 _CALENDAR = re.compile(r'(^|/)[^/]+\.ics$', re.I)
 _MESSAGING_DEVICES = re.compile(r'(^|/)Devices Registered with Apple Messaging[^/]*\.json$', re.I)
 _VOICE_MEMO = re.compile(r'(^|/)Voice Memos/(.*/)?[^/]+\.(m4a|qta)$', re.I)
+_USAGE_DATA = re.compile(r'(^|/)iCloudUsageData Set[^/]*\.csv$', re.I)
+_USAGE_ZIP = re.compile(r'(^|/)other-data-iCloudUsageData[^/]*\.zip$', re.I)
 _INNER_ZIP = re.compile(r'(^|/)Apple_Media_Services[^/]*\.zip$', re.I)
 _FEATURES_ZIP = re.compile(r'(^|/)Apple Features Using iCloud[^/]*\.zip$', re.I)
 # How RLEAPP names the other files a zip given as the input holds under one name.
@@ -466,6 +536,10 @@ _MEDIA_LIMIT = 512 * 1024 * 1024
 # Content types seen in the export, used only to tell whether two headings are exchanged.
 _CONTENT_TYPES = {'iOS and tvOS Apps', 'Mac Apps', 'Movie Purchases', 'Movie Rentals',
                   'In-App Purchases'}
+
+_DEVICE_EVENTS = 'Device Events Information'
+_DEVICE_SUMMARY = 'Summary of Device Events Information'
+_PACIFIC = pytz.timezone('America/Los_Angeles')
 
 _DELETED_SECTION = 'Deleted Devices Information'
 _MISALIGNED = 'Row that does not match the column headings'
@@ -573,14 +647,14 @@ def _path_contents(path, wanted, inner_zip=_INNER_ZIP, limit=None):
         logfunc(f'Could not read {os.path.basename(path)}: {type(ex).__name__}')
 
 
-def _export_texts(files_found, wanted, name_matters=False):
+def _export_texts(files_found, wanted, name_matters=False, inner_zip=_INNER_ZIP):
     """Yield (path, full name, text) for each wanted file, loose or zipped, once per content.
 
     With name_matters, files with the same content and different names are all read.
     """
     seen = set()
     for staged, path in _with_versions(files_found):
-        for name, data in _path_contents(staged, wanted):
+        for name, data in _path_contents(staged, wanted, inner_zip):
             full_name = _OTHER_VERSION.sub('', name.replace('\\', '/'))
             name = posixpath.basename(full_name)
             digest = (hashlib.sha256(data).digest(), name if name_matters else '')
@@ -602,12 +676,13 @@ def _export_files(files_found, wanted):
         yield path, posixpath.basename(name), text
 
 
-def _tables(text):
+def _tables(text, realign=None):
     """Yield (section title, records, misaligned row count) for each table of an export CSV.
 
     A file holds either one table, or several, each under a line holding only its title. A title
     opens the file or follows a blank line, and has the headings on the next line. Any other row
-    with more or fewer values than its table has headings is kept whole, under one name.
+    with more or fewer values than its table has headings is kept whole, under one name, unless
+    realign, given the headings and the row, returns the row put right.
     """
     rows = list(csv.reader(io.StringIO(text, newline='')))
     title, header, records, misaligned = '', None, [], 0
@@ -622,11 +697,14 @@ def _tables(text):
             title, header, records, misaligned = row[0].strip(), None, [], 0
         elif header is None:
             header = [cell.strip() for cell in row]
-        elif len(row) != len(header):
-            misaligned += 1
-            records.append({_MISALIGNED: ' | '.join(cell.strip() for cell in row)})
         else:
-            records.append(dict(zip(header, (cell.strip() for cell in row))))
+            if len(row) != len(header) and realign:
+                row = realign(header, row) or row
+            if len(row) != len(header):
+                misaligned += 1
+                records.append({_MISALIGNED: ' | '.join(cell.strip() for cell in row)})
+            else:
+                records.append(dict(zip(header, (cell.strip() for cell in row))))
     if header is not None:
         yield title, records, misaligned
 
@@ -1697,4 +1775,131 @@ def applePrivacyVoiceMemos(context):
             data_list.append((created, modified, media or '', name, seconds))
     headers = (('Created', 'datetime'), ('Modified', 'datetime'), ('Recording', 'media'), 'File Name',
                'Length (seconds)')
+    return headers, data_list, '\n'.join(sources)
+
+
+def _join_services(header, row):
+    """Return the row with its Services Enabled list put back in one value, or None.
+
+    The file writes the list as "("a","b")", which reads as several values.
+    """
+    if 'Services Enabled' not in header or len(row) <= len(header):
+        return None
+    start = header.index('Services Enabled')
+    end = len(row) - (len(header) - start - 1)
+    if not row[start].lstrip().startswith('(') or not row[end - 1].rstrip(' "').endswith(')'):
+        return None
+    return [*row[:start], ','.join(row[start:end]), *row[end:]]
+
+
+def _usage_records(files_found, tables, sources):
+    """Yield (table title, record) for the named tables of the iCloud usage data."""
+    for path, name, text in _export_texts(files_found, _USAGE_DATA, inner_zip=_USAGE_ZIP):
+        for title, records, misaligned in _tables(text, _join_services):
+            if title not in tables:
+                continue
+            if misaligned:
+                logfunc(f'{posixpath.basename(name)}: {misaligned} row(s) of {title} '
+                        'do not match its heading line and are shown whole in Other Fields')
+            if records:
+                _note_source(sources, path)
+            for record in records:
+                yield title, record
+
+
+def _pacific_to_utc(value):
+    """Return a US Pacific wall time as UTC text, or '' when it has no single UTC time."""
+    try:
+        moment = datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
+        return _PACIFIC.localize(moment, is_dst=None).astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+    except (ValueError, OverflowError, pytz.InvalidTimeError):
+        return ''
+
+
+def _device_events(files_found, sources):
+    for title, record in _usage_records(files_found, {_DEVICE_EVENTS, _DEVICE_SUMMARY}, sources):
+        stored = record.get('Event Created Timestamp', '')
+        record['Event Time'] = _pacific_to_utc(stored) if title == _DEVICE_SUMMARY else stored
+        record['Services Enabled'] = ', '.join(
+            part for part in (cell.strip(' "()') for cell in record.get('Services Enabled', '').split(','))
+            if part)
+        yield title, record
+
+
+@artifact_processor
+def applePrivacyDeviceEvents(context):
+    sources = []
+    headers, data_list = _build(_device_events(context.get_files_found(), sources), (
+        ('Event Time', ('Event Time',), True),
+        ('Time as Stored', ('Event Created Timestamp',), False),
+        ('Event Type', ('Event Type',), False),
+        ('IP City', ('IP City',), False),
+        ('IP Country', ('IP Country Code',), False),
+        ('IP Domain', ('IP Domain',), False),
+        ('Device Model', ('Device Model',), False),
+        ('Hardware Version', ('Hardware Version',), False),
+        ('OS Version', ('OS Version',), False),
+        ('UDID Number (as stored)', ('UDID Number',), False),
+        ('Services Enabled', ('Services Enabled',), False),
+        ('Table', None, False),
+    ), show_rest=False)
+    return headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def applePrivacyKeychainEvents(context):
+    sources = []
+    records = _usage_records(context.get_files_found(), {'Keychain Feature Events'}, sources)
+    headers, data_list = _build(records, (
+        ('Last Event Time', ('Last Event Timestamp',), True),
+        ('Event Type', ('Event Type',), False),
+        ('Event Count', ('Event Count',), False),
+        ('IP City', ('IP City',), False),
+        ('IP Country', ('IP Country Code',), False),
+        ('IP Domain', ('IP Domain',), False),
+        ('Device Model', ('Device Model',), False),
+        ('OS Version', ('OS Version',), False),
+        ('Device GUID', ('Device GUID',), False),
+        ('Device Status', ('Device Status',), False),
+        ('Keychain Device Status', ('Keychain Device Status',), False),
+    ), show_rest=False)
+    return headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def applePrivacyPrivateRelay(context):
+    sources = []
+    records = _usage_records(context.get_files_found(), {
+        'Daily iCloud Private Relay Requests', 'Hourly iCloud Private Relay Requests'}, sources)
+    headers, data_list = _build(records, (
+        ('Request Time', ('Private Relay Request Timestamp',), True),
+        ('IP City', ('IP City',), False),
+        ('Device Model', ('Device Model',), False),
+        ('OS Version', ('OS Version',), False),
+        ('Device GUID', ('Device GUID',), False),
+        ('Subscriber Type', ('Subscriber Type',), False),
+        ('Tokens Granted', ('Private Relay Tokens Granted',), False),
+        ('Enablement Source', ('Enablement Source',), False),
+        ('Table', None, False),
+    ), show_rest=False)
+    return headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def applePrivacyEscrowEvents(context):
+    sources = []
+    records = _usage_records(context.get_files_found(), {
+        'Escrow Events for Accounts with Two-Factor Authentication'}, sources)
+    headers, data_list = _build(records, (
+        ('Event Time', ('Event Created Timestamp',), True),
+        ('Event Type', ('Event Type',), False),
+        ('Event Status', ('Event Status',), False),
+        ('Type Of Action', ('Type Of Action',), False),
+        ('Device Model', ('Device Model',), False),
+        ('Platform', ('Platform',), False),
+        ('OS Version', ('OS Version',), False),
+        ('Escrow Status', ('Escrow Status',), False),
+        ('Remaining Attempts', ('Remaining Attempts',), False),
+        ('Asset Identifier', ('Asset Identifier',), False),
+    ), show_rest=False)
     return headers, data_list, '\n'.join(sources)

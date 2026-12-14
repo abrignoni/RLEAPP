@@ -5,13 +5,13 @@
     "make_data": {
       "input_data_path": "apple-privacy-synthetic.zip",
       "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
-      "timestamp": "2026-12-14T00:39:21.555359",
+      "timestamp": "2026-12-14T01:02:14.937572",
       "last_commit": {
-        "hash": "3eab1b53f0121ea7aae2c7d63a23912a94b68e0e",
+        "hash": "19da1f789954e04a468819aff4c13679b53fbad2",
         "author_name": "Brigs",
         "author_email": "abrignoni@gmail.com",
-        "date": "2026-12-14T00:33:28-05:00",
-        "message": "Tell copies of a note from different notes by file content"
+        "date": "2026-12-14T00:41:05-05:00",
+        "message": "Skip empty folders and keep notes from different parts apart"
       }
     },
     "artifacts": {
@@ -270,6 +270,54 @@
         "search_patterns": [
           "*/Voice Memos/*",
           "*/Apple Features Using iCloud*.zip",
+          "*/Other Data*.zip"
+        ],
+        "file_count": 1,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "applePrivacyDeviceEvents": {
+        "search_patterns": [
+          "*/iCloudUsageData Set*.csv",
+          "*/other-data-iCloudUsageData*.zip",
+          "*/Other Data*.zip"
+        ],
+        "file_count": 1,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "applePrivacyKeychainEvents": {
+        "search_patterns": [
+          "*/iCloudUsageData Set*.csv",
+          "*/other-data-iCloudUsageData*.zip",
+          "*/Other Data*.zip"
+        ],
+        "file_count": 1,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "applePrivacyPrivateRelay": {
+        "search_patterns": [
+          "*/iCloudUsageData Set*.csv",
+          "*/other-data-iCloudUsageData*.zip",
+          "*/Other Data*.zip"
+        ],
+        "file_count": 1,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "applePrivacyEscrowEvents": {
+        "search_patterns": [
+          "*/iCloudUsageData Set*.csv",
+          "*/other-data-iCloudUsageData*.zip",
           "*/Other Data*.zip"
         ],
         "file_count": 1,
