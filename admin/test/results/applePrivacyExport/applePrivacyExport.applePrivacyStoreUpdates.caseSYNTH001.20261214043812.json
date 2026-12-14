@@ -1,0 +1,74 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Store Redownloads and Updates",
+    "function_name": "applePrivacyStoreUpdates",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 10,
+    "number_of_rows": 3,
+    "total_data_size_bytes": 379,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyStoreUpdates.caseSYNTH001.zip",
+    "start_time": "2026-12-14T04:38:12.017616+00:00",
+    "end_time": "2026-12-14T04:38:12.034756+00:00",
+    "run_time_seconds": 0.000453948974609375,
+    "last_commit": {
+      "hash": "5b536af2f2aeddb1760eef9c44d830fe8154a419",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T21:15:45-05:00",
+      "message": "Keep rows cut to one value out of the table titles"
+    }
+  },
+  "headers": [
+    "Activity Date",
+    "Item Name",
+    "Content Type",
+    "Version Text",
+    "Seller",
+    "Device IP Address",
+    "Device Details",
+    "Device Identifier",
+    "Item Reference Number",
+    "Apple Account Number"
+  ],
+  "data": [
+    [
+      1738576800,
+      "Synthetic Editor",
+      "Mac Apps",
+      "1.1",
+      "Example Developer LLC",
+      "198.51.100.22",
+      "MacAppStore/3.0 macOS/15.1",
+      "SYNTHDEVICE03",
+      "900000004",
+      "1000000001"
+    ],
+    [
+      1738404000,
+      "Synthetic Notes",
+      "iOS and tvOS Apps",
+      "2.0.1",
+      "Example Developer LLC",
+      "198.51.100.20",
+      "AppStore/3.0 iOS/18.1",
+      "SYNTHDEVICE01",
+      "900000001",
+      "1000000001"
+    ],
+    [
+      1738490400,
+      "Synthetic Album",
+      "Synthetic Unknown Type",
+      "",
+      "Example Label",
+      "198.51.100.21",
+      "iTunes/12.0",
+      "SYNTHDEVICE02",
+      "900000003",
+      "1000000001"
+    ]
+  ]
+}

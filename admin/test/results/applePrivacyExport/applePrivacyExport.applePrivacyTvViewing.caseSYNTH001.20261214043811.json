@@ -1,0 +1,90 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - TV App Viewing",
+    "function_name": "applePrivacyTvViewing",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 14,
+    "number_of_rows": 3,
+    "total_data_size_bytes": 275,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyTvViewing.caseSYNTH001.zip",
+    "start_time": "2026-12-14T04:38:11.900112+00:00",
+    "end_time": "2026-12-14T04:38:11.914573+00:00",
+    "run_time_seconds": 0.0003731250762939453,
+    "last_commit": {
+      "hash": "5b536af2f2aeddb1760eef9c44d830fe8154a419",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T21:15:45-05:00",
+      "message": "Keep rows cut to one value out of the table titles"
+    }
+  },
+  "headers": [
+    "Last Updated",
+    "First Played",
+    "Last Played",
+    "Description",
+    "Media Type",
+    "Channel",
+    "App",
+    "Play Position",
+    "Length",
+    "Finished",
+    "Model (as stored)",
+    "Platform",
+    "x-apple-tz (as stored)",
+    "Content ID"
+  ],
+  "data": [
+    [
+      1735787045,
+      1735783445,
+      1735787045,
+      "Synthetic Movie",
+      "MOVIE",
+      "Example Stream",
+      "com.example.stream",
+      "1:02:03",
+      "1:30:00",
+      "False",
+      "iPad",
+      "ipad",
+      "46800",
+      "synthetic.content.1"
+    ],
+    [
+      1735787045,
+      "",
+      "",
+      "Synthetic Show",
+      "TV",
+      "Example Other",
+      "com.example.other",
+      "0:00:00",
+      "0:25:00",
+      "True",
+      "",
+      "",
+      "",
+      "synthetic.content.2"
+    ],
+    [
+      "",
+      "",
+      "",
+      "Synthetic Show Without a Time",
+      "TV",
+      "",
+      "com.example.stream",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ]
+  ]
+}

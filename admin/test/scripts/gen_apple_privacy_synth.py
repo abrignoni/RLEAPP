@@ -16,6 +16,14 @@ Covered:
   - a row with more values than headings, rows cut to one value in the middle and at the end
     of a file, and a time in a layout the reader does not know, which must all be shown in
     Other Fields and leave the rows after them intact
+  - the media services zip with most files in a second zip inside it, beside a loose copy of
+    that second zip, which must not give the same rows twice
+  - a redownload and update file whose Content Type and Item Description hold each other's
+    values, which must be exchanged, and one with the guide's name and order, which must not
+  - a subscription with several purchase records, out of time order, which must become one row
+  - podcast episodes with and without a sign of having been played
+  - a TV app file with the export's field names, the guide's, no time, and an entry that is
+    not an event
 
 Usage:
     python admin/test/scripts/gen_apple_privacy_synth.py output.zip
@@ -24,12 +32,15 @@ Then feed the zip to make_test_data.py.
 """
 import csv
 import io
+import json
 import sys
 import zipfile
 
 STAMP = (2026, 1, 1, 0, 0, 0)
 ACCOUNT = "Apple Account and device information"
 OTHER = "Other Data Part 1 of 2"
+MEDIA = "Apple Media Services Information"
+INNER = "Apple_Media_Services"
 FOLDER = "Apple export"
 
 
@@ -142,6 +153,151 @@ def activation_lock():
     ])
 
 
+def store_purchases():
+    return csv_text([
+        ["Apple Account Number", "Item Purchased Date", "Content Type", "Item Reference Number", "Item Description",
+         "Container Reference Number", "Container Description", "Invoice Item Total", "Device Identifier",
+         "Device Details", "Device IP Address", "Invoice Date", "Purchase Created Date", "Order Number",
+         "Billing Information ID", "Payment Type", "Currency", "Purchase Chargeback?", "Refund Quantity"],
+        ["1000000001", "2025-01-02T03:04:05.678Z", "iOS and tvOS Apps", "900000001", "Synthetic Notes", "", "", "",
+         "SYNTHDEVICE01", "AppStore/3.0 iOS/18.1", "192.0.2.20", "", "", "SYNTHORDER1", "", "", "", "No", ""],
+        ["1000000001", "2025-01-03T00:00:00Z", "In-App Purchases", "900000002", "Synthetic Coins", "900000001",
+         "Synthetic Notes", "$1.99", "SYNTHDEVICE01", "AppStore/3.0 iOS/18.1", "\u2716", "01/03/2025",
+         "2025-01-03T00:00:01Z", "SYNTHORDER2", "500000000000001", "Synthetic Card", "USD", "Yes", "1"],
+    ])
+
+
+UPDATE_HEADINGS = ["Apple ID Number", "Activity Date", "Content Type", "Item Reference Number", "Item Description",
+                   "Version Text", "Seller", "Device Details", "Device IP Address", "Device Identifier"]
+
+
+def store_updates_exchanged():
+    return csv_text([
+        UPDATE_HEADINGS,
+        ["1000000001", "2025-02-01T10:00:00", "Synthetic Notes", "900000001", "iOS and tvOS Apps", "2.0.1",
+         "Example Developer LLC", "AppStore/3.0 iOS/18.1", "198.51.100.20", "SYNTHDEVICE01"],
+        ["1000000001", "2025-02-02T10:00:00", "Synthetic Album", "900000003", "Synthetic Unknown Type", "", "Example Label",
+         "iTunes/12.0", "198.51.100.21", "SYNTHDEVICE02"],
+    ])
+
+
+def store_updates_guide_order():
+    return csv_text([
+        UPDATE_HEADINGS,
+        ["1000000001", "2025-02-03T10:00:00", "Mac Apps", "900000004", "Synthetic Editor", "1.1",
+         "Example Developer LLC", "MacAppStore/3.0 macOS/15.1", "198.51.100.22", "SYNTHDEVICE03"],
+    ])
+
+
+def subscriptions():
+    headings = ["Apple Account Number", "Subscription ID", "Subscription Initiated Date", "Content Type",
+                "Item Description", "Container Description", "Device Identifier", "Device IP Address",
+                "Device Details", "Automatic Renewal?", "Last Automatic Renewal Disable Date",
+                "Last Automatic Renewal Enabled Date", "Subscription Purchase Price",
+                "Subscription Purchase Record Creation Date", "Subscription Purchase Record Last Modified Date",
+                "Subscription Purchase Reference ID", "Subscription Purchase Status", "Subscription Expiration Date"]
+    storage = ["1000000001", "700000001", "2024-01-01T00:00:00Z", "iCloud Storage Subscription", "Synthetic Storage",
+               "", "SYNTHDEVICE01", "192.0.2.20", "iCloud/1.0", "Yes", "", "2024-01-01T00:00:00Z"]
+    return csv_text([
+        headings,
+        storage + ["1.99", "2024-03-01T00:00:00Z", "2024-03-01T00:00:01Z", "700000000003", "4", ""],
+        storage + ["0.99", "2024-01-01T00:00:00Z", "2024-01-01T00:00:01Z", "700000000001", "4", ""],
+        storage + ["1.99", "2024-02-01T00:00:00Z", "2024-02-01T00:00:01Z", "700000000002", "1", ""],
+        ["1000000001", "700000002", "2024-06-01T00:00:00Z", "In-App Subscription", "Synthetic Premium",
+         "Synthetic Notes", "SYNTHDEVICE01", "\u2716", "AppStore/3.0 iOS/18.1", "No", "2024-07-01T00:00:00Z",
+         "2024-06-01T00:00:00Z", "4.99", "2024-06-01T00:00:00Z", "2024-06-01T00:00:01Z", "700000000004", "1",
+         "2024-08-01T00:00:00Z"],
+        ["cut short"],
+    ])
+
+
+def computer_authorizations():
+    return csv_text([
+        ["Apple ID Number", "Device Identifier", "Device Name", "Enabled?", "Associated Date"],
+        ["1000000001", "SYNTHDEVICE03", "Synthetic Laptop", "Yes", "2024-04-01T00:00:00Z"],
+    ])
+
+
+def push_authorizations():
+    return csv_text([
+        ["Apple ID Number", "Device Identifier", "Device Name", "Device Serial Number", "Associated Date",
+         "Latest Device Details"],
+        ["1000000001", "SYNTHDEVICE03", "Synthetic Laptop", "SYNTHSER0003", "2024-04-02T00:00:00Z",
+         "MacAppStore/3.0 macOS/15.1"],
+    ])
+
+
+def billing():
+    return csv_text([
+        ["Apple Account Number", "Billing Information ID", "Active?", "Billing Information Created Date",
+         "E-mail Address", "Billing First Name", "Billing Last Name", "Billing Street Address",
+         "Billing Street Address 2", "Billing Address City", "Billing State/Province", "Billing Postal Code",
+         "Billing Phone Area Code", "Billing Phone Number", "Billing Storefront Country", "Payment Type",
+         "Device IP address", "Device Details", "Card Issuing Bank Name", "Card Number"],
+        ["1000000001", "500000000000001", "Yes", "2023-01-01T00:00:00Z", "s*****@example.com", "S*******c", "P****n",
+         "1 Example Street", "Unit 2", "Exampleville", "EX", "00000", "555", "***0100", "United States",
+         "Synthetic Card", "203.0.113.30", "AppStore/3.0 iOS/16.1", "Example Bank", "0001"],
+    ])
+
+
+def tv_viewing():
+    return json.dumps({"events": [
+        {"stored_event": {
+            "bundle_id": "com.example.stream", "brand_id": "example.brand", "timestamp": 1735787045678,
+            "play_position_in_milliseconds": 3723999, "media_length_in_milliseconds": 5400000, "is_done": False,
+            "media_type": "MOVIE", "content_id": "synthetic.content.1",
+            "allowlisted_headers": [{"key": "model", "value": "iPad"}, {"key": "x-apple-tz", "value": "46800"}],
+            "statistics": {"first_played_timestamp": 1735783445678, "last_played_timestamp": 1735787045678},
+            "additional_attributes": {"device_info": [{"platform": "ipad", "manufacturer": ""}]}},
+         "event_interpretation": {"media_description": "Synthetic Movie", "channel_name": "Example Stream",
+                                  "readable_timestamp": "Thu Jan 02 03:04:05 GMT 2025"}},
+        {"bundle_id": "com.example.other", "human_readable_brand": "Example Other", "timestamp": 1735787045000,
+         "play_cursor_in_milliseconds": 0, "media_length_in_milliseconds": 1500000, "is_done": True,
+         "media_type": "TV", "canonical_id": "synthetic.content.2",
+         "human_readable_media_description": "Synthetic Show"},
+        {"stored_event": {"bundle_id": "com.example.stream", "media_type": "TV"},
+         "event_interpretation": {"media_description": "Synthetic Show Without a Time"}},
+        "not an event",
+    ], "user_settings": []})
+
+
+def playback():
+    return csv_text([
+        ["Item Reference", "Item Description", "Last activity timestamp", "Playback position", "Play count",
+         "Has been played?"],
+        ["900000005", "Synthetic Movie", "2025-03-04T05:06:07.890Z", "1234.5", "2", "Yes"],
+        ["900000006", "Synthetic Song", "2025-03-05T05:06:07Z", "0.0", "0", "No"],
+    ])
+
+
+def podcasts():
+    return csv_text([
+        ["Feed URL", "Episode ID", "Visible?", "Marked as played on", "Manually set", "Is New?", "Last played on",
+         "Playback position", "Play count", "Has been played?"],
+        ["https://feed.example.com/a", "SYNTHEPISODE1", "", "", "No", "Yes", "2025-03-06T05:06:07.000Z", "61.5", "0",
+         "No"],
+        ["https://feed.example.com/a", "SYNTHEPISODE2", "", "", "Yes", "No", "", "", "", ""],
+        ["https://feed.example.com/a", "SYNTHEPISODE3", "", "", "No", "Yes", "", "0.0", "0", "No"],
+        ["https://feed.example.com/a", "SYNTHEPISODE4", "", "2025-03-07T05:06:07.000Z", "Yes", "No", "", "0.0", "0",
+         "No"],
+    ])
+
+
+def app_store_activity():
+    return csv_text([
+        ["Action Type", "App Store User ID", "Device Identifier", "Event Date Time", "Event Type", "Hardware Model",
+         "Hardware Type", "Impressed Content Names", "Item Descriptions", "Item ID", "OS", "OS Version",
+         "Page Context", "Page ID", "Page URL", "Purchase Date", "Search Tab Term", "Search Term",
+         "Search Term Source", "Term", "Timezone Offset Min"],
+        ["input", "1000000001", "SYNTHDEVICE04", "2025-04-01T01:02:03.456Z", "search", "iPhone17,1", "iPhone", "", "",
+         "", "iOS", "18.1", "Search", "hints", "", "2025-04-01", "", "", "", "synth", "-780"],
+        ["submit", "1000000001", "SYNTHDEVICE04", "1 April 2025", "search", "iPhone17,1", "iPhone",
+         "not reported", "", "", "iOS", "18.1", "Search", "SearchTopResults", "https://apps.example.com/search",
+         "2025-04-01", "synthetic notes", "synthetic notes", "user", "synthetic notes", "-780"],
+        ["cut short"],
+    ])
+
+
 def zip_bytes(members):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -150,8 +306,30 @@ def zip_bytes(members):
     return buf.getvalue()
 
 
+def media_files():
+    history = f"{INNER}/Stores Activity/Account and Transaction History"
+    return zip_bytes([
+        (f"{history}/Store Transaction Purchase and Free Apps History.csv", store_purchases()),
+        (f"{history}/Subscription History.csv", subscriptions()),
+        (f"{history}/Customer Device History - Computer Authorizations.csv", computer_authorizations()),
+        (f"{history}/Customer Device History - Push Notification Authorization.csv", push_authorizations()),
+        (f"{INNER}/Apple Media Services/Billing Information History.csv", billing()),
+        (f"{INNER}/Stores Activity/Apple TV and Podcast Information/TV App Favorites and Activity.json", tv_viewing()),
+        (f"{INNER}/Stores Activity/Apple TV and Podcast Information/Podcasts Playstate.csv", podcasts()),
+        (f"{INNER}/Stores Activity/Play Position Information/Playback Activity.csv", playback()),
+        (f"{INNER}/Stores Activity/Other Activity/App Store Click Activity.csv", app_store_activity()),
+    ])
+
+
 def build():
     return zip_bytes([
+        (f"{FOLDER}/{MEDIA}.zip", zip_bytes([
+            (f"{MEDIA}/{INNER}.zip", media_files()),
+            (f"{MEDIA}/Update and Redownload History/iTunes and App-Book Re-download and Update History.csv",
+             store_updates_exchanged()),
+        ])),
+        (f"{FOLDER}/{MEDIA}/{INNER}.zip", media_files()),
+        (f"{FOLDER}/{MEDIA}/Store Redownload and Update History.csv", store_updates_guide_order()),
         (f"{FOLDER}/{ACCOUNT}.zip", zip_bytes([
             (f"{ACCOUNT}/Apple ID SignOn Information.csv", sign_ins_old_name()),
             (f"{ACCOUNT}/Apple Account Sign-In Information.csv", sign_ins_guide_name()),

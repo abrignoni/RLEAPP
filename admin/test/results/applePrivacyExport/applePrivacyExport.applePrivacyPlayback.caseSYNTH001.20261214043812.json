@@ -1,0 +1,76 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Playback Positions",
+    "function_name": "applePrivacyPlayback",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 8,
+    "number_of_rows": 4,
+    "total_data_size_bytes": 329,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyPlayback.caseSYNTH001.zip",
+    "start_time": "2026-12-14T04:38:12.000512+00:00",
+    "end_time": "2026-12-14T04:38:12.017200+00:00",
+    "run_time_seconds": 0.00045490264892578125,
+    "last_commit": {
+      "hash": "5b536af2f2aeddb1760eef9c44d830fe8154a419",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T21:15:45-05:00",
+      "message": "Keep rows cut to one value out of the table titles"
+    }
+  },
+  "headers": [
+    "Last Activity",
+    "Item",
+    "Playback Position (seconds)",
+    "Play Count",
+    "Has Been Played?",
+    "Item Reference",
+    "File",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      1741237567,
+      "https://feed.example.com/a",
+      "61.5",
+      "0",
+      "No",
+      "SYNTHEPISODE1",
+      "Podcasts Playstate",
+      "Is New?: Yes"
+    ],
+    [
+      "",
+      "https://feed.example.com/a",
+      "0.0",
+      "0",
+      "No",
+      "SYNTHEPISODE4",
+      "Podcasts Playstate",
+      "Marked as played on: 2025-03-07T05:06:07.000Z\nManually set: Yes"
+    ],
+    [
+      1741064767,
+      "Synthetic Movie",
+      "1234.5",
+      "2",
+      "Yes",
+      "900000005",
+      "Playback Activity",
+      ""
+    ],
+    [
+      1741151167,
+      "Synthetic Song",
+      "0.0",
+      "0",
+      "No",
+      "900000006",
+      "Playback Activity",
+      ""
+    ]
+  ]
+}
