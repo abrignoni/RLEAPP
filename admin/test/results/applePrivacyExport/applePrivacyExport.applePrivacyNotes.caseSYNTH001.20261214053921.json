@@ -1,0 +1,146 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - iCloud Notes",
+    "function_name": "applePrivacyNotes",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 8,
+    "number_of_rows": 11,
+    "total_data_size_bytes": 1016,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyNotes.caseSYNTH001.zip",
+    "start_time": "2026-12-14T05:39:21.927379+00:00",
+    "end_time": "2026-12-14T05:39:21.944189+00:00",
+    "run_time_seconds": 0.001138925552368164,
+    "last_commit": {
+      "hash": "3eab1b53f0121ea7aae2c7d63a23912a94b68e0e",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-14T00:33:28-05:00",
+      "message": "Tell copies of a note from different notes by file content"
+    }
+  },
+  "headers": [
+    "Modified On (no zone stated)",
+    "Created On (no zone stated)",
+    "Title",
+    "Text",
+    "Pinned",
+    "Deleted",
+    "Drawing/Handwriting",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      "2025-03-04 10:11:12",
+      "2025-03-03 10:11:12",
+      "New Note",
+      "New Note",
+      "false",
+      "false",
+      "false",
+      "Other files in the note's folder: Attachment.png"
+    ],
+    [
+      "2025-03-06 10:11:12",
+      "2025-03-05 10:11:12",
+      "Synthetic pair",
+      "",
+      "false",
+      "false",
+      "false",
+      ""
+    ],
+    [
+      "2025-03-08 10:11:12",
+      "2025-03-07 10:11:12",
+      "Synthetic pair",
+      "",
+      "false",
+      "false",
+      "false",
+      ""
+    ],
+    [
+      "2025-03-02 10:11:12",
+      "2025-03-01 10:11:12",
+      "Synthetic list",
+      "Another note with the same title",
+      "false",
+      "false",
+      "false",
+      "Other files in the note's folder: Attachment.zip"
+    ],
+    [
+      "2025-02-01 10:11:12",
+      "2025-01-31 10:11:12",
+      "Synthetic list",
+      "Synthetic list\n\nFirst fabricated line\nSecond, with a comma",
+      "true",
+      "false",
+      "false",
+      "Other files in the note's folder: Attachment.png"
+    ],
+    [
+      "2025-02-07 10:11:12",
+      "2025-02-06 10:11:12",
+      "New Note",
+      "New Note",
+      "false",
+      "false",
+      "false",
+      "Other files in the note's folder: Attachment.png"
+    ],
+    [
+      "2025-02-09 10:11:12",
+      "2025-02-08 10:11:12",
+      "Synthetic pair",
+      "Synthetic pair",
+      "false",
+      "false",
+      "false",
+      "Other files in the note's folder: Attachment.png"
+    ],
+    [
+      "2025-02-03 10:11:12",
+      "2025-02-02 10:11:12",
+      "Synthetic twin",
+      "",
+      "false",
+      "false",
+      "false",
+      ""
+    ],
+    [
+      "2025-02-05 10:11:12",
+      "2025-02-04 10:11:12",
+      "Synthetic twin",
+      "",
+      "false",
+      "true",
+      "false",
+      ""
+    ],
+    [
+      "",
+      "",
+      "Synthetic pair",
+      "Synthetic pair",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "Synthetic twin",
+      "Synthetic twin\nOne of two",
+      "",
+      "",
+      "",
+      ""
+    ]
+  ]
+}

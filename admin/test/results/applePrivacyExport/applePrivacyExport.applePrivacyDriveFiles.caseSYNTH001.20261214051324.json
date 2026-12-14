@@ -1,0 +1,59 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - iCloud Drive Files",
+    "function_name": "applePrivacyDriveFiles",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 9,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 223,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyDriveFiles.caseSYNTH001.zip",
+    "start_time": "2026-12-14T05:13:24.101122+00:00",
+    "end_time": "2026-12-14T05:13:24.115581+00:00",
+    "run_time_seconds": 0.00013685226440429688,
+    "last_commit": {
+      "hash": "9a0140acc7ee455fc18bb4c611816d81cd4ed04d",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T23:40:10-05:00",
+      "message": "Add store, device, billing and viewing artifacts for the Apple Data and Privacy export"
+    }
+  },
+  "headers": [
+    "Modified On (no zone stated)",
+    "Created On (no zone stated)",
+    "Last Opened On (no zone stated)",
+    "Title",
+    "Type",
+    "Size (as stored)",
+    "Favourite",
+    "Base Hash",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      "2025-02-01 10:11:12",
+      "2025-01-31 10:11:12",
+      "2025-02-03 04:05:06",
+      "Synthetic File.txt",
+      "file",
+      "1234",
+      "no",
+      "SYNTHHASH1=",
+      ""
+    ],
+    [
+      "2025-02-01 10:11:12",
+      "31-01-2025 10:11:12",
+      "",
+      "Synthetic App.pkg",
+      "package",
+      "99",
+      "yes",
+      "SYNTHHASH2=",
+      "Executable: yes\nPackage Signature: SYNTHSIGNATURE"
+    ]
+  ]
+}

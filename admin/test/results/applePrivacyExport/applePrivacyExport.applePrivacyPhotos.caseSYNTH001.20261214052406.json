@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - iCloud Photos",
+    "function_name": "applePrivacyPhotos",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 11,
+    "number_of_rows": 8,
+    "total_data_size_bytes": 588,
+    "media_checkins": 3,
+    "media_embedded_checkins": 3,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyPhotos.caseSYNTH001.zip",
+    "start_time": "2026-12-14T05:24:06.155500+00:00",
+    "end_time": "2026-12-14T05:24:06.174937+00:00",
+    "run_time_seconds": 0.0015900135040283203,
+    "last_commit": {
+      "hash": "302d51acccd23a883c0d96879a81ec713c06ea19",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-14T00:15:18-05:00",
+      "message": "Add iCloud content artifacts for the Apple Data and Privacy export"
+    }
+  },
+  "headers": [
+    "Original Creation Date",
+    "Import Date",
+    "Media",
+    "File Name",
+    "Albums",
+    "View Count (as stored)",
+    "Favorite",
+    "Hidden",
+    "Deleted",
+    "File Checksum",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      1740790920,
+      1740790980,
+      "mock_hash_for_SYNTH_0001.PNG",
+      "SYNTH_0001.PNG",
+      "Synthetic Trip | Synthetic Other | Synthetic Same",
+      "1",
+      "no",
+      "no",
+      "no",
+      "SYNTHSUM4",
+      ""
+    ],
+    [
+      1740877320,
+      1740877380,
+      "mock_hash_for_SYNTH_0002.PNG",
+      "SYNTH_0002.PNG",
+      "Synthetic Trip",
+      "1",
+      "no",
+      "no",
+      "no",
+      "SYNTHSUM6",
+      ""
+    ],
+    [
+      1735689900,
+      1735819560,
+      "mock_embedded_html_path",
+      "SYNTH_0001.PNG",
+      "Synthetic Trip | Synthetic Other | Synthetic Same",
+      "3",
+      "yes",
+      "no",
+      "no",
+      "SYNTHSUM1",
+      ""
+    ],
+    [
+      1735866300,
+      1735866360,
+      "",
+      "SYNTH_0004.PNG",
+      "",
+      "0",
+      "no",
+      "no",
+      "no",
+      "SYNTHSUM5",
+      ""
+    ],
+    [
+      1754071140,
+      "",
+      "",
+      "SYNTH_0002.PNG",
+      "Synthetic Trip",
+      "0",
+      "no",
+      "yes",
+      "no",
+      "SYNTHSUM2",
+      "importDate: 1 August 2025"
+    ],
+    [
+      "",
+      "",
+      "mock_hash_for_SYNTH_0003.PNG",
+      "SYNTH_0003.PNG",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "mock_embedded_html_path",
+      "SYNTH_0004.PNG",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "mock_embedded_html_path",
+      "SYNTH_0004.PNG",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ]
+  ]
+}

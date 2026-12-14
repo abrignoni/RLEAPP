@@ -1,0 +1,59 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - iCloud Contacts",
+    "function_name": "applePrivacyContacts",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 9,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 298,
+    "media_checkins": 0,
+    "media_embedded_checkins": 1,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyContacts.caseSYNTH001.zip",
+    "start_time": "2026-12-14T05:13:24.163544+00:00",
+    "end_time": "2026-12-14T05:13:24.178846+00:00",
+    "run_time_seconds": 0.0004780292510986328,
+    "last_commit": {
+      "hash": "9a0140acc7ee455fc18bb4c611816d81cd4ed04d",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T23:40:10-05:00",
+      "message": "Add store, device, billing and viewing artifacts for the Apple Data and Privacy export"
+    }
+  },
+  "headers": [
+    "Revised",
+    "Name",
+    "Phone Numbers",
+    "Email Addresses",
+    "Organization",
+    "Addresses",
+    "Groups",
+    "Photo",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      1735787045,
+      "Synthetic Person",
+      "(555) 555-0100 (CELL)\n555-0101 (School)",
+      "synthetic@example.com (Home)",
+      "Example, Inc., Testing",
+      "1 Example Street\nUnit 2, Exampleville, EX, 00000, United States (WORK)",
+      "Synthetic Team",
+      "mock_embedded_html_path",
+      "NOTE: First line\nsecond line\nBDAY: 1990-01-02"
+    ],
+    [
+      "",
+      "Synthetic Company",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "REV: yesterday"
+    ]
+  ]
+}

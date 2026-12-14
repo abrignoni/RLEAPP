@@ -1,9 +1,12 @@
-"""Account, device, store and viewing records from an Apple Data and Privacy export (privacy.apple.com).
+"""Account, device, store, viewing and iCloud content records from an Apple Data and Privacy export (privacy.apple.com).
 
 The export comes as zips named for an app or service, and a service can be split into
 numbered parts. The Apple Media Services zip holds most of its files in a second zip,
-Apple_Media_Services.zip. The artifacts accept the zips as downloaded, or the folders they
-unpack to. A file that is present in more than one form is read once.
+Apple_Media_Services.zip, and one of the Other Data parts holds Apple Features Using
+iCloud.zip. The artifacts accept the zips as downloaded, or the folders they
+unpack to. A file is read once per content, so a copy present zipped and unpacked gives its rows once.
+iCloud Drive zips are the exception: they hold the files themselves and can be very large, so
+one is read only when unpacked or when it is the input itself.
 
 Field meanings come from Apple's File Guides (https://privacy.apple.com/file-guides):
 Apple Account Sign-In Information (September 2026), Apple Account Device Information
@@ -12,8 +15,11 @@ Apple Account Sign-In Information (September 2026), Apple Account Device Informa
 Transaction Purchase and Free Apps Download History (April 2026), Store Redownload and
 Update History (May 2019), Subscription History (February 2026), Customer Device History
 (April and May 2019), Billing Information History (January 2026), TV App Favorites and
-Activity (May 2019), Playback Activity (May 2019), Podcasts Playstate (April 2019) and App
-Store Click Activity (October 2026).
+Activity (May 2019), Playback Activity (May 2019), Podcasts Playstate (April 2019), App
+Store Click Activity (October 2026), iCloud Photos Photo Detail (January 2020), iCloud
+Bookmarks Recently Deleted (May 2019) and Devices Registered with Apple Messaging (May
+2019). No guide was found for the Drive Details, Notes Details, bookmark CSV, album list,
+iCalendar, vCard and voice memo files read here.
 """
 
 __artifacts_v2__ = {
@@ -258,7 +264,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-13",
         "requirements": "none",
         "category": "Apple (iCloud, AirDrop)",
-        "notes": "Reads App Store Click Activity.csv from the Apple Media Services Information zip as downloaded, from the Apple_Media_Services zip inside it, or unpacked. The file marks its times with a Z and they are read as UTC. Event Type and Action Type are Apple's text as stored; the guide does not list them. A row with the event type impressions can have no Action Type and a list of content the guide describes as shown to the user, so do not read such a row as something the person did. Term, Search Term and Search Tab Term are separate columns in the file and can differ on one row. The guide defines Term only as associated to an event. Rows with the action type input can hold part of a word. Search Term Source says where the search tab term came from; hint is one of its values, so do not read every term as typed. Timezone Offset Min is the difference between UTC and local time in minutes, as stored; the sign is not established here. Purchase Date is not reported. The guide defines it as the date of purchase, but it can hold the date of the event on rows that are not purchases. The file has over 100 columns, and the others, such as the lists of content shown, page history and user agent, are not reported. An Other Fields column is added only for a time that could not be read or a row that does not line up with its headings. The export also has click activity for Apple Music and the Apple TV app, and payment and purchase server events. No artifact here reports those, and other files in the Apple Media Services zip are not read either. App Store User ID can be the same on every row. The guide has fields for a change of user ID, so it may not be. It is kept so rows stay apart when more than one export is processed together.",
+        "notes": "Reads App Store Click Activity.csv from the Apple Media Services Information zip as downloaded, from the Apple_Media_Services zip inside it, or unpacked. The file marks its times with a Z and they are read as UTC. Event Type and Action Type are Apple's text as stored; the guide does not list them. A row with the event type impressions can have no Action Type and a list of content the guide describes as shown to the user, so do not read such a row as something the person did. Term, Search Term and Search Tab Term are separate columns in the file and can differ on one row. The guide defines Term only as associated to an event. Rows with the action type input can hold part of a word. Search Term Source says where the search tab term came from; hint is one of its values, so do not read every term as typed. Timezone Offset Min is the difference between UTC and local time in minutes, as stored; the sign is not established here. Purchase Date is not reported. The guide defines it as the date of purchase, but it can hold the date of the event on rows that are not purchases. The file has over 100 columns, and the others, such as the lists of content shown, page history and user agent, are not reported. An Other Fields column is added only for a time that could not be read or a row that does not line up with its headings. The export also has click activity for Apple Music and the Apple TV app, and payment and purchase server events. No artifact here reports those. Apple Music Click Activity.csv and TV App with Channel Support Click Activity.csv have their own guides and have not been assessed for an artifact. Purchase Server Events.csv holds server side information related to the user's purchase events, per its guide. It and the Payment Authorization files are not read. Whether they hold purchases or attempts that the Store Purchases artifact lacks has not been checked. Other files in the Apple Media Services zip are not read either. App Store User ID can be the same on every row. The guide has fields for a change of user ID, so it may not be. It is kept so rows stay apart when more than one export is processed together.",
         "paths": (
             '*/App Store Click Activity*.csv',
             '*/Apple_Media_Services*.zip',
@@ -267,21 +273,156 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "search",
     },
+    "applePrivacyPhotos": {
+        "name": "Apple Privacy Export - iCloud Photos",
+        "description": "Photos and videos in iCloud Photos, shown with their dates, view count and albums, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-13",
+        "last_update_date": "2026-12-13",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Reads Photo Details.csv and the album lists, and shows the photo or video each row names, from the iCloud Photos zip as downloaded or unpacked. The file marks its times with GMT and gives them to the minute. Import Date is when the file was imported to the library, per Apple's guide. The guide defines only imgName and Import Date. originalCreationDate is read as a time the same way. viewCount, fileChecksum, favorite, hidden and deleted are reported as stored and their meaning is not established here. The media is matched by file name in the same folder as the details file, or anywhere under the iCloud Photos folders when only one row and one photo or video have the name. A photo or video that cannot be matched to one row, because it has none or because several different files share its name, gets a row of its own with no dates. Media over 512 MB inside a zip is not shown and is logged; unpack the zip to show it. Albums lists each album file that names the image. The album files hold only file names, so two photos with the same name show the same albums. An Other Fields column is added only when the file has a value in a column this artifact does not name, a time it could not read, or a row that does not line up with its headings. Blank, N/A, NA and 0 are left out of it. AlbumInfo.json and Subscribed Albums.json, which Apple's guides list for shared albums, and the iCloud Photos usage data are not read.",
+        "paths": (
+            '*/iCloud Photos*/*',
+            '*/iCloud Photos*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "photo",
+    },
+    "applePrivacyDriveFiles": {
+        "name": "Apple Privacy Export - iCloud Drive Files",
+        "description": "Files in iCloud Drive with their created, modified and last opened times and size, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-13",
+        "last_update_date": "2026-12-13",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Reads the Drive Details CSVs. Unpack the iCloud Drive zips first, or give one to RLEAPP as the input itself: a zip found inside a folder or another zip is not opened, because it holds the files themselves and can be many gigabytes. The file does not state a time zone, so times are text with no zone. They are read as month first, the order seen in testing, and rewritten year first so they sort. A file that stores the day first would be misread where the day is 12 or less. A value in another layout is left as stored. The file does not say whether Created On is when the file was made or when it was added to iCloud Drive, and Created On and Modified On can hold the same value. Titles can repeat, and the file does not give the folder. Whole rows can repeat in the file and are reported as often as the file has them. Size is as stored; the file does not name a unit. Base Hash is reported as stored; how it is calculated is not established. Package Signature and Executable appear in Other Fields unless blank, N/A, NA, 0 or no. What they record is not established here, so do not read Executable as showing that the file is a program. Shared Information.csv and Subscribed Information.csv, which Apple's guides list, are not read. The iCloud Drive usage data, which its guide describes as information on the user's activity in iCloud Drive, is not read either.",
+        "paths": (
+            '*/Drive Details*.csv',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "folder",
+    },
+    "applePrivacyNotes": {
+        "name": "Apple Privacy Export - iCloud Notes",
+        "description": "Notes in iCloud with their text and times, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-13",
+        "last_update_date": "2026-12-13",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Reads Notes Details.csv and the text files in the Notes folder, from the iCloud Notes zip as downloaded or unpacked. The file does not state a time zone, so times are text with no zone. They are read as month first, the order seen in testing, and rewritten year first so they sort. A file that stores the day first would be misread where the day is 12 or less. A value in another layout is left as stored. The text comes from the folder that has the note's title. When two notes of one details file have the same title, or no folder can be matched, the text is not attached to a note and is shown on a row of its own with no times. A file in a note's folder that is not a .txt file is named in Other Fields and not shown. That has not been run on a real note with attachments. A file in a subfolder of the note gets a row of its own. Other Fields also holds any other value in the details file, such as ContentHash at Import. Pinned, Deleted and Drawing/Handwriting are Apple's values as stored. The iCloud Notes usage data and Subscribed Notes Info.csv, which Apple's guides list, are not read.",
+        "paths": (
+            '*/iCloud Notes*/*',
+            '*/iCloud Notes*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "notes",
+    },
+    "applePrivacyBookmarks": {
+        "name": "Apple Privacy Export - iCloud Bookmarks",
+        "description": "Safari bookmarks kept in iCloud, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-13",
+        "last_update_date": "2026-12-13",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Reads the Bookmarks CSV and, when present, Recently Deleted.csv, from the iCloud Bookmarks zip as downloaded or unpacked. The bookmark file marks its times with GMT and gives them to the minute. Many bookmarks can share one modified time, so do not read it as the time a bookmark was added. A bookmark is not a visit. Favorite and Deleted are Apple's yes or no as stored. Rows from Recently Deleted.csv have their Folder and Deleted On values in Other Fields, with Deleted On as stored. Their Modified On, Favorite and Deleted columns are blank, and File names the file. That layout comes from Apple's guide and has not been run on a real file. Whether Reading List items are among the rows is not established. Bookmarks.html, the file Apple's guide describes, and the Safari usage data are not read. An Other Fields column is added only when the file has a value in a column this artifact does not name, a time it could not read, or a row that does not line up with its headings. Blank, N/A, NA and 0 are left out of it.",
+        "paths": (
+            '*/iCloud Bookmarks*/*.csv',
+            '*/iCloud Bookmarks*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "bookmark",
+    },
+    "applePrivacyContacts": {
+        "name": "Apple Privacy Export - iCloud Contacts",
+        "description": "Contact cards in iCloud with phone numbers, email addresses, groups and photo, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-13",
+        "last_update_date": "2026-12-13",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Reads the vCard files from the iCloud Contacts zip as downloaded or unpacked. Revised is the card's REV value. It is read as UTC when written as date and time with dashes and colons, with or without a final Z. Any other form is left in Other Fields as stored. The label after a phone number, email address or postal address is the card's custom label, or else its type values; pref, voice and internet are left out. Groups lists each group card that names this contact. A group card gets no row, so a group with no contacts is not shown. Other Fields holds the card's remaining values. The name parts, product, version, UID, photo details, address format code and show-as value are left out of it, as is a value that is blank, N/A, NA or 0. Contacts Metadata.csv, which Apple's guide lists with card creation and change times, is not read.",
+        "paths": (
+            '*/iCloud Contacts*/*.vcf',
+            '*/iCloud Contacts*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "users",
+    },
+    "applePrivacyCalendar": {
+        "name": "Apple Privacy Export - iCloud Calendar Events",
+        "description": "Calendar events with location, organizer and attendees, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-13",
+        "last_update_date": "2026-12-13",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Reads the iCalendar files from the iCloud Calendars and Reminders zip as downloaded or unpacked. Start and End are in UTC, converted with the zone the event names. They are blank for an all-day event, a time with no zone, or a zone that is not known; Start and End as Stored hold the file's own value and zone when the event has one, and End as Stored holds the duration when the event gives that in place of an end. Zone names are looked up in the time zone database; the file's own zone definitions are not used. Created and Last Modified are the event's own values. A to-do in an iCalendar file is shown with the type Reminder and its due time under End. A repeating event is one row with its rule, not one row per date, and a changed occurrence stored as its own event gets its own row. To-dos and repeating events have not been run on a real file. The status after an attendee is the one stored on the event. An event in the calendar is not evidence that it took place or that anyone attended. Calendar is the name of the iCalendar file. An Other Fields column is added only when an event has a value not shown elsewhere, such as excluded dates or a URL; its identifier, stamp, sequence and busy setting are left out. Alarms, Calendar Preferences.csv, Reminders.csv and Calendar Metadata.json are not read. Calendar Metadata.json has an entry per calendar with its display name, time zone and times, and can list calendars that have no iCalendar file.",
+        "paths": (
+            '*/iCloud Calendars and Reminders*/*.ics',
+            '*/iCloud Calendars and Reminders*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "calendar",
+    },
+    "applePrivacyMessagingDevices": {
+        "name": "Apple Privacy Export - Messaging Devices",
+        "description": "Devices registered with Apple messaging services, with the account's phone numbers and email addresses, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-13",
+        "last_update_date": "2026-12-13",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Reads Devices Registered with Apple Messaging.json from an Other Data zip as downloaded or unpacked. Apple's guide lists no time field for this file, and none is read. Device Trust Level is the security level of the user's account on the device, and User Trust Level that of the account, per the guide. User Handles are the email addresses and phone numbers associated with the account, per Apple's guide; the file lists them once for the account, so they repeat on every device. Services are the names stored for the device's registrations. A registration is not evidence that the service was used on the device. A User Trust Level column is added only when the file has that value.",
+        "paths": (
+            '*/Devices Registered with Apple Messaging*.json',
+            '*/Other Data*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "devices",
+    },
+    "applePrivacyVoiceMemos": {
+        "name": "Apple Privacy Export - Voice Memos",
+        "description": "Voice memo recordings kept in iCloud, with the times in each recording's header, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-13",
+        "last_update_date": "2026-12-13",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Shows the .m4a and .qta files in the Voice Memos folder, from an Other Data zip as downloaded, from the Apple Features Using iCloud zip inside it, or unpacked. Created and Modified come from the movie header inside each recording, which counts seconds from 1904 in UTC (ISO/IEC 14496-12). They are values inside the file, and what wrote them is not established here. Length is the header's duration divided by its time scale. A blank time means the header has none or could not be read. The zip can hold several different recordings under one name, and unpacking it can keep only one of them, so give RLEAPP the zip as downloaded. A recording over 512 MB inside a zip is not shown and is logged. The file name is reported as stored. Whether the app or the person chose it is not established here. The other files in the Apple Features zip, such as News, Books and Wi-Fi networks, are not read.",
+        "paths": (
+            '*/Voice Memos/*',
+            '*/Apple Features Using iCloud*.zip',
+            '*/Other Data*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "microphone",
+    },
 }
 
+import base64
 import csv
 import hashlib
 import io
 import json
 import os
+import posixpath
 import re
 import shutil
+import struct
 import tempfile
 import zipfile
 import zlib
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
-from scripts.ilapfuncs import artifact_processor, logfunc
+import pytz
+
+from scripts.ilapfuncs import (artifact_processor, check_in_embedded_media, check_in_media,
+                               logfunc)
 
 _READ_ERRORS = (OSError, zipfile.BadZipFile, zlib.error, RuntimeError, NotImplementedError,
                 EOFError, ValueError)
@@ -300,10 +441,27 @@ _BILLING = re.compile(r'(^|/)Billing Information History[^/]*\.csv$', re.I)
 _TV_VIEWING = re.compile(r'(^|/)TV App Favorites and Activity[^/]*\.json$', re.I)
 _PLAYBACK = re.compile(r'(^|/)(Playback Activity|Podcasts Playstate|Apple TV Bookmarks)[^/]*\.csv$', re.I)
 _APP_STORE = re.compile(r'(^|/)App Store Click Activity[^/]*\.csv$', re.I)
+_PHOTO_DETAILS = re.compile(r'(^|/)Photo Details[^/]*\.csv$', re.I)
+_PHOTO_ALBUM = re.compile(r'(^|/)Albums/[^/]*\.csv$', re.I)
+_PHOTO_MEDIA = re.compile(r'(^|/)iCloud Photos[^/]*/(.*/)?[^/]+\.(?!(csv|json|zip|xml|txt|html)$)[^./]+$', re.I)
+_DRIVE_DETAILS = re.compile(r'(^|/)Drive Details[^/]*\.csv$', re.I)
+_NOTES_DETAILS = re.compile(r'(^|/)Notes Details[^/]*\.csv$', re.I)
+_NOTE_FILE = re.compile(r'(^|/)iCloud Notes[^/]*/Notes/(?P<note>.+)/[^/]+$', re.I)
+_BOOKMARKS = re.compile(r'(^|/)(Bookmarks|Recently Deleted)[^/]*\.csv$', re.I)
+_CONTACT_CARD = re.compile(r'(^|/)[^/]+\.vcf$', re.I)
+_CALENDAR = re.compile(r'(^|/)[^/]+\.ics$', re.I)
+_MESSAGING_DEVICES = re.compile(r'(^|/)Devices Registered with Apple Messaging[^/]*\.json$', re.I)
+_VOICE_MEMO = re.compile(r'(^|/)Voice Memos/(.*/)?[^/]+\.(m4a|qta)$', re.I)
 _INNER_ZIP = re.compile(r'(^|/)Apple_Media_Services[^/]*\.zip$', re.I)
+_FEATURES_ZIP = re.compile(r'(^|/)Apple Features Using iCloud[^/]*\.zip$', re.I)
+# How RLEAPP names the other files a zip given as the input holds under one name.
+_OTHER_VERSION = re.compile(r'~zip-entry-\d+(?=(\.[^./\\]*)?$)')
 
 # A zip found inside another is copied to a temporary file, on disk above this size.
 _SPOOL_SIZE = 32 * 1024 * 1024
+
+# A photo, video or recording is read into memory to be shown from a zip, up to this size.
+_MEDIA_LIMIT = 512 * 1024 * 1024
 
 # Content types seen in the export, used only to tell whether two headings are exchanged.
 _CONTENT_TYPES = {'iOS and tvOS Apps', 'Mac Apps', 'Movie Purchases', 'Movie Rentals',
@@ -317,6 +475,9 @@ _MISALIGNED = 'Row that does not match the column headings'
 _JAVA_DATE = re.compile(r'^[A-Za-z]{3} ([A-Za-z]{3}) (\d{1,2}) (\d{2}):(\d{2}):(\d{2}) (GMT|UTC) (\d{4})$')
 _MONTHS = {name: number for number, name in enumerate(
     ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), 1)}
+# "Friday August 1,2025 5:59 PM GMT", to the minute.
+_LONG_DATE = re.compile(r'^[A-Za-z]+ ([A-Za-z]{3})[a-z]* (\d{1,2}), ?(\d{4}) (\d{1,2}):(\d{2}) ?([AP])M (GMT|UTC)$')
+_MONTH_FIRST = re.compile(r'^(0[1-9]|1[0-2])-([0-2]\d|3[01])-(\d{4}) (\d{2}:\d{2}:\d{2})$')
 _ISO_DATE = re.compile(r'^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,6})\d*)?Z?$')
 
 _NO_VALUE = {'', 'n/a', 'na', '0'}
@@ -340,12 +501,18 @@ def _to_utc(value):
             month, day, hour, minute, second, _, year = match.groups()
             return datetime(int(year), _MONTHS[month], int(day), int(hour), int(minute),
                             int(second), tzinfo=timezone.utc)
+        match = _LONG_DATE.match(text)
+        if match and match.group(1) in _MONTHS and 1 <= int(match.group(4)) <= 12:
+            month, day, year, hour, minute, half, _ = match.groups()
+            return datetime(int(year), _MONTHS[month], int(day),
+                            int(hour) % 12 + (12 if half == 'P' else 0), int(minute),
+                            tzinfo=timezone.utc)
     except ValueError:
         pass
     return None
 
 
-def _zip_contents(archive, source, wanted, nested=False):
+def _zip_contents(archive, source, wanted, inner_zip=_INNER_ZIP, limit=None):
     """Yield (member name, bytes) for each wanted file, looking one level into the inner zip."""
     for member in archive.infolist():
         name = member.filename
@@ -353,24 +520,51 @@ def _zip_contents(archive, source, wanted, nested=False):
             continue
         try:
             if wanted.search(name):
+                if limit and member.file_size > limit:
+                    logfunc(f'{os.path.basename(name)} is over {limit // 1024 ** 2} MB inside '
+                            f'{source} and is not shown; unpack the zip to show it')
+                    continue
                 yield name, archive.read(member)
-            elif not nested and _INNER_ZIP.search(name):
+            elif inner_zip and inner_zip.search(name):
                 with tempfile.SpooledTemporaryFile(max_size=_SPOOL_SIZE) as copy:
                     with archive.open(member) as handle:
                         shutil.copyfileobj(handle, copy)
                     copy.seek(0)
                     with zipfile.ZipFile(copy) as inner:
-                        yield from _zip_contents(inner, os.path.basename(name), wanted, True)
+                        yield from _zip_contents(inner, os.path.basename(name), wanted, None, limit)
         except _READ_ERRORS as ex:
             logfunc(f'Could not read {os.path.basename(name)} in {source}: {type(ex).__name__}')
 
 
-def _path_contents(path, wanted):
+def _with_versions(files_found):
+    """Yield (path to read, found path) for each file.
+
+    When a zip given as the input holds different files under one name, RLEAPP stages the others
+    beside the first one and does not list them. They are yielded here with the first one's path.
+    """
+    others = {}
+    for path in map(str, files_found):
+        # An empty folder of the input is listed too, and may not be there to read.
+        if not os.path.isfile(path):
+            continue
+        yield path, path
+        folder, name = os.path.split(path)
+        if folder not in others:
+            others[folder] = {}
+            for other in sorted(os.listdir(folder or '.')):
+                first = _OTHER_VERSION.sub('', other)
+                if first != other:
+                    others[folder].setdefault(first, []).append(other)
+        for other in others[folder].get(name, ()):
+            yield os.path.join(folder, other), path
+
+
+def _path_contents(path, wanted, inner_zip=_INNER_ZIP, limit=None):
     """Yield (name, bytes) for each wanted file that a found path is or holds."""
     try:
         if path.lower().endswith('.zip'):
             with zipfile.ZipFile(path) as archive:
-                yield from _zip_contents(archive, os.path.basename(path), wanted)
+                yield from _zip_contents(archive, os.path.basename(path), wanted, inner_zip, limit)
         elif wanted.search(path.replace('\\', '/')):
             with open(path, 'rb') as handle:
                 data = handle.read()
@@ -379,16 +573,17 @@ def _path_contents(path, wanted):
         logfunc(f'Could not read {os.path.basename(path)}: {type(ex).__name__}')
 
 
-def _export_files(files_found, wanted):
-    """Yield (path, file name, text) for each wanted file, loose or zipped, once per content."""
+def _export_texts(files_found, wanted, name_matters=False):
+    """Yield (path, full name, text) for each wanted file, loose or zipped, once per content.
+
+    With name_matters, files with the same content and different names are all read.
+    """
     seen = set()
-    for path in files_found:
-        path = str(path)
-        if os.path.isdir(path):
-            continue
-        for name, data in _path_contents(path, wanted):
-            name = os.path.basename(name)
-            digest = hashlib.sha256(data).digest()
+    for staged, path in _with_versions(files_found):
+        for name, data in _path_contents(staged, wanted):
+            full_name = _OTHER_VERSION.sub('', name.replace('\\', '/'))
+            name = posixpath.basename(full_name)
+            digest = (hashlib.sha256(data).digest(), name if name_matters else '')
             if digest in seen:
                 logfunc(f'{name} was already read from another copy; skipped')
                 continue
@@ -398,7 +593,13 @@ def _export_files(files_found, wanted):
             except UnicodeDecodeError:
                 logfunc(f'{name} is not valid UTF-8; unreadable characters are replaced')
                 text = data.decode('utf-8-sig', 'replace')
-            yield path, name, text
+            yield path, full_name, text
+
+
+def _export_files(files_found, wanted):
+    """Yield (path, file name, text) for each wanted file, loose or zipped, once per content."""
+    for path, name, text in _export_texts(files_found, wanted):
+        yield path, posixpath.basename(name), text
 
 
 def _tables(text):
@@ -922,4 +1123,578 @@ def applePrivacyAppStoreActivity(context):
         ('Device Identifier', ('Device Identifier',), False),
         ('App Store User ID', ('App Store User ID',), False),
     ), show_rest=False)
+    return headers, data_list, '\n'.join(sources)
+
+
+def _note_source(sources, path):
+    if path not in sources:
+        sources.append(path)
+
+
+def _folder(path, name):
+    """Where a file sits: its folder, inside the zip it came from when there is one."""
+    return (path if path.lower().endswith('.zip') else '', posixpath.dirname(name))
+
+
+def _media_index(files_found):
+    """Return {(folder, file name): items} for the photos and videos.
+
+    An item is (found path, staged path, None), or (zip path, zip path, member). A zip can hold
+    several files under one name.
+    """
+    index = {}
+    for staged, path in _with_versions(files_found):
+        if not path.lower().endswith('.zip'):
+            name = path.replace('\\', '/')
+            if _PHOTO_MEDIA.search(name):
+                index.setdefault((_folder(path, name), posixpath.basename(name)), []).append(
+                    (path, staged, None))
+            continue
+        try:
+            with zipfile.ZipFile(staged) as archive:
+                for member in archive.infolist():
+                    name = member.filename
+                    if not member.is_dir() and _PHOTO_MEDIA.search(name):
+                        index.setdefault((_folder(path, name), posixpath.basename(name)), []).append(
+                            (path, staged, member))
+        except _READ_ERRORS as ex:
+            logfunc(f'Could not read {os.path.basename(path)}: {type(ex).__name__}')
+    return index
+
+
+def _fingerprint(path):
+    """Return a file's (size, CRC-32), the pair a zip records for its members."""
+    size = crc = 0
+    try:
+        with open(path, 'rb') as handle:
+            while block := handle.read(1 << 20):
+                size, crc = size + len(block), zlib.crc32(block, crc)
+    except OSError as ex:
+        logfunc(f'Could not read {os.path.basename(path)}: {type(ex).__name__}')
+        return path, None
+    return size, crc
+
+
+def _by_content(items):
+    """Return {(size, CRC-32): item}, so copies of one photo count once."""
+    found = {}
+    for item in items:
+        _, staged, member = item
+        key = (member.file_size, member.CRC) if member else _fingerprint(staged)
+        found.setdefault(key, item)
+    return found
+
+
+def _show_file(path, staged, name):
+    """Check a file outside a zip in for the report and return its reference, or ''."""
+    if staged == path:
+        return check_in_media(path, name) or ''
+    try:
+        with open(staged, 'rb') as handle:
+            return check_in_embedded_media(path, handle.read(), name) or ''
+    except OSError as ex:
+        logfunc(f'Could not read {os.path.basename(staged)}: {type(ex).__name__}')
+    return ''
+
+
+def _show_media(item, name, archives):
+    """Check a photo or video in for the report and return its reference, or ''."""
+    path, staged, member = item
+    if member is None:
+        return _show_file(path, staged, name)
+    if member.file_size > _MEDIA_LIMIT:
+        logfunc(f'{name} is over {_MEDIA_LIMIT // 1024 ** 2} MB inside {os.path.basename(path)} '
+                'and is not shown; unpack the zip to show it')
+        return ''
+    try:
+        if staged not in archives:
+            archives[staged] = zipfile.ZipFile(staged)
+        data = archives[staged].read(member)
+    except _READ_ERRORS as ex:
+        logfunc(f'Could not read {name} in {os.path.basename(path)}: {type(ex).__name__}')
+        return ''
+    return check_in_embedded_media(path, data, name) or ''
+
+
+@artifact_processor
+def applePrivacyPhotos(context):
+    files_found = context.get_files_found()
+    sources, details, albums = [], [], {}
+    for path, name, text in _export_texts(files_found, _PHOTO_DETAILS):
+        _note_source(sources, path)
+        for _, records, _ in _tables(text):
+            details.extend((_folder(path, name), record) for record in records)
+    for path, name, text in _export_texts(files_found, _PHOTO_ALBUM, name_matters=True):
+        _note_source(sources, path)
+        album = os.path.splitext(posixpath.basename(name))[0]
+        for _, records, _ in _tables(text):
+            for record in records:
+                names = albums.setdefault(record.get('Images', ''), [])
+                if album not in names:
+                    names.append(album)
+
+    index = _media_index(files_found)
+    by_name = {}
+    for (_, name), items in index.items():
+        by_name.setdefault(name, []).extend(items)
+    contents = {name: _by_content(items) for name, items in by_name.items() if len(items) > 1}
+    rows, shown = [], {}
+    names = [record.get('imgName', '') for _, record in details]
+    repeated = {name for name, count in Counter(names).items() if count > 1}
+    for (folder, record), name in zip(details, names):
+        # Another folder's file is used only when no other row has the name.
+        items = index.get((folder, name)) or ([] if name in repeated else by_name.get(name, []))
+        if len(items) > 1:
+            items = list(_by_content(items).values())
+        item = items[0] if len(items) == 1 else None
+        if item is not None:
+            shown.setdefault(name, []).append(item)
+        rows.append((name, record, item))
+    for name, items in by_name.items():
+        if name in shown and name not in contents:
+            continue
+        used = _by_content(shown.get(name, []))
+        left = contents.get(name) or _by_content(items)
+        rows.extend((name, {'imgName': name}, item) for key, item in left.items() if key not in used)
+
+    archives, records = {}, []
+    try:
+        for name, record, item in rows:
+            if item is not None:
+                _note_source(sources, item[0])
+            records.append(('', {**record, 'Albums': ' | '.join(albums.get(name, ())),
+                                 'Media': _show_media(item, name, archives) if item else ''}))
+    finally:
+        for archive in archives.values():
+            archive.close()
+    headers, data_list = _build(records, (
+        ('Original Creation Date', ('originalCreationDate',), True),
+        ('Import Date', ('importDate', 'Import Date'), True),
+        ('Media', ('Media',), False),
+        ('File Name', ('imgName',), False),
+        ('Albums', ('Albums',), False),
+        ('View Count (as stored)', ('viewCount',), False),
+        ('Favorite', ('favorite',), False),
+        ('Hidden', ('hidden',), False),
+        ('Deleted', ('deleted',), False),
+        ('File Checksum', ('fileChecksum',), False),
+    ))
+    headers = tuple(('Media', 'media') if header == 'Media' else header for header in headers)
+    return headers, data_list, '\n'.join(sources)
+
+
+def _year_first(records, _name):
+    """Rewrite month first times with no zone as year first text, so they sort."""
+    for record in records:
+        for key in ('Created On', 'Modified On', 'Last Opened On'):
+            match = _MONTH_FIRST.match(record.get(key, ''))
+            if match:
+                month, day, year, clock = match.groups()
+                record[key] = f'{year}-{month}-{day} {clock}'
+    return records
+
+
+@artifact_processor
+def applePrivacyDriveFiles(context):
+    # A zip is read only when it is the input itself, where its members are found by name.
+    sources = []
+    records = _records(context.get_files_found(), _DRIVE_DETAILS, sources, _year_first)
+    headers, data_list = _build(records, (
+        ('Modified On (no zone stated)', ('Modified On',), False),
+        ('Created On (no zone stated)', ('Created On',), False),
+        ('Last Opened On (no zone stated)', ('Last Opened On',), False),
+        ('Title', ('Title',), False),
+        ('Type', ('Type',), False),
+        ('Size (as stored)', ('Size',), False),
+        ('Favourite', ('Favourite',), False),
+        ('Base Hash', ('Base Hash',), False),
+    ), nothing=_NO_ANSWER)
+    return headers, data_list, '\n'.join(sources)
+
+
+def _listed_notes(files_found):
+    """Yield (path, zip it is in or '', full name, text bytes or None, fingerprint).
+
+    These are the files of the Notes folder. The bytes are given for text files only.
+    """
+    for staged, path in _with_versions(files_found):
+        name = path.replace('\\', '/')
+        try:
+            if _NOTE_FILE.search(name):
+                data = None
+                if name.lower().endswith('.txt'):
+                    with open(staged, 'rb') as handle:
+                        data = handle.read()
+                yield path, '', name, data, _fingerprint(staged)
+            elif name.lower().endswith('.zip'):
+                with zipfile.ZipFile(staged) as archive:
+                    for member in archive.infolist():
+                        name = member.filename
+                        if not member.is_dir() and _NOTE_FILE.search(name):
+                            yield path, path, name, (
+                                archive.read(member) if name.lower().endswith('.txt') else None
+                            ), (member.file_size, member.CRC)
+        except _READ_ERRORS as ex:
+            logfunc(f'Could not read {posixpath.basename(name)}: {type(ex).__name__}')
+
+
+def _note_files(files_found, sources):
+    """Return {(location, note folder): (texts, other file names, files)} for the Notes folder.
+
+    Files is a set of (file name, size, CRC-32), which tells a copy from another note.
+    """
+    notes = {}
+    for path, container, name, data, fingerprint in _listed_notes(files_found):
+        match = _NOTE_FILE.search(name)
+        location = (container, posixpath.dirname(name[:match.start('note') - len('Notes/')]))
+        texts, others, files = notes.setdefault((location, match.group('note')), ([], [], set()))
+        _note_source(sources, path)
+        file_name = posixpath.basename(name)
+        files.add((file_name, *fingerprint))
+        if data is None:
+            others.append(file_name)
+        else:
+            texts.append(data.decode('utf-8-sig', 'replace').strip())
+    return notes
+
+
+@artifact_processor
+def applePrivacyNotes(context):
+    files_found, sources, details = context.get_files_found(), [], []
+    for path, name, text in _export_texts(files_found, _NOTES_DETAILS):
+        _note_source(sources, path)
+        for _, records, _ in _tables(text):
+            details.extend((_folder(path, name), record) for record in _year_first(records, name))
+    notes = _note_files(files_found, sources)
+
+    shown = {}
+
+    def part_and_title(key):
+        (_, folder), title = key
+        return posixpath.basename(folder), title
+
+    def with_files(record, key):
+        texts, others, files = notes.pop(key)
+        shown.setdefault(part_and_title(key), []).append(files)
+        record['Text'] = '\n\n'.join(texts)
+        if others:
+            record["Other files in the note's folder"] = ', '.join(others)
+
+    def is_copy(key):
+        # Zipped and unpacked copies of one part only; another part's note is not a copy.
+        return any(notes[key][2] <= files for files in shown.get(part_and_title(key), ()))
+    titles = Counter(record.get('Title', '') for _, record in details)
+    here = Counter((location, record.get('Title', '')) for location, record in details)
+    unmatched = []
+    for location, record in details:
+        title = record.get('Title', '')
+        if here[(location, title)] == 1 and (location, title) in notes:
+            with_files(record, (location, title))
+        elif titles[title] == 1:
+            unmatched.append(record)
+    for record in unmatched:
+        keys = {frozenset(notes[key][2]): key for key in notes if key[1] == record.get('Title', '')}
+        if len(keys) == 1:
+            with_files(record, *keys.values())
+    records = [('', record) for _, record in details]
+    for key in list(notes):
+        if is_copy(key):
+            continue
+        record = {'Title': key[1]}
+        with_files(record, key)
+        records.append(('', record))
+    headers, data_list = _build(records, (
+        ('Modified On (no zone stated)', ('Modified On',), False),
+        ('Created On (no zone stated)', ('Created On',), False),
+        ('Title', ('Title',), False),
+        ('Text', ('Text',), False),
+        ('Pinned', ('Pinned',), False),
+        ('Deleted', ('Deleted',), False),
+        ('Drawing/Handwriting', ('Drawing/Handwriting',), False),
+    ))
+    return headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def applePrivacyBookmarks(context):
+    sources = []
+    headers, data_list = _build(_records(context.get_files_found(), _BOOKMARKS, sources), (
+        ('Modified On', ('modifiedOn',), True),
+        ('Title', ('Title', 'Name'), False),
+        ('URL', ('URL',), False),
+        ('Favorite', ('favorite',), False),
+        ('Deleted', ('deleted',), False),
+        ('File', None, False),
+    ))
+    return headers, data_list, '\n'.join(sources)
+
+
+def _components(text, kinds):
+    """Yield (kind, properties) for each vCard or iCalendar component of the given kinds.
+
+    A property is (name, {parameter: values}, value, label group). Folded lines are joined, and
+    the properties of a component inside another, such as an alarm, are left out.
+    """
+    stack, properties = [], []
+    for line in re.sub(r'\r?\n[ \t]', '', text).splitlines():
+        match = re.match(r'([^:;]+)((?:;(?:"[^"]*"|[^":])*)?):(.*)$', line)
+        if not match:
+            continue
+        name, parameters, value = match.groups()
+        group, _, name = name.rpartition('.')
+        name = name.upper()
+        if name == 'BEGIN':
+            stack.append(value.strip().upper())
+            if stack[-1] in kinds:
+                properties = []
+        elif name == 'END':
+            if stack and stack.pop() in kinds:
+                yield value.strip().upper(), properties
+        elif stack and stack[-1] in kinds:
+            found = {}
+            for part in re.findall(r';((?:"[^"]*"|[^;"])*)', parameters):
+                key, _, setting = part.partition('=')
+                found.setdefault(key.upper(), []).extend(
+                    item.strip('"') for item in re.findall(r'"[^"]*"|[^,]+', setting))
+            properties.append((name, found, value, group))
+
+
+def _unescape(value):
+    """Undo the backslash escapes of a vCard or iCalendar text value."""
+    return re.sub(r'\\(.)', lambda match: '\n' if match.group(1) in 'nN' else match.group(1),
+                  value).strip()
+
+
+def _parts(value):
+    """Join the parts of a structured value, such as an address, that are not empty."""
+    return ', '.join(part for part in map(_unescape, re.split(r'(?<!\\);', value)) if part)
+
+
+_CARD_COLUMNS = {'TEL': 'Phone Numbers', 'EMAIL': 'Email Addresses', 'ADR': 'Addresses',
+                 'ORG': 'Organization', 'FN': 'Name'}
+_CARD_LEFT_OUT = {'N', 'VERSION', 'PRODID', 'REV', 'UID', 'PHOTO', 'X-ABLABEL', 'X-ABADR',
+                  'X-IMAGETYPE', 'X-IMAGEHASH', 'X-ABSHOWAS', 'X-ADDRESSBOOKSERVER-KIND',
+                  'X-ADDRESSBOOKSERVER-MEMBER'}
+
+
+def _card_id(value):
+    return value.strip().lower().rpartition(':')[2]
+
+
+def _card_photo(properties, path, name):
+    """Check a contact's photo in for the report and return its reference, or ''."""
+    for key, parameters, value, _ in properties:
+        encoding = [item.lower() for item in parameters.get('ENCODING', [])]
+        if key != 'PHOTO' or not ('BASE64' in parameters or 'b' in encoding or 'base64' in encoding):
+            continue
+        try:
+            data = base64.b64decode(re.sub(r'\s', '', value), validate=True)
+        except ValueError:
+            logfunc('A contact photo could not be decoded and is not shown')
+            continue
+        return check_in_embedded_media(path, data, name) or ''
+    return ''
+
+
+def _card_record(properties):
+    """Return a contact card's values by column name."""
+    labels = {group: re.sub(r'^_\$!<(.*)>!\$_$', r'\1', _unescape(value))
+              for name, _, value, group in properties if name == 'X-ABLABEL' and group}
+    values = {}
+    for name, parameters, value, group in properties:
+        if name in _CARD_LEFT_OUT:
+            continue
+        shown = _parts(value) if name in ('ADR', 'ORG') else _unescape(value)
+        kinds = [kind for kind in parameters.get('TYPE', [])
+                 if kind.lower() not in ('pref', 'voice', 'internet')]
+        label = labels.get(group) or ', '.join(kinds)
+        if shown:
+            values.setdefault(_CARD_COLUMNS.get(name, name), []).append(
+                f'{shown} ({label})' if label else shown)
+    return {name: '\n'.join(found) for name, found in values.items()}
+
+
+@artifact_processor
+def applePrivacyContacts(context):
+    sources, cards, groups = [], [], {}
+    for path, _, text in _export_texts(context.get_files_found(), _CONTACT_CARD):
+        _note_source(sources, path)
+        for _, properties in _components(text, {'VCARD'}):
+            single = {name: value for name, _, value, _ in properties}
+            if single.get('X-ADDRESSBOOKSERVER-KIND', '').strip().lower() == 'group':
+                for name, _, value, _ in properties:
+                    if name == 'X-ADDRESSBOOKSERVER-MEMBER':
+                        groups.setdefault(_card_id(value), []).append(_unescape(single.get('FN', '')))
+            else:
+                cards.append((path, single, properties))
+    records = []
+    for path, single, properties in cards:
+        record = _card_record(properties)
+        record['REV'] = single.get('REV', '')
+        record['Groups'] = ' | '.join(groups.get(_card_id(single.get('UID', '')), ()))
+        record['Photo'] = _card_photo(properties, path, record.get('Name', ''))
+        records.append(('', record))
+    headers, data_list = _build(records, (
+        ('Revised', ('REV',), True),
+        ('Name', ('Name',), False),
+        ('Phone Numbers', ('Phone Numbers',), False),
+        ('Email Addresses', ('Email Addresses',), False),
+        ('Organization', ('Organization',), False),
+        ('Addresses', ('Addresses',), False),
+        ('Groups', ('Groups',), False),
+        ('Photo', ('Photo',), False),
+    ))
+    headers = tuple(('Photo', 'media') if header == 'Photo' else header for header in headers)
+    return headers, data_list, '\n'.join(sources)
+
+
+def _calendar_time(parameters, value):
+    """Return (UTC datetime or '', the value with its zone as stored)."""
+    zone = parameters.get('TZID', [''])[0]
+    stored = f'{value} {zone}'.strip()
+    match = re.match(r'^(\d{8}T\d{6})(Z?)$', value.strip())
+    try:
+        if match and match.group(2):
+            return datetime.strptime(match.group(1), '%Y%m%dT%H%M%S').replace(tzinfo=timezone.utc), stored
+        if match and zone:
+            moment = datetime.strptime(match.group(1), '%Y%m%dT%H%M%S')
+            return pytz.timezone(zone).localize(moment).astimezone(timezone.utc), stored
+    except (ValueError, OverflowError, pytz.UnknownTimeZoneError):
+        logfunc('A calendar time could not be converted to UTC and is shown only as stored')
+    return '', stored
+
+
+# Event values left out of Other Fields: shown in a column, or bookkeeping of the format.
+_EVENT_LEFT_OUT = {'SUMMARY', 'LOCATION', 'DESCRIPTION', 'ORGANIZER', 'STATUS', 'RRULE', 'DURATION',
+                   'UID', 'DTSTAMP', 'SEQUENCE', 'TRANSP'}
+
+
+def _person(parameters, value):
+    """Return a calendar person as name, address and reply status."""
+    address = parameters.get('EMAIL', [''])[0] or re.sub(r'^mailto:', '', value.strip(), flags=re.I)
+    name = parameters.get('CN', [''])[0]
+    shown = f'{name} <{address}>' if name and name != address else address
+    status = parameters.get('PARTSTAT', [''])[0]
+    return f'{shown} ({status})' if status else shown
+
+
+@artifact_processor
+def applePrivacyCalendar(context):
+    sources, data_list = [], []
+    for path, full_name, text in _export_texts(context.get_files_found(), _CALENDAR):
+        _note_source(sources, path)
+        calendar = os.path.splitext(posixpath.basename(full_name))[0]
+        for kind, properties in _components(text, {'VEVENT', 'VTODO'}):
+            times, texts, people = {}, {}, []
+            for name, parameters, value, _ in properties:
+                if name in ('DTSTART', 'DTEND', 'DUE', 'CREATED', 'LAST-MODIFIED'):
+                    times[name] = _calendar_time(parameters, value)
+                elif name == 'ORGANIZER':
+                    texts[name] = _person(parameters, value)
+                elif name == 'ATTENDEE':
+                    people.append(_person(parameters, value))
+                else:
+                    shown = _unescape(value)
+                    if 'TZID' in parameters:
+                        shown = _calendar_time(parameters, value)[1]
+                    texts[name] = '\n'.join(filter(None, (texts.get(name), shown)))
+            start = times.get('DTSTART', ('', ''))
+            end = times.get('DTEND') or times.get('DUE') or (
+                '', f"duration {texts['DURATION']}" if texts.get('DURATION') else '')
+            data_list.append((
+                start[0], end[0], times.get('CREATED', ('', ''))[0],
+                times.get('LAST-MODIFIED', ('', ''))[0], start[1], end[1],
+                'Reminder' if kind == 'VTODO' else 'Event', texts.get('SUMMARY', ''),
+                texts.get('LOCATION', ''), texts.get('DESCRIPTION', ''), texts.get('ORGANIZER', ''),
+                '\n'.join(people), texts.get('STATUS', ''), texts.get('RRULE', ''), calendar,
+                '\n'.join(f'{name}: {value}' for name, value in texts.items()
+                          if value and name not in _EVENT_LEFT_OUT)))
+    headers = (('Start', 'datetime'), ('End', 'datetime'), ('Created', 'datetime'),
+               ('Last Modified', 'datetime'), 'Start as Stored', 'End as Stored', 'Type', 'Summary',
+               'Location', 'Description', 'Organizer', 'Attendees', 'Status', 'Repeat Rule', 'Calendar',
+               'Other Fields')
+    if not any(row[-1] for row in data_list):
+        headers, data_list = headers[:-1], [row[:-1] for row in data_list]
+    return headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def applePrivacyMessagingDevices(context):
+    sources, data_list = [], []
+    for path, name, text in _export_files(context.get_files_found(), _MESSAGING_DEVICES):
+        try:
+            content = json.loads(text)
+            devices, handles = content['devices'], content.get('user-handles') or []
+            rows = [(device.get('device-name', ''), device.get('hardware-version', ''),
+                     device.get('os-version', ''), device.get('software-version', ''),
+                     device.get('device-trust-level', ''),
+                     '\n'.join(map(str, device.get('registrations') or [])),
+                     '\n'.join(map(str, handles)),
+                     device.get('user-trust-level') or content.get('user-trust-level') or '')
+                    for device in devices]
+        except (ValueError, KeyError, TypeError, AttributeError) as ex:
+            logfunc(f'{name} is not in a known layout: {type(ex).__name__}')
+            continue
+        _note_source(sources, path)
+        data_list.extend(rows)
+    headers = ('Device Name', 'Hardware Version', 'OS Version', 'Software Version',
+               'Device Trust Level', 'Services', 'User Handles', 'User Trust Level')
+    if not any(row[-1] for row in data_list):
+        headers, data_list = headers[:-1], [row[:-1] for row in data_list]
+    return headers, data_list, '\n'.join(sources)
+
+
+def _movie_header(data):
+    """Return (created, modified, seconds) from an MPEG-4 file's movie header, or blanks."""
+    def boxes(start, end):
+        while start + 8 <= end:
+            size, kind = struct.unpack_from('>I4s', data, start)
+            body = start + 8
+            if size == 1 and start + 16 <= end:
+                size, body = struct.unpack_from('>Q', data, start + 8)[0], start + 16
+            elif size == 0:
+                size = end - start
+            if size < body - start or start + size > end:
+                return
+            yield kind, body, start + size
+            start += size
+    for kind, start, end in boxes(0, len(data)):
+        if kind != b'moov':
+            continue
+        for inner, body, stop in boxes(start, end):
+            layout = '>QQIQ' if inner == b'mvhd' and data[body:body + 1] == b'\x01' else '>IIII'
+            if inner != b'mvhd' or body + 4 + struct.calcsize(layout) > stop:
+                continue
+            created, modified, scale, length = struct.unpack_from(layout, data, body + 4)
+            return (*(_from_1904(value) for value in (created, modified)),
+                    round(length / scale, 1) if scale else '')
+    return '', '', ''
+
+
+def _from_1904(seconds):
+    try:
+        return datetime(1904, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=seconds) if seconds else ''
+    except OverflowError:
+        return ''
+
+
+@artifact_processor
+def applePrivacyVoiceMemos(context):
+    sources, data_list, seen = [], [], set()
+    for staged, path in _with_versions(context.get_files_found()):
+        for full_name, data in _path_contents(staged, _VOICE_MEMO, _FEATURES_ZIP, _MEDIA_LIMIT):
+            name = os.path.basename(_OTHER_VERSION.sub('', full_name))
+            key = (name, hashlib.sha256(data).digest())
+            if key in seen:
+                continue
+            seen.add(key)
+            _note_source(sources, path)
+            if path.lower().endswith('.zip'):
+                media = check_in_embedded_media(path, data, name)
+            else:
+                media = _show_file(path, staged, name)
+            created, modified, seconds = _movie_header(data)
+            data_list.append((created, modified, media or '', name, seconds))
+    headers = (('Created', 'datetime'), ('Modified', 'datetime'), ('Recording', 'media'), 'File Name',
+               'Length (seconds)')
     return headers, data_list, '\n'.join(sources)

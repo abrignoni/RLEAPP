@@ -24,21 +24,39 @@ Covered:
   - podcast episodes with and without a sign of having been played
   - a TV app file with the export's field names, the guide's, no time, and an entry that is
     not an event
+  - iCloud photos zipped beside an unpacked copy of one of them, three albums, two of them
+    with the same content, a photo with no details row, a details row with no photo, a second
+    part with another photo of the same name, and two different photos with one name in one zip
+  - iCloud Drive details unpacked, and the same kind of file inside a zip, which is not opened
+  - a note with its text, two notes with the same title, a note folder with an attachment, and a
+    second part with other notes of the same titles, one with the same text too, beside an
+    unpacked copy of one of them
+  - bookmarks, and the guide's Recently Deleted.csv
+  - contact cards with a group, labels, folded lines and a photo
+  - calendar events in UTC, with a zone, all day, with a zone that is not known and with an
+    alarm, and a reminder
+  - messaging devices, and voice memos in a second zip, one with no movie header and
+    two different ones with the same name
 
 Usage:
     python admin/test/scripts/gen_apple_privacy_synth.py output.zip
 
 Then feed the zip to make_test_data.py.
 """
+import base64
 import csv
 import io
 import json
+import struct
 import sys
+import warnings
 import zipfile
+import zlib
 
 STAMP = (2026, 1, 1, 0, 0, 0)
 ACCOUNT = "Apple Account and device information"
 OTHER = "Other Data Part 1 of 2"
+FEATURES = "Apple Features Using iCloud"
 MEDIA = "Apple Media Services Information"
 INNER = "Apple_Media_Services"
 FOLDER = "Apple export"
@@ -298,9 +316,199 @@ def app_store_activity():
     ])
 
 
+def png(red, green, blue):
+    """A one pixel picture."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(bytes((0, red, green, blue)), 0)) + chunk(b"IEND", b""))
+
+
+def recording(created, modified, seconds):
+    """The boxes of an MPEG-4 audio file that a reader of its times needs, with no sound."""
+    def box(kind, data):
+        return struct.pack(">I", len(data) + 8) + kind + data
+    header = struct.pack(">IIIII", 0, created, modified, 1000, seconds * 1000) + bytes(80)
+    return box(b"ftyp", b"M4A \x00\x00\x00\x00M4A ") + box(b"moov", box(b"mvhd", header))
+
+
+PHOTO_HEADINGS = ["imgName", "fileChecksum", "favorite", "hidden", "deleted", "originalCreationDate", "viewCount",
+                  "importDate"]
+
+
+def photos():
+    return [
+        ("Photos/Photo Details.csv", csv_text([
+            PHOTO_HEADINGS,
+            ["SYNTH_0001.PNG", "SYNTHSUM1", "yes", "no", "no", "Wednesday January 1,2025 12:05 AM GMT", "3",
+             "Thursday January 2,2025 12:06 PM GMT"],
+            ["SYNTH_0004.PNG", "SYNTHSUM5", "no", "no", "no", "Friday January 3,2025 1:05 AM GMT", "0",
+             "Friday January 3,2025 1:06 AM GMT"],
+            ["SYNTH_0002.PNG", "SYNTHSUM2", "no", "yes", "no", "Friday August 1,2025 5:59 PM GMT", "0", "1 August 2025"],
+        ])),
+        ("Photos/SYNTH_0001.PNG", png(255, 0, 0)),
+        ("Photos/SYNTH_0003.PNG", png(0, 255, 0)),
+        ("Photos/SYNTH_0004.PNG", png(4, 4, 4)),
+        ("Photos/SYNTH_0004.PNG", png(5, 5, 5)),
+        ("Albums/Synthetic Trip.csv", csv_text([["Images"], ["SYNTH_0001.PNG"], ["SYNTH_0002.PNG"]])),
+        ("Albums/Synthetic Other.csv", csv_text([["Images"], ["SYNTH_0001.PNG"]])),
+        ("Albums/Synthetic Same.csv", csv_text([["Images"], ["SYNTH_0001.PNG"]])),
+    ]
+
+
+def photos_second_part():
+    return [
+        ("Photos/Photo Details.csv", csv_text([
+            PHOTO_HEADINGS,
+            ["SYNTH_0001.PNG", "SYNTHSUM4", "no", "no", "no", "Saturday March 1,2025 1:02 AM GMT", "1",
+             "Saturday March 1,2025 1:03 AM GMT"],
+            ["SYNTH_0002.PNG", "SYNTHSUM6", "no", "no", "no", "Sunday March 2,2025 1:02 AM GMT", "1",
+             "Sunday March 2,2025 1:03 AM GMT"],
+        ])),
+        ("Photos/SYNTH_0001.PNG", png(0, 0, 255)),
+        ("Photos/SYNTH_0002.PNG", png(2, 2, 2)),
+    ]
+
+
+def drive_details(title):
+    return csv_text([
+        ["Title", " Base Hash", " Type", " Size", " Created On", " Modified On", " Last Opened On", " Favourite",
+         " Executable", " Package Signature"],
+        [title, "SYNTHHASH1=", "file", "1234", "01-31-2025 10:11:12", "02-01-2025 10:11:12", "02-03-2025 04:05:06",
+         "no", "no", ""],
+        ["Synthetic App.pkg", "SYNTHHASH2=", "package", "99", "31-01-2025 10:11:12", "02-01-2025 10:11:12", "", "yes",
+         "yes", "SYNTHSIGNATURE"],
+    ])
+
+
+def notes():
+    return [
+        ("Notes Details.csv", csv_text([
+            ["Title", " Created On", " Modified On", " Pinned", " Deleted", " Drawing/Handwriting",
+             " ContentHash at Import"],
+            ["Synthetic list", "01-31-2025 10:11:12", "02-01-2025 10:11:12", "true", "false", "false", ""],
+            ["New Note", "02-06-2025 10:11:12", "02-07-2025 10:11:12", "false", "false", "false", ""],
+            ["Synthetic pair", "02-08-2025 10:11:12", "02-09-2025 10:11:12", "false", "false", "false", ""],
+            ["Synthetic twin", "02-02-2025 10:11:12", "02-03-2025 10:11:12", "false", "false", "false", ""],
+            ["Synthetic twin", "02-04-2025 10:11:12", "02-05-2025 10:11:12", "false", "true", "false", ""],
+        ])),
+        ("Notes/Synthetic list/Synthetic list.txt", "Synthetic list\n\nFirst fabricated line\nSecond, with a comma\n"),
+        ("Notes/Synthetic list/Attachment.png", png(9, 9, 9)),
+        ("Notes/New Note/New Note.txt", "New Note\n"),
+        ("Notes/New Note/Attachment.png", png(8, 8, 8)),
+        ("Notes/Synthetic pair/Synthetic pair.txt", "Synthetic pair\n"),
+        ("Notes/Synthetic pair/Attachment.png", png(6, 6, 6)),
+        ("Notes/Synthetic twin/Synthetic twin.txt", "Synthetic twin\nOne of two\n"),
+    ]
+
+
+def notes_second_part():
+    return [
+        ("Notes Details.csv", csv_text([
+            ["Title", " Created On", " Modified On", " Pinned", " Deleted", " Drawing/Handwriting",
+             " ContentHash at Import"],
+            ["New Note", "03-03-2025 10:11:12", "03-04-2025 10:11:12", "false", "false", "false", ""],
+            ["Synthetic pair", "03-05-2025 10:11:12", "03-06-2025 10:11:12", "false", "false", "false", ""],
+            ["Synthetic pair", "03-07-2025 10:11:12", "03-08-2025 10:11:12", "false", "false", "false", ""],
+            ["Synthetic list", "03-01-2025 10:11:12", "03-02-2025 10:11:12", "false", "false", "false", ""],
+        ])),
+        ("Notes/New Note/New Note.txt", "New Note\n"),
+        ("Notes/New Note/Attachment.png", png(7, 7, 7)),
+        ("Notes/Synthetic pair/Synthetic pair.txt", "Synthetic pair\n"),
+        ("Notes/Synthetic list/Synthetic list.txt", "Another note with the same title\n"),
+        ("Notes/Synthetic list/Attachment.zip", b"not a zip"),
+    ]
+
+
+def bookmarks():
+    return csv_text([
+        ["Title", "URL", "modifiedOn", "favorite", "deleted"],
+        ["Synthetic Site", "https://www.example.com/", "Tuesday August 26,2025 5:59 PM GMT", "yes", "no"],
+    ])
+
+
+def deleted_bookmarks():
+    return csv_text([
+        ["Name", "Folder", "Deleted On", "URL"],
+        ["Synthetic Old Site", "Synthetic Folder", "2025-08-27", "https://old.example.com/"],
+    ])
+
+
+def contacts():
+    photo = base64.b64encode(png(1, 2, 3)).decode()
+    return [
+        ("vCards/Synthetic Person.vcf", "\r\n".join([
+            "BEGIN:VCARD", "VERSION:3.0", "PRODID:-//Example//Synthetic//EN", "N:Person;Synthetic;;;",
+            "FN:Synthetic Person", "ORG:Example\\, Inc.;Testing", "TEL;type=CELL;type=VOICE;type=pref:(555) 555-0100",
+            "item1.TEL:555-0101", "item1.X-ABLabel:_$!<School>!$_",
+            "item2.EMAIL;type=INTERNET;type=pref:synthetic@example.com", "item2.X-ABLabel:_$!<Home>!$_",
+            "item3.ADR;type=WORK;type=pref:;;1 Example Street\\nUnit 2;Example", " ville;EX;00000;United States",
+            "item3.X-ABADR:us", "NOTE:First line\\nsecond line", "BDAY:1990-01-02",
+            "PHOTO;X-ABCROP-RECTANGLE=ABClipRect_1&0&0&1&1&AAAA==;BASE64:" + photo[:40], " " + photo[40:],
+            "REV:2025-01-02T03:04:05Z", "UID:AAAA-0001", "X-IMAGETYPE:PHOTO", "END:VCARD", ""])),
+        ("vCards/Synthetic Company.vcf", "\r\n".join([
+            "BEGIN:VCARD", "VERSION:3.0", "N:;;;;", "FN:Synthetic Company", "X-ABShowAs:COMPANY",
+            "PHOTO;BASE64:not base64", "REV:yesterday", "UID:AAAA-0002", "END:VCARD", ""])),
+        ("Groups/Synthetic Team.vcf", "\r\n".join([
+            "BEGIN:VCARD", "VERSION:3.0", "N:Synthetic Team", "FN:Synthetic Team", "X-ADDRESSBOOKSERVER-KIND:group",
+            "X-ADDRESSBOOKSERVER-MEMBER:urn:uuid:aaaa-0001", "REV:2025-01-02T03:04:06Z", "UID:AAAA-0003",
+            "END:VCARD", ""])),
+    ]
+
+
+def calendar():
+    return "\r\n".join([
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Example//Synthetic//EN",
+        "BEGIN:VEVENT", "UID:SYNTHEVENT1", "DTSTAMP:20250101T000000Z", "CREATED:20250101T000000Z",
+        "LAST-MODIFIED:20250102T000000Z", "DTSTART;TZID=America/New_York:20250701T090000",
+        "DTEND;TZID=America/New_York:20250701T100000", "SUMMARY:Synthetic meeting\\, weekly",
+        "LOCATION:Room 1", "RRULE:FREQ=WEEKLY;COUNT=4",
+        "EXDATE;TZID=America/New_York:20250708T090000", "STATUS:CONFIRMED",
+        'ORGANIZER;CN="Person, Synthetic";EMAIL=synthetic@example.com:mailto:synthetic@example.com',
+        "ATTENDEE;CN=Other Person;CUTYPE=INDIVIDUAL;EMAIL=other@example.com;PARTSTAT=DEC", " LINED:/synthetic/principal/",
+        "ATTENDEE;PARTSTAT=ACCEPTED:mailto:third@example.com", "END:VEVENT",
+        "BEGIN:VEVENT", "UID:SYNTHEVENT2", "DTSTART:20250702T010203Z", "DTEND:20250702T020203Z",
+        "SUMMARY:Synthetic call", "DESCRIPTION:Line one\\nline two",
+        "BEGIN:VALARM", "DESCRIPTION:Alarm text", "TRIGGER:-PT15M", "END:VALARM", "END:VEVENT",
+        "BEGIN:VEVENT", "UID:SYNTHEVENT3", "DTSTART;VALUE=DATE:20250703", "DTEND;VALUE=DATE:20250704",
+        "SUMMARY:Synthetic all day", "END:VEVENT",
+        "BEGIN:VEVENT", "UID:SYNTHEVENT4", "DTSTART;TZID=Synthetic Zone:20250704T010203", "SUMMARY:Synthetic zone",
+        "DURATION:PT1H", "URL:https://www.example.com/event",
+        "END:VEVENT",
+        "BEGIN:VTODO", "UID:SYNTHTODO1", "DUE:20250705T000000Z", "SUMMARY:Synthetic reminder", "END:VTODO",
+        "END:VCALENDAR", ""])
+
+
+def messaging_devices():
+    return json.dumps({
+        "devices": [
+            {"device-name": "Synthetic Phone", "hardware-version": "iPhone17,1", "os-version": "iOS,18.5,22F76",
+             "software-version": "22F76", "device-trust-level": "synthetic-level",
+             "user-trust-level": "synthetic-account-level",
+             "registrations": ["FaceTime", "Messenger"]},
+            {"device-name": "Synthetic Laptop", "hardware-version": "Mac14,2"},
+        ],
+        "user-handles": ["tel:+15555550100", "mailto:synthetic@example.com"]})
+
+
+def features():
+    return zip_bytes([
+        (f"{FEATURES}/Voice Memos/assets/Synthetic Street 1.m4a", recording(3818599200, 3818599260, 9)),
+        (f"{FEATURES}/Voice Memos/assets/Synthetic Street 1.m4a", recording(3818602800, 0, 4)),
+        (f"{FEATURES}/Voice Memos/assets/Synthetic Street 2.m4a", b"not a recording"),
+        (f"{FEATURES}/News/News.json", "{}"),
+    ])
+
+
+def under(folder, files):
+    return [(f"{folder}/{name}", data) for name, data in files]
+
+
 def zip_bytes(members):
+    """A zip of the members, in order. A name given twice is stored twice, as the export does."""
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as archive:
+    with warnings.catch_warnings(), zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as archive:
+        warnings.filterwarnings("ignore", message="Duplicate name")
         for name, data in members:
             archive.writestr(zipfile.ZipInfo(name, STAMP), data)
     return buf.getvalue()
@@ -341,7 +549,24 @@ def build():
         (f"{FOLDER}/{OTHER}.zip", zip_bytes([
             (f"{OTHER}/Find My Usage Data/Devices.csv", find_my_devices()),
             (f"{OTHER}/Find My Usage Data/Activation Lock.csv", activation_lock()),
+            (f"{OTHER}/Devices Registered with Apple Messaging.json", messaging_devices()),
+            (f"{OTHER}/{FEATURES}.zip", features()),
         ])),
+        (f"{FOLDER}/iCloud Photos Part 1 of 2.zip", zip_bytes(under("iCloud Photos Part 1 of 2", photos()))),
+        (f"{FOLDER}/iCloud Photos Part 1 of 2/Photos/SYNTH_0003.PNG", png(0, 255, 0)),
+        *under(f"{FOLDER}/iCloud Photos Part 2 of 2", photos_second_part()),
+        (f"{FOLDER}/iCloud Drive Part 1 of 2/Drive/Drive Details.csv", drive_details("Synthetic File.txt")),
+        (f"{FOLDER}/iCloud Drive Part 2 of 2.zip", zip_bytes([
+            ("iCloud Drive Part 2 of 2/Drive/Drive Details.csv", drive_details("Synthetic Not Opened.txt"))])),
+        (f"{FOLDER}/iCloud Notes Part 1 of 2.zip", zip_bytes(under("iCloud Notes Part 1 of 2", notes()))),
+        *under(f"{FOLDER}/iCloud Notes Part 1 of 2", notes()[1:2]),
+        *under(f"{FOLDER}/iCloud Notes Part 2 of 2", notes_second_part()),
+        (f"{FOLDER}/iCloud Bookmarks.zip", zip_bytes([
+            ("iCloud Bookmarks/iCloud Bookmarks/Bookmarks_1.csv", bookmarks()),
+            ("iCloud Bookmarks/iCloud Bookmarks/Recently Deleted.csv", deleted_bookmarks())])),
+        (f"{FOLDER}/iCloud Contacts.zip", zip_bytes(under("iCloud Contacts", contacts()))),
+        (f"{FOLDER}/iCloud Calendars and Reminders.zip", zip_bytes([
+            ("iCloud Calendars and Reminders/Synthetic Calendar.ics", calendar())])),
     ])
 
 
