@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Account Devices",
+    "function_name": "applePrivacyAccountDevices",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 13,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 209,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyAccountDevices.caseSYNTH001.zip",
+    "start_time": "2026-12-14T02:05:54.302410+00:00",
+    "end_time": "2026-12-14T02:05:54.332273+00:00",
+    "run_time_seconds": 0.00022292137145996094,
+    "last_commit": {
+      "hash": "Uncommitted",
+      "author_name": "N/A",
+      "author_email": "N/A",
+      "date": "2026-12-13T21:05:54.329884",
+      "message": "File not yet committed to git"
+    }
+  },
+  "headers": [
+    "Device Added Date",
+    "Last Heartbeat",
+    "Last Heartbeat IP",
+    "Device Name",
+    "Serial Number",
+    "IMEI",
+    "MEID",
+    "ICCID",
+    "OS Version",
+    "Device Time Zone",
+    "Locale Language",
+    "Stolen Device Protection",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      1714979289,
+      1740823872,
+      "192.0.2.10",
+      "Synthetic Phone",
+      "SYNTHSER0001",
+      "*****0001",
+      "*****0002",
+      "*****0003",
+      "18.5",
+      "NZST",
+      "en_NZ",
+      "Enabled",
+      "Device Model Name: iPhone\nDevice Phone Number: *****0100"
+    ],
+    [
+      1577934245,
+      "",
+      "N/A",
+      "N/A",
+      "SYNTHSER0002",
+      "N/A",
+      "N/A",
+      "N/A",
+      "N/A",
+      "N/A",
+      "N/A",
+      "N/A",
+      ""
+    ]
+  ]
+}

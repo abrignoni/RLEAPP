@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Find My Deleted Devices",
+    "function_name": "applePrivacyFindMyDeleted",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 9,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 79,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyFindMyDeleted.caseSYNTH001.zip",
+    "start_time": "2026-12-14T02:05:54.172099+00:00",
+    "end_time": "2026-12-14T02:05:54.205166+00:00",
+    "run_time_seconds": 0.00026297569274902344,
+    "last_commit": {
+      "hash": "Uncommitted",
+      "author_name": "N/A",
+      "author_email": "N/A",
+      "date": "2026-12-13T21:05:54.202534",
+      "message": "File not yet committed to git"
+    }
+  },
+  "headers": [
+    "Deleted",
+    "Find My Registered",
+    "Find My Enabled Time",
+    "Device Name",
+    "Product Type",
+    "Product Version",
+    "UDID",
+    "Passcode Set",
+    "Find My Disable Reason"
+  ],
+  "data": [
+    [
+      1735689601,
+      1672574400,
+      "",
+      "Synthetic Tablet",
+      "iPad13,1",
+      "17.0",
+      "SYNTHUDID0002",
+      "true",
+      "Delete Account"
+    ]
+  ]
+}

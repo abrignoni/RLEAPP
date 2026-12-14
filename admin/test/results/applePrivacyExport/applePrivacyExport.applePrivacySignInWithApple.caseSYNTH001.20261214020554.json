@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Sign in with Apple",
+    "function_name": "applePrivacySignInWithApple",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 10,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 140,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacySignInWithApple.caseSYNTH001.zip",
+    "start_time": "2026-12-14T02:05:54.205733+00:00",
+    "end_time": "2026-12-14T02:05:54.240320+00:00",
+    "run_time_seconds": 0.0001900196075439453,
+    "last_commit": {
+      "hash": "Uncommitted",
+      "author_name": "N/A",
+      "author_email": "N/A",
+      "date": "2026-12-13T21:05:54.238088",
+      "message": "File not yet committed to git"
+    }
+  },
+  "headers": [
+    "Consented Date",
+    "Application",
+    "Developer",
+    "User ID",
+    "Shared Email",
+    "Forwarded Email",
+    "Shared Info",
+    "Consented Device",
+    "Consented OS Version",
+    "Sharing Indicator"
+  ],
+  "data": [
+    [
+      1735113600,
+      "Synthetic App iOS",
+      "Example Developer LLC",
+      "000000.synthetic.0000",
+      "s*****@privaterelay.example.com",
+      "p*****@example.com",
+      "name,email",
+      "iPhone",
+      "18.1",
+      "No"
+    ]
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Account Sign-Ins",
+    "function_name": "applePrivacySignIns",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 8,
+    "number_of_rows": 4,
+    "total_data_size_bytes": 329,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacySignIns.caseSYNTH001.zip",
+    "start_time": "2026-12-14T02:05:54.240707+00:00",
+    "end_time": "2026-12-14T02:05:54.271084+00:00",
+    "run_time_seconds": 0.0004782676696777344,
+    "last_commit": {
+      "hash": "Uncommitted",
+      "author_name": "N/A",
+      "author_email": "N/A",
+      "date": "2026-12-13T21:05:54.267875",
+      "message": "File not yet committed to git"
+    }
+  },
+  "headers": [
+    "Logged In Date",
+    "Application",
+    "IP Address",
+    "Device Identifier",
+    "Signon Status (as stored)",
+    "StoreFront Name",
+    "Apple Account Number",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      1740823872,
+      "iCloud Account Services",
+      "192.0.2.10",
+      "",
+      "0",
+      "",
+      "1000000001",
+      ""
+    ],
+    [
+      1740959999,
+      "iTunes Music Store",
+      "198.51.100.7",
+      "SYNTHDEVICE01",
+      "0",
+      "Synthetic Person",
+      "1000000001",
+      ""
+    ],
+    [
+      "",
+      "FaceTime",
+      "2001:db8::5",
+      "",
+      "0",
+      "",
+      "1000000001",
+      "Logged In Date: 2 March 2025"
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Row that does not match the column headings: Game Center | 1000000001 |  | 203.0.113.4 | 2025-03-03T01:02:03Z | 0 |  | one value too many"
+    ]
+  ]
+}
