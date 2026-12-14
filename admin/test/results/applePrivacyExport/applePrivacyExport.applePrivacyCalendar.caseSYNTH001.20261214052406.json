@@ -6,19 +6,19 @@
     "case_number": "caseSYNTH001",
     "number_of_columns": 16,
     "number_of_rows": 5,
-    "total_data_size_bytes": 645,
+    "total_data_size_bytes": 685,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyCalendar.caseSYNTH001.zip",
-    "start_time": "2026-12-14T05:13:24.115948+00:00",
-    "end_time": "2026-12-14T05:13:24.147064+00:00",
-    "run_time_seconds": 0.01712203025817871,
+    "start_time": "2026-12-14T05:24:06.192081+00:00",
+    "end_time": "2026-12-14T05:24:06.231640+00:00",
+    "run_time_seconds": 0.02080988883972168,
     "last_commit": {
-      "hash": "9a0140acc7ee455fc18bb4c611816d81cd4ed04d",
+      "hash": "302d51acccd23a883c0d96879a81ec713c06ea19",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-12-13T23:40:10-05:00",
-      "message": "Add store, device, billing and viewing artifacts for the Apple Data and Privacy export"
+      "date": "2026-12-14T00:15:18-05:00",
+      "message": "Add iCloud content artifacts for the Apple Data and Privacy export"
     }
   },
   "headers": [
@@ -56,7 +56,7 @@
       "CONFIRMED",
       "FREQ=WEEKLY;COUNT=4",
       "Synthetic Calendar",
-      ""
+      "EXDATE: 20250708T090000 America/New_York"
     ],
     [
       1751418123,

@@ -281,7 +281,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-13",
         "requirements": "none",
         "category": "Apple (iCloud, AirDrop)",
-        "notes": "Reads Photo Details.csv and the album lists, and shows the photo or video each row names, from the iCloud Photos zip as downloaded or unpacked. The file marks its times with GMT and gives them to the minute. Import Date is when the file was imported to the library, per Apple's guide. The guide defines only imgName and Import Date. originalCreationDate is read as a time the same way. viewCount, fileChecksum, favorite, hidden and deleted are reported as stored and their meaning is not established here. The media is matched by file name in the same folder as the details file, or anywhere under the iCloud Photos folders when only one photo or video has the name. A photo or video that cannot be matched to one row, because it has none or because several different files share its name, gets a row of its own with no dates. Media over 512 MB inside a zip is not shown and is logged; unpack the zip to show it. Albums lists each album file that names the image. The album files hold only file names, so two photos with the same name show the same albums. An Other Fields column is added only when the file has a value in a column this artifact does not name, a time it could not read, or a row that does not line up with its headings. Blank, N/A, NA and 0 are left out of it. AlbumInfo.json and Subscribed Albums.json, which Apple's guides list for shared albums, and the iCloud Photos usage data are not read.",
+        "notes": "Reads Photo Details.csv and the album lists, and shows the photo or video each row names, from the iCloud Photos zip as downloaded or unpacked. The file marks its times with GMT and gives them to the minute. Import Date is when the file was imported to the library, per Apple's guide. The guide defines only imgName and Import Date. originalCreationDate is read as a time the same way. viewCount, fileChecksum, favorite, hidden and deleted are reported as stored and their meaning is not established here. The media is matched by file name in the same folder as the details file, or anywhere under the iCloud Photos folders when only one row and one photo or video have the name. A photo or video that cannot be matched to one row, because it has none or because several different files share its name, gets a row of its own with no dates. Media over 512 MB inside a zip is not shown and is logged; unpack the zip to show it. Albums lists each album file that names the image. The album files hold only file names, so two photos with the same name show the same albums. An Other Fields column is added only when the file has a value in a column this artifact does not name, a time it could not read, or a row that does not line up with its headings. Blank, N/A, NA and 0 are left out of it. AlbumInfo.json and Subscribed Albums.json, which Apple's guides list for shared albums, and the iCloud Photos usage data are not read.",
         "paths": (
             '*/iCloud Photos*/*',
             '*/iCloud Photos*.zip',
@@ -312,7 +312,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-13",
         "requirements": "none",
         "category": "Apple (iCloud, AirDrop)",
-        "notes": "Reads Notes Details.csv and the text files in the Notes folder, from the iCloud Notes zip as downloaded or unpacked. The file does not state a time zone, so times are text with no zone. They are read as month first, the order seen in testing, and rewritten year first so they sort. A file that stores the day first would be misread where the day is 12 or less. A value in another layout is left as stored. The text comes from the folder that has the note's title. When two notes have the same title, or no folder matches, the text is not attached to a note and is shown on a row of its own with no times. A file in a note's folder that is not a .txt file is named in Other Fields and not shown. That has not been run on a real note with attachments. A file in a subfolder of the note gets a row of its own. Other Fields also holds any other value in the details file, such as ContentHash at Import. Pinned, Deleted and Drawing/Handwriting are Apple's values as stored. The iCloud Notes usage data and Subscribed Notes Info.csv, which Apple's guides list, are not read.",
+        "notes": "Reads Notes Details.csv and the text files in the Notes folder, from the iCloud Notes zip as downloaded or unpacked. The file does not state a time zone, so times are text with no zone. They are read as month first, the order seen in testing, and rewritten year first so they sort. A file that stores the day first would be misread where the day is 12 or less. A value in another layout is left as stored. The text comes from the folder that has the note's title. When two notes of one details file have the same title, or no folder can be matched, the text is not attached to a note and is shown on a row of its own with no times. A file in a note's folder that is not a .txt file is named in Other Fields and not shown. That has not been run on a real note with attachments. A file in a subfolder of the note gets a row of its own. Other Fields also holds any other value in the details file, such as ContentHash at Import. Pinned, Deleted and Drawing/Handwriting are Apple's values as stored. The iCloud Notes usage data and Subscribed Notes Info.csv, which Apple's guides list, are not read.",
         "paths": (
             '*/iCloud Notes*/*',
             '*/iCloud Notes*.zip',
@@ -392,7 +392,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-13",
         "requirements": "none",
         "category": "Apple (iCloud, AirDrop)",
-        "notes": "Shows the .m4a and .qta files in the Voice Memos folder, from an Other Data zip as downloaded, from the Apple Features Using iCloud zip inside it, or unpacked. Created and Modified come from the movie header inside each recording, which counts seconds from 1904 in UTC (ISO/IEC 14496-12). They are values inside the file, and what wrote them is not established here. Length is the header's duration divided by its time scale. A blank time means the header has none or could not be read. The zip can hold several different recordings under one name, and unpacking it can keep only one of them, so give RLEAPP the zip as downloaded. The file name is reported as stored. Whether the app or the person chose it is not established here. The other files in the Apple Features zip, such as News, Books and Wi-Fi networks, are not read.",
+        "notes": "Shows the .m4a and .qta files in the Voice Memos folder, from an Other Data zip as downloaded, from the Apple Features Using iCloud zip inside it, or unpacked. Created and Modified come from the movie header inside each recording, which counts seconds from 1904 in UTC (ISO/IEC 14496-12). They are values inside the file, and what wrote them is not established here. Length is the header's duration divided by its time scale. A blank time means the header has none or could not be read. The zip can hold several different recordings under one name, and unpacking it can keep only one of them, so give RLEAPP the zip as downloaded. A recording over 512 MB inside a zip is not shown and is logged. The file name is reported as stored. Whether the app or the person chose it is not established here. The other files in the Apple Features zip, such as News, Books and Wi-Fi networks, are not read.",
         "paths": (
             '*/Voice Memos/*',
             '*/Apple Features Using iCloud*.zip',
@@ -405,6 +405,7 @@ __artifacts_v2__ = {
 
 import base64
 import csv
+import glob
 import hashlib
 import io
 import json
@@ -416,6 +417,7 @@ import struct
 import tempfile
 import zipfile
 import zlib
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 import pytz
@@ -451,12 +453,15 @@ _CONTACT_CARD = re.compile(r'(^|/)[^/]+\.vcf$', re.I)
 _CALENDAR = re.compile(r'(^|/)[^/]+\.ics$', re.I)
 _MESSAGING_DEVICES = re.compile(r'(^|/)Devices Registered with Apple Messaging[^/]*\.json$', re.I)
 _VOICE_MEMO = re.compile(r'(^|/)Voice Memos/(.*/)?[^/]+\.(m4a|qta)$', re.I)
-_INNER_ZIP = re.compile(r'(^|/)(Apple_Media_Services|Apple Features Using iCloud)[^/]*\.zip$', re.I)
+_INNER_ZIP = re.compile(r'(^|/)Apple_Media_Services[^/]*\.zip$', re.I)
+_FEATURES_ZIP = re.compile(r'(^|/)Apple Features Using iCloud[^/]*\.zip$', re.I)
+# How RLEAPP names the other files a zip given as the input holds under one name.
+_OTHER_VERSION = re.compile(r'~zip-entry-\d+(?=(\.[^./\\]*)?$)')
 
 # A zip found inside another is copied to a temporary file, on disk above this size.
 _SPOOL_SIZE = 32 * 1024 * 1024
 
-# A photo or video inside a zip is read into memory to be shown, up to this size.
+# A photo, video or recording is read into memory to be shown from a zip, up to this size.
 _MEDIA_LIMIT = 512 * 1024 * 1024
 
 # Content types seen in the export, used only to tell whether two headings are exchanged.
@@ -508,7 +513,7 @@ def _to_utc(value):
     return None
 
 
-def _zip_contents(archive, source, wanted, nested=False):
+def _zip_contents(archive, source, wanted, inner_zip=_INNER_ZIP, limit=None):
     """Yield (member name, bytes) for each wanted file, looking one level into the inner zip."""
     for member in archive.infolist():
         name = member.filename
@@ -516,24 +521,44 @@ def _zip_contents(archive, source, wanted, nested=False):
             continue
         try:
             if wanted.search(name):
+                if limit and member.file_size > limit:
+                    logfunc(f'{os.path.basename(name)} is over {limit // 1024 ** 2} MB inside '
+                            f'{source} and is not shown; unpack the zip to show it')
+                    continue
                 yield name, archive.read(member)
-            elif not nested and _INNER_ZIP.search(name):
+            elif inner_zip and inner_zip.search(name):
                 with tempfile.SpooledTemporaryFile(max_size=_SPOOL_SIZE) as copy:
                     with archive.open(member) as handle:
                         shutil.copyfileobj(handle, copy)
                     copy.seek(0)
                     with zipfile.ZipFile(copy) as inner:
-                        yield from _zip_contents(inner, os.path.basename(name), wanted, True)
+                        yield from _zip_contents(inner, os.path.basename(name), wanted, None, limit)
         except _READ_ERRORS as ex:
             logfunc(f'Could not read {os.path.basename(name)} in {source}: {type(ex).__name__}')
 
 
-def _path_contents(path, wanted):
+def _with_versions(files_found):
+    """Yield (path to read, found path) for each file.
+
+    When a zip given as the input holds different files under one name, RLEAPP stages the others
+    beside the first one and does not list them. They are yielded here with the first one's path.
+    """
+    for path in map(str, files_found):
+        if os.path.isdir(path):
+            continue
+        yield path, path
+        base, extension = os.path.splitext(path)
+        for other in sorted(glob.glob(f'{glob.escape(base)}~zip-entry-*{glob.escape(extension)}')):
+            if _OTHER_VERSION.sub('', other) == path:
+                yield other, path
+
+
+def _path_contents(path, wanted, inner_zip=_INNER_ZIP, limit=None):
     """Yield (name, bytes) for each wanted file that a found path is or holds."""
     try:
         if path.lower().endswith('.zip'):
             with zipfile.ZipFile(path) as archive:
-                yield from _zip_contents(archive, os.path.basename(path), wanted)
+                yield from _zip_contents(archive, os.path.basename(path), wanted, inner_zip, limit)
         elif wanted.search(path.replace('\\', '/')):
             with open(path, 'rb') as handle:
                 data = handle.read()
@@ -548,12 +573,10 @@ def _export_texts(files_found, wanted, name_matters=False):
     With name_matters, files with the same content and different names are all read.
     """
     seen = set()
-    for path in files_found:
-        path = str(path)
-        if os.path.isdir(path):
-            continue
-        for name, data in _path_contents(path, wanted):
-            full_name, name = name.replace('\\', '/'), os.path.basename(name)
+    for staged, path in _with_versions(files_found):
+        for name, data in _path_contents(staged, wanted):
+            full_name = _OTHER_VERSION.sub('', name.replace('\\', '/'))
+            name = posixpath.basename(full_name)
             digest = (hashlib.sha256(data).digest(), name if name_matters else '')
             if digest in seen:
                 logfunc(f'{name} was already read from another copy; skipped')
@@ -1110,22 +1133,24 @@ def _folder(path, name):
 def _media_index(files_found):
     """Return {(folder, file name): items} for the photos and videos.
 
-    An item is a path, or (zip path, member). A zip can hold several files under one name.
+    An item is (found path, staged path, None), or (zip path, zip path, member). A zip can hold
+    several files under one name.
     """
     index = {}
-    for path in map(str, files_found):
+    for staged, path in _with_versions(files_found):
         if not path.lower().endswith('.zip'):
             name = path.replace('\\', '/')
-            if _PHOTO_MEDIA.search(name) and os.path.isfile(path):
-                index.setdefault((_folder(path, name), posixpath.basename(name)), []).append(path)
+            if _PHOTO_MEDIA.search(name):
+                index.setdefault((_folder(path, name), posixpath.basename(name)), []).append(
+                    (path, staged, None))
             continue
         try:
-            with zipfile.ZipFile(path) as archive:
+            with zipfile.ZipFile(staged) as archive:
                 for member in archive.infolist():
                     name = member.filename
                     if not member.is_dir() and _PHOTO_MEDIA.search(name):
                         index.setdefault((_folder(path, name), posixpath.basename(name)), []).append(
-                            (path, member))
+                            (path, staged, member))
         except _READ_ERRORS as ex:
             logfunc(f'Could not read {os.path.basename(path)}: {type(ex).__name__}')
     return index
@@ -1135,34 +1160,47 @@ def _by_content(items):
     """Return {(size, CRC-32): item}, so copies of one photo count once."""
     found = {}
     for item in items:
-        if isinstance(item, tuple):
-            key = (item[1].file_size, item[1].CRC)
+        _, staged, member = item
+        if member:
+            key = (member.file_size, member.CRC)
         else:
             size = crc = 0
             try:
-                with open(item, 'rb') as handle:
+                with open(staged, 'rb') as handle:
                     while block := handle.read(1 << 20):
                         size, crc = size + len(block), zlib.crc32(block, crc)
             except OSError as ex:
-                logfunc(f'Could not read {os.path.basename(item)}: {type(ex).__name__}')
+                logfunc(f'Could not read {os.path.basename(staged)}: {type(ex).__name__}')
             key = (size, crc)
         found.setdefault(key, item)
     return found
 
 
+def _show_file(path, staged, name):
+    """Check a file outside a zip in for the report and return its reference, or ''."""
+    if staged == path:
+        return check_in_media(path, name) or ''
+    try:
+        with open(staged, 'rb') as handle:
+            return check_in_embedded_media(path, handle.read(), name) or ''
+    except OSError as ex:
+        logfunc(f'Could not read {os.path.basename(staged)}: {type(ex).__name__}')
+    return ''
+
+
 def _show_media(item, name, archives):
     """Check a photo or video in for the report and return its reference, or ''."""
-    if not isinstance(item, tuple):
-        return check_in_media(item, name) or ''
-    path, member = item
+    path, staged, member = item
+    if member is None:
+        return _show_file(path, staged, name)
     if member.file_size > _MEDIA_LIMIT:
         logfunc(f'{name} is over {_MEDIA_LIMIT // 1024 ** 2} MB inside {os.path.basename(path)} '
                 'and is not shown; unpack the zip to show it')
         return ''
     try:
-        if path not in archives:
-            archives[path] = zipfile.ZipFile(path)
-        data = archives[path].read(member)
+        if staged not in archives:
+            archives[staged] = zipfile.ZipFile(staged)
+        data = archives[staged].read(member)
     except _READ_ERRORS as ex:
         logfunc(f'Could not read {name} in {os.path.basename(path)}: {type(ex).__name__}')
         return ''
@@ -1192,9 +1230,11 @@ def applePrivacyPhotos(context):
         by_name.setdefault(name, []).extend(items)
     contents = {name: _by_content(items) for name, items in by_name.items() if len(items) > 1}
     rows, shown = [], {}
-    for folder, record in details:
-        name = record.get('imgName', '')
-        items = index.get((folder, name)) or by_name.get(name, [])
+    names = [record.get('imgName', '') for _, record in details]
+    repeated = {name for name, count in Counter(names).items() if count > 1}
+    for (folder, record), name in zip(details, names):
+        # Another folder's file is used only when no other row has the name.
+        items = index.get((folder, name)) or ([] if name in repeated else by_name.get(name, []))
         if len(items) > 1:
             items = list(_by_content(items).values())
         item = items[0] if len(items) == 1 else None
@@ -1212,7 +1252,7 @@ def applePrivacyPhotos(context):
     try:
         for name, record, item in rows:
             if item is not None:
-                _note_source(sources, item[0] if isinstance(item, tuple) else item)
+                _note_source(sources, item[0])
             records.append(('', {**record, 'Albums': ' | '.join(albums.get(name, ())),
                                  'Media': _show_media(item, name, archives) if item else ''}))
     finally:
@@ -1263,47 +1303,79 @@ def applePrivacyDriveFiles(context):
     return headers, data_list, '\n'.join(sources)
 
 
+def _listed_notes(files_found):
+    """Yield (path, zip it is in or '', full name, bytes or None) for the Notes folder's files.
+
+    Only text files are read. Others, zips among them, are only named.
+    """
+    for staged, path in _with_versions(files_found):
+        name = path.replace('\\', '/')
+        try:
+            if _NOTE_FILE.search(name):
+                data = None
+                if name.lower().endswith('.txt'):
+                    with open(staged, 'rb') as handle:
+                        data = handle.read()
+                yield path, '', name, data
+            elif name.lower().endswith('.zip'):
+                with zipfile.ZipFile(staged) as archive:
+                    for member in archive.infolist():
+                        name = member.filename
+                        if not member.is_dir() and _NOTE_FILE.search(name):
+                            yield path, path, name, (
+                                archive.read(member) if name.lower().endswith('.txt') else None)
+        except _READ_ERRORS as ex:
+            logfunc(f'Could not read {posixpath.basename(name)}: {type(ex).__name__}')
+
+
 def _note_files(files_found, sources):
-    """Return {note folder: (texts, other file names)} for the files in the Notes folder."""
-    notes, seen = {}, set()
-    for path in map(str, files_found):
-        if os.path.isdir(path):
-            continue
-        for name, data in _path_contents(path, _NOTE_FILE):
-            name = name.replace('\\', '/')
-            folder, file_name = _NOTE_FILE.search(name).group('note'), posixpath.basename(name)
-            key = (folder, file_name, hashlib.sha256(data).digest())
-            if key in seen:
-                continue
-            seen.add(key)
-            _note_source(sources, path)
-            texts, others = notes.setdefault(folder, ([], []))
-            if file_name.lower().endswith('.txt'):
-                texts.append(data.decode('utf-8-sig', 'replace').strip())
-            else:
-                others.append(file_name)
-    return notes
+    """Return {(location, note folder): (texts, other file names)} for the Notes folder.
+
+    A note that is there both zipped and unpacked is kept once.
+    """
+    notes = {}
+    for path, container, name, data in _listed_notes(files_found):
+        match = _NOTE_FILE.search(name)
+        location = (container, posixpath.dirname(name[:match.start('note') - len('Notes/')]))
+        texts, others = notes.setdefault((location, match.group('note')), ([], []))
+        _note_source(sources, path)
+        if data is None:
+            others.append(posixpath.basename(name))
+        else:
+            texts.append(data.decode('utf-8-sig', 'replace').strip())
+    once = {}
+    for (location, folder), (texts, others) in notes.items():
+        once.setdefault((folder, tuple(texts), tuple(sorted(others))), (location, folder))
+    return {key: notes[key] for key in once.values()}
 
 
 @artifact_processor
 def applePrivacyNotes(context):
-    files_found, sources = context.get_files_found(), []
-    records = list(_records(files_found, _NOTES_DETAILS, sources, _year_first))
+    files_found, sources, details = context.get_files_found(), [], []
+    for path, name, text in _export_texts(files_found, _NOTES_DETAILS):
+        _note_source(sources, path)
+        for _, records, _ in _tables(text):
+            details.extend((_folder(path, name), record) for record in _year_first(records, name))
     notes = _note_files(files_found, sources)
-    titles = [record.get('Title', '') for _, record in records]
 
-    def with_files(record, folder):
-        texts, others = notes.pop(folder)
+    def with_files(record, key):
+        texts, others = notes.pop(key)
         record['Text'] = '\n\n'.join(texts)
         if others:
             record["Other files in the note's folder"] = ', '.join(others)
-    for _, record in records:
+    titles = Counter(record.get('Title', '') for _, record in details)
+    here = Counter((location, record.get('Title', '')) for location, record in details)
+    for location, record in details:
         title = record.get('Title', '')
-        if title in notes and titles.count(title) == 1:
-            with_files(record, title)
-    for folder in list(notes):
-        record = {'Title': folder}
-        with_files(record, folder)
+        keys = [(location, title)] if here[(location, title)] == 1 and (location, title) in notes else []
+        if not keys and titles[title] == 1:
+            keys = [key for key in notes if key[1] == title]
+        if len(keys) == 1:
+            with_files(record, keys[0])
+    records = [('', record) for _, record in details]
+    for key in list(notes):
+        record = {'Title': key[1]}
+        with_files(record, key)
         records.append(('', record))
     headers, data_list = _build(records, (
         ('Modified On (no zone stated)', ('Modified On',), False),
@@ -1496,7 +1568,10 @@ def applePrivacyCalendar(context):
                 elif name == 'ATTENDEE':
                     people.append(_person(parameters, value))
                 else:
-                    texts[name] = '\n'.join(filter(None, (texts.get(name), _unescape(value))))
+                    shown = _unescape(value)
+                    if 'TZID' in parameters:
+                        shown = _calendar_time(parameters, value)[1]
+                    texts[name] = '\n'.join(filter(None, (texts.get(name), shown)))
             start = times.get('DTSTART', ('', ''))
             end = times.get('DTEND') or times.get('DUE') or (
                 '', f"duration {texts['DURATION']}" if texts.get('DURATION') else '')
@@ -1580,11 +1655,9 @@ def _from_1904(seconds):
 @artifact_processor
 def applePrivacyVoiceMemos(context):
     sources, data_list, seen = [], [], set()
-    for path in map(str, context.get_files_found()):
-        if os.path.isdir(path):
-            continue
-        for full_name, data in _path_contents(path, _VOICE_MEMO):
-            name = os.path.basename(full_name)
+    for staged, path in _with_versions(context.get_files_found()):
+        for full_name, data in _path_contents(staged, _VOICE_MEMO, _FEATURES_ZIP, _MEDIA_LIMIT):
+            name = os.path.basename(_OTHER_VERSION.sub('', full_name))
             key = (name, hashlib.sha256(data).digest())
             if key in seen:
                 continue
@@ -1593,7 +1666,7 @@ def applePrivacyVoiceMemos(context):
             if path.lower().endswith('.zip'):
                 media = check_in_embedded_media(path, data, name)
             else:
-                media = check_in_media(path, name)
+                media = _show_file(path, staged, name)
             created, modified, seconds = _movie_header(data)
             data_list.append((created, modified, media or '', name, seconds))
     headers = (('Created', 'datetime'), ('Modified', 'datetime'), ('Recording', 'media'), 'File Name',

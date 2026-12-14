@@ -5,20 +5,20 @@
     "function_name": "applePrivacyNotes",
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
-    "number_of_rows": 4,
-    "total_data_size_bytes": 344,
+    "number_of_rows": 5,
+    "total_data_size_bytes": 491,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyNotes.caseSYNTH001.zip",
-    "start_time": "2026-12-14T05:13:24.063652+00:00",
-    "end_time": "2026-12-14T05:13:24.083267+00:00",
-    "run_time_seconds": 0.0003941059112548828,
+    "start_time": "2026-12-14T05:24:05.929394+00:00",
+    "end_time": "2026-12-14T05:24:05.948870+00:00",
+    "run_time_seconds": 0.0012269020080566406,
     "last_commit": {
-      "hash": "9a0140acc7ee455fc18bb4c611816d81cd4ed04d",
+      "hash": "302d51acccd23a883c0d96879a81ec713c06ea19",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-12-13T23:40:10-05:00",
-      "message": "Add store, device, billing and viewing artifacts for the Apple Data and Privacy export"
+      "date": "2026-12-14T00:15:18-05:00",
+      "message": "Add iCloud content artifacts for the Apple Data and Privacy export"
     }
   },
   "headers": [
@@ -32,6 +32,16 @@
     "Other Fields"
   ],
   "data": [
+    [
+      "2025-03-02 10:11:12",
+      "2025-03-01 10:11:12",
+      "Synthetic list",
+      "Another note with the same title",
+      "false",
+      "false",
+      "false",
+      "Other files in the note's folder: Attachment.zip"
+    ],
     [
       "2025-02-01 10:11:12",
       "2025-01-31 10:11:12",

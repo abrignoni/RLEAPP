@@ -5,20 +5,20 @@
     "function_name": "applePrivacyPhotos",
     "case_number": "caseSYNTH001",
     "number_of_columns": 11,
-    "number_of_rows": 7,
-    "total_data_size_bytes": 496,
-    "media_checkins": 2,
+    "number_of_rows": 8,
+    "total_data_size_bytes": 588,
+    "media_checkins": 3,
     "media_embedded_checkins": 3,
     "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyPhotos.caseSYNTH001.zip",
-    "start_time": "2026-12-14T05:13:24.295853+00:00",
-    "end_time": "2026-12-14T05:13:24.311689+00:00",
-    "run_time_seconds": 0.0007388591766357422,
+    "start_time": "2026-12-14T05:24:06.155500+00:00",
+    "end_time": "2026-12-14T05:24:06.174937+00:00",
+    "run_time_seconds": 0.0015900135040283203,
     "last_commit": {
-      "hash": "9a0140acc7ee455fc18bb4c611816d81cd4ed04d",
+      "hash": "302d51acccd23a883c0d96879a81ec713c06ea19",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-12-13T23:40:10-05:00",
-      "message": "Add store, device, billing and viewing artifacts for the Apple Data and Privacy export"
+      "date": "2026-12-14T00:15:18-05:00",
+      "message": "Add iCloud content artifacts for the Apple Data and Privacy export"
     }
   },
   "headers": [
@@ -46,6 +46,19 @@
       "no",
       "no",
       "SYNTHSUM4",
+      ""
+    ],
+    [
+      1740877320,
+      1740877380,
+      "mock_hash_for_SYNTH_0002.PNG",
+      "SYNTH_0002.PNG",
+      "Synthetic Trip",
+      "1",
+      "no",
+      "no",
+      "no",
+      "SYNTHSUM6",
       ""
     ],
     [

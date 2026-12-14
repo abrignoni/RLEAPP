@@ -28,7 +28,8 @@ Covered:
     with the same content, a photo with no details row, a details row with no photo, a second
     part with another photo of the same name, and two different photos with one name in one zip
   - iCloud Drive details unpacked, and the same kind of file inside a zip, which is not opened
-  - a note with its text, two notes with the same title, and a note folder with an attachment
+  - a note with its text, two notes with the same title, a note folder with an attachment, and a
+    second part with another note of the same title
   - bookmarks, and the guide's Recently Deleted.csv
   - contact cards with a group, labels, folded lines and a photo
   - calendar events in UTC, with a zone, all day, with a zone that is not known and with an
@@ -360,8 +361,11 @@ def photos_second_part():
             PHOTO_HEADINGS,
             ["SYNTH_0001.PNG", "SYNTHSUM4", "no", "no", "no", "Saturday March 1,2025 1:02 AM GMT", "1",
              "Saturday March 1,2025 1:03 AM GMT"],
+            ["SYNTH_0002.PNG", "SYNTHSUM6", "no", "no", "no", "Sunday March 2,2025 1:02 AM GMT", "1",
+             "Sunday March 2,2025 1:03 AM GMT"],
         ])),
         ("Photos/SYNTH_0001.PNG", png(0, 0, 255)),
+        ("Photos/SYNTH_0002.PNG", png(2, 2, 2)),
     ]
 
 
@@ -388,6 +392,18 @@ def notes():
         ("Notes/Synthetic list/Synthetic list.txt", "Synthetic list\n\nFirst fabricated line\nSecond, with a comma\n"),
         ("Notes/Synthetic list/Attachment.png", png(9, 9, 9)),
         ("Notes/Synthetic twin/Synthetic twin.txt", "Synthetic twin\nOne of two\n"),
+    ]
+
+
+def notes_second_part():
+    return [
+        ("Notes Details.csv", csv_text([
+            ["Title", " Created On", " Modified On", " Pinned", " Deleted", " Drawing/Handwriting",
+             " ContentHash at Import"],
+            ["Synthetic list", "03-01-2025 10:11:12", "03-02-2025 10:11:12", "false", "false", "false", ""],
+        ])),
+        ("Notes/Synthetic list/Synthetic list.txt", "Another note with the same title\n"),
+        ("Notes/Synthetic list/Attachment.zip", b"not a zip"),
     ]
 
 
@@ -433,7 +449,8 @@ def calendar():
         "BEGIN:VEVENT", "UID:SYNTHEVENT1", "DTSTAMP:20250101T000000Z", "CREATED:20250101T000000Z",
         "LAST-MODIFIED:20250102T000000Z", "DTSTART;TZID=America/New_York:20250701T090000",
         "DTEND;TZID=America/New_York:20250701T100000", "SUMMARY:Synthetic meeting\\, weekly",
-        "LOCATION:Room 1", "RRULE:FREQ=WEEKLY;COUNT=4", "STATUS:CONFIRMED",
+        "LOCATION:Room 1", "RRULE:FREQ=WEEKLY;COUNT=4",
+        "EXDATE;TZID=America/New_York:20250708T090000", "STATUS:CONFIRMED",
         'ORGANIZER;CN="Person, Synthetic";EMAIL=synthetic@example.com:mailto:synthetic@example.com',
         "ATTENDEE;CN=Other Person;CUTYPE=INDIVIDUAL;EMAIL=other@example.com;PARTSTAT=DEC", " LINED:/synthetic/principal/",
         "ATTENDEE;PARTSTAT=ACCEPTED:mailto:third@example.com", "END:VEVENT",
@@ -528,7 +545,8 @@ def build():
         (f"{FOLDER}/iCloud Drive Part 1 of 2/Drive/Drive Details.csv", drive_details("Synthetic File.txt")),
         (f"{FOLDER}/iCloud Drive Part 2 of 2.zip", zip_bytes([
             ("iCloud Drive Part 2 of 2/Drive/Drive Details.csv", drive_details("Synthetic Not Opened.txt"))])),
-        (f"{FOLDER}/iCloud Notes.zip", zip_bytes(under("iCloud Notes", notes()))),
+        (f"{FOLDER}/iCloud Notes Part 1 of 2.zip", zip_bytes(under("iCloud Notes Part 1 of 2", notes()))),
+        *under(f"{FOLDER}/iCloud Notes Part 2 of 2", notes_second_part()),
         (f"{FOLDER}/iCloud Bookmarks.zip", zip_bytes([
             ("iCloud Bookmarks/iCloud Bookmarks/Bookmarks_1.csv", bookmarks()),
             ("iCloud Bookmarks/iCloud Bookmarks/Recently Deleted.csv", deleted_bookmarks())])),
