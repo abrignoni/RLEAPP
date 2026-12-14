@@ -1,0 +1,47 @@
+{
+  "metadata": {
+    "module_name": "netflixArchive",
+    "artifact_name": "Netflix - Devices",
+    "function_name": "netflixDevices",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 5,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 148,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/netflixArchive/testdata.netflixArchive.netflixDevices.caseSYNTH001.zip",
+    "start_time": "2026-12-14T06:41:49.271607+00:00",
+    "end_time": "2026-12-14T06:41:49.304423+00:00",
+    "run_time_seconds": 0.0002789497375488281,
+    "last_commit": {
+      "hash": "2d03d630cfa621d5d67f6b01a0e2803a282f8892",
+      "author_name": "harshwardhan-kp",
+      "author_email": "harshw.kp@gmail.com",
+      "date": "2026-12-14T11:35:38+05:30",
+      "message": "Netflix Devices: read only a Devices.csv that has an Esn column"
+    }
+  },
+  "headers": [
+    "Profile Name",
+    "Esn",
+    "Device Type",
+    "Acct First Playback Date",
+    "Acct Last Playback Date"
+  ],
+  "data": [
+    [
+      "Synthetic Profile",
+      "SYNTH-ESN-0001",
+      "Example Smart TV",
+      "2024-01-02 03:04:05",
+      "2024-06-07 08:09:10"
+    ],
+    [
+      "Synthetic Profile",
+      "SYNTH-ESN-0002",
+      "Example Phone",
+      "2024-02-03 04:05:06",
+      ""
+    ]
+  ]
+}
