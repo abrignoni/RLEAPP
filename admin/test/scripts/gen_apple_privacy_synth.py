@@ -37,6 +37,9 @@ Covered:
     alarm, and a reminder
   - messaging devices, and voice memos in a second zip, one with no movie header and
     two different ones with the same name
+  - iCloud usage data in a second zip, with the list that breaks its row written as the export
+    writes it, an empty list, a row that cannot be put right, Pacific times in summer, in winter
+    and in the hour that repeats, and a table that is not read
 
 Usage:
     python admin/test/scripts/gen_apple_privacy_synth.py output.zip
@@ -500,6 +503,63 @@ def features():
     ])
 
 
+DEVICE_HEADINGS = [
+    "Accepted Terms", "Device Model", "Event Created Timestamp", "Event Type", "Hardware Version", "IP City",
+    "IP Country Code", "IP Domain", "OS Version", "Platform", "Services Enabled", "Software Version",
+    "UDID Number", "User Agent"]
+
+
+def device_event(stamp, kind, services, *rest):
+    """One raw line. The export does not escape the quotes around each service."""
+    cells = ["", "synthpad1,1", stamp, kind, "SynthPad1,1", "synthville", "United States", "example.com", "26.1", "iOS"]
+    ending = rest or ("SynthOS;26.1;00A000", "0" * 63 + "1", "")
+    return ",".join([*(f'"{cell}"' for cell in cells), services, *(f'"{cell}"' for cell in ending)])
+
+
+def usage_data():
+    """The usage CSV: tables under titles, in an invented subset of the export's columns."""
+    three = '"("com.example.one","com.example.two","com.example.three")"'
+    headings = ",".join(DEVICE_HEADINGS)
+    return "\n".join([
+        "Device Events Information", headings,
+        device_event("2025-07-01 17:12:13", "Login", three),
+        device_event("2025-07-02 01:02:03", "Reboot", '"()"'),
+        "",
+        "Summary of Device Events Information", headings,
+        device_event("2025-07-01 10:00:00", "Login", three),
+        device_event("2025-01-15 10:00:00", "iCloud Sign Out", '"("com.example.one")"'),
+        device_event("2025-11-02 01:00:00", "Device Name Change", '""'),
+        device_event("2025-01-16 10:00:00", "Reboot", '"unclear"', "extra", "SynthOS;26.1", "1", ""),
+        "",
+        "Keychain Feature Events",
+        "Application,Device GUID,Device Model,Device Status,Event Count,Event Type,IP City,IP Country Code,IP Domain,"
+        "Keychain Device Status,Last Event Timestamp,OS Version,Record ID",
+        "securityd,SYNTH-GUID-1,synthbook1,Synthetic status,3,Modify,synthville,United States,example.com,16,"
+        "2025-07-01 17:00:00,26.1,SYNTH-RECORD",
+        ",SYNTH-GUID-1,,,1,Add,,,,,2025-01-15 18:00:00,,SYNTH-RECORD",
+        "",
+        "Daily iCloud Private Relay Requests",
+        "Device GUID,Device Model,First Private Relay Usage Date,IP City,OS Version,Private Relay Request Timestamp,"
+        "Subscriber Type",
+        "synth-guid-2,synthbook1,2025-01-01,synthville,26.1,2025-07-01 17:00:00,Paid",
+        "",
+        "Hourly iCloud Private Relay Requests",
+        "Device GUID,Device Model,Enablement Source,OS Version,Private Relay Request Timestamp,"
+        "Private Relay Tokens Granted,Subscriber Type",
+        "SYNTH-GUID-2,SynthBook1,Synthetic source,26.1,2025-07-01 17:12:13,12,Paid",
+        "",
+        "Escrow Events for Accounts with Two-Factor Authentication",
+        "Asset Identifier,Device Model,Escrow Status,Event Created Timestamp,Event Status,Event Type,OS Version,"
+        "Password Recovery,Platform,Remaining Attempts,Type Of Action",
+        "synthetic.asset,synthpad1,0,2025-07-01 17:12:14,success,Add Device,26.1,false,iOS,,",
+        "synthetic.asset,synthpad1,-1,2025-07-01 17:12:15,fail,,26.1,false,iOS,9,Synthetic action",
+        "",
+        "iCloud Advanced Data Protection Status",
+        "Event Created Timestamp,iCloud Advanced Data Protection Record Status",
+        "2025-07-01 17:12:13,record_exists",
+        ""])
+
+
 def under(folder, files):
     return [(f"{folder}/{name}", data) for name, data in files]
 
@@ -551,6 +611,7 @@ def build():
             (f"{OTHER}/Find My Usage Data/Activation Lock.csv", activation_lock()),
             (f"{OTHER}/Devices Registered with Apple Messaging.json", messaging_devices()),
             (f"{OTHER}/{FEATURES}.zip", features()),
+            (f"{OTHER}/other-data-iCloudUsageData Set-1.zip", zip_bytes([("iCloudUsageData Set1.csv", usage_data())])),
         ])),
         (f"{FOLDER}/iCloud Photos Part 1 of 2.zip", zip_bytes(under("iCloud Photos Part 1 of 2", photos()))),
         (f"{FOLDER}/iCloud Photos Part 1 of 2/Photos/SYNTH_0003.PNG", png(0, 255, 0)),
