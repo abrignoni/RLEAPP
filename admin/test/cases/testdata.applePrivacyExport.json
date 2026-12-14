@@ -5,13 +5,13 @@
     "make_data": {
       "input_data_path": "apple-privacy-synthetic.zip",
       "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
-      "timestamp": "2026-12-14T00:24:05.687274",
+      "timestamp": "2026-12-14T00:31:24.297645",
       "last_commit": {
-        "hash": "302d51acccd23a883c0d96879a81ec713c06ea19",
+        "hash": "96fb8991aa69e34efef81339432320a10982cecb",
         "author_name": "Brigs",
         "author_email": "abrignoni@gmail.com",
-        "date": "2026-12-14T00:15:18-05:00",
-        "message": "Add iCloud content artifacts for the Apple Data and Privacy export"
+        "date": "2026-12-14T00:26:15-05:00",
+        "message": "Keep files that share a name apart in the iCloud artifacts"
       }
     },
     "artifacts": {
@@ -216,7 +216,7 @@
           "*/iCloud Notes*/*",
           "*/iCloud Notes*.zip"
         ],
-        "file_count": 4,
+        "file_count": 7,
         "expected_output": {
           "headers": [],
           "data": []

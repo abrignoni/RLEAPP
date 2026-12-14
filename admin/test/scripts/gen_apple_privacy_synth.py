@@ -29,7 +29,8 @@ Covered:
     part with another photo of the same name, and two different photos with one name in one zip
   - iCloud Drive details unpacked, and the same kind of file inside a zip, which is not opened
   - a note with its text, two notes with the same title, a note folder with an attachment, and a
-    second part with another note of the same title
+    second part with other notes of the same titles, one with the same text too, beside an
+    unpacked copy of one of them
   - bookmarks, and the guide's Recently Deleted.csv
   - contact cards with a group, labels, folded lines and a photo
   - calendar events in UTC, with a zone, all day, with a zone that is not known and with an
@@ -386,11 +387,14 @@ def notes():
             ["Title", " Created On", " Modified On", " Pinned", " Deleted", " Drawing/Handwriting",
              " ContentHash at Import"],
             ["Synthetic list", "01-31-2025 10:11:12", "02-01-2025 10:11:12", "true", "false", "false", ""],
+            ["New Note", "02-06-2025 10:11:12", "02-07-2025 10:11:12", "false", "false", "false", ""],
             ["Synthetic twin", "02-02-2025 10:11:12", "02-03-2025 10:11:12", "false", "false", "false", ""],
             ["Synthetic twin", "02-04-2025 10:11:12", "02-05-2025 10:11:12", "false", "true", "false", ""],
         ])),
         ("Notes/Synthetic list/Synthetic list.txt", "Synthetic list\n\nFirst fabricated line\nSecond, with a comma\n"),
         ("Notes/Synthetic list/Attachment.png", png(9, 9, 9)),
+        ("Notes/New Note/New Note.txt", "New Note\n"),
+        ("Notes/New Note/Attachment.png", png(8, 8, 8)),
         ("Notes/Synthetic twin/Synthetic twin.txt", "Synthetic twin\nOne of two\n"),
     ]
 
@@ -400,8 +404,11 @@ def notes_second_part():
         ("Notes Details.csv", csv_text([
             ["Title", " Created On", " Modified On", " Pinned", " Deleted", " Drawing/Handwriting",
              " ContentHash at Import"],
+            ["New Note", "03-03-2025 10:11:12", "03-04-2025 10:11:12", "false", "false", "false", ""],
             ["Synthetic list", "03-01-2025 10:11:12", "03-02-2025 10:11:12", "false", "false", "false", ""],
         ])),
+        ("Notes/New Note/New Note.txt", "New Note\n"),
+        ("Notes/New Note/Attachment.png", png(7, 7, 7)),
         ("Notes/Synthetic list/Synthetic list.txt", "Another note with the same title\n"),
         ("Notes/Synthetic list/Attachment.zip", b"not a zip"),
     ]
@@ -546,6 +553,7 @@ def build():
         (f"{FOLDER}/iCloud Drive Part 2 of 2.zip", zip_bytes([
             ("iCloud Drive Part 2 of 2/Drive/Drive Details.csv", drive_details("Synthetic Not Opened.txt"))])),
         (f"{FOLDER}/iCloud Notes Part 1 of 2.zip", zip_bytes(under("iCloud Notes Part 1 of 2", notes()))),
+        *under(f"{FOLDER}/iCloud Notes Part 1 of 2", notes()[1:2]),
         *under(f"{FOLDER}/iCloud Notes Part 2 of 2", notes_second_part()),
         (f"{FOLDER}/iCloud Bookmarks.zip", zip_bytes([
             ("iCloud Bookmarks/iCloud Bookmarks/Bookmarks_1.csv", bookmarks()),

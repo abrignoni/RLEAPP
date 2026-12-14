@@ -405,7 +405,6 @@ __artifacts_v2__ = {
 
 import base64
 import csv
-import glob
 import hashlib
 import io
 import json
@@ -543,14 +542,20 @@ def _with_versions(files_found):
     When a zip given as the input holds different files under one name, RLEAPP stages the others
     beside the first one and does not list them. They are yielded here with the first one's path.
     """
+    others = {}
     for path in map(str, files_found):
         if os.path.isdir(path):
             continue
         yield path, path
-        base, extension = os.path.splitext(path)
-        for other in sorted(glob.glob(f'{glob.escape(base)}~zip-entry-*{glob.escape(extension)}')):
-            if _OTHER_VERSION.sub('', other) == path:
-                yield other, path
+        folder, name = os.path.split(path)
+        if folder not in others:
+            others[folder] = {}
+            for other in sorted(os.listdir(folder or '.')):
+                first = _OTHER_VERSION.sub('', other)
+                if first != other:
+                    others[folder].setdefault(first, []).append(other)
+        for other in others[folder].get(name, ()):
+            yield os.path.join(folder, other), path
 
 
 def _path_contents(path, wanted, inner_zip=_INNER_ZIP, limit=None):
@@ -1156,22 +1161,25 @@ def _media_index(files_found):
     return index
 
 
+def _fingerprint(path):
+    """Return a file's (size, CRC-32), the pair a zip records for its members."""
+    size = crc = 0
+    try:
+        with open(path, 'rb') as handle:
+            while block := handle.read(1 << 20):
+                size, crc = size + len(block), zlib.crc32(block, crc)
+    except OSError as ex:
+        logfunc(f'Could not read {os.path.basename(path)}: {type(ex).__name__}')
+        return path, None
+    return size, crc
+
+
 def _by_content(items):
     """Return {(size, CRC-32): item}, so copies of one photo count once."""
     found = {}
     for item in items:
         _, staged, member = item
-        if member:
-            key = (member.file_size, member.CRC)
-        else:
-            size = crc = 0
-            try:
-                with open(staged, 'rb') as handle:
-                    while block := handle.read(1 << 20):
-                        size, crc = size + len(block), zlib.crc32(block, crc)
-            except OSError as ex:
-                logfunc(f'Could not read {os.path.basename(staged)}: {type(ex).__name__}')
-            key = (size, crc)
+        key = (member.file_size, member.CRC) if member else _fingerprint(staged)
         found.setdefault(key, item)
     return found
 
@@ -1304,9 +1312,9 @@ def applePrivacyDriveFiles(context):
 
 
 def _listed_notes(files_found):
-    """Yield (path, zip it is in or '', full name, bytes or None) for the Notes folder's files.
+    """Yield (path, zip it is in or '', full name, text bytes or None, fingerprint).
 
-    Only text files are read. Others, zips among them, are only named.
+    These are the files of the Notes folder. The bytes are given for text files only.
     """
     for staged, path in _with_versions(files_found):
         name = path.replace('\\', '/')
@@ -1316,37 +1324,37 @@ def _listed_notes(files_found):
                 if name.lower().endswith('.txt'):
                     with open(staged, 'rb') as handle:
                         data = handle.read()
-                yield path, '', name, data
+                yield path, '', name, data, _fingerprint(staged)
             elif name.lower().endswith('.zip'):
                 with zipfile.ZipFile(staged) as archive:
                     for member in archive.infolist():
                         name = member.filename
                         if not member.is_dir() and _NOTE_FILE.search(name):
                             yield path, path, name, (
-                                archive.read(member) if name.lower().endswith('.txt') else None)
+                                archive.read(member) if name.lower().endswith('.txt') else None
+                            ), (member.file_size, member.CRC)
         except _READ_ERRORS as ex:
             logfunc(f'Could not read {posixpath.basename(name)}: {type(ex).__name__}')
 
 
 def _note_files(files_found, sources):
-    """Return {(location, note folder): (texts, other file names)} for the Notes folder.
+    """Return {(location, note folder): (texts, other file names, files)} for the Notes folder.
 
-    A note that is there both zipped and unpacked is kept once.
+    Files is a set of (file name, size, CRC-32), which tells a copy from another note.
     """
     notes = {}
-    for path, container, name, data in _listed_notes(files_found):
+    for path, container, name, data, fingerprint in _listed_notes(files_found):
         match = _NOTE_FILE.search(name)
         location = (container, posixpath.dirname(name[:match.start('note') - len('Notes/')]))
-        texts, others = notes.setdefault((location, match.group('note')), ([], []))
+        texts, others, files = notes.setdefault((location, match.group('note')), ([], [], set()))
         _note_source(sources, path)
+        file_name = posixpath.basename(name)
+        files.add((file_name, *fingerprint))
         if data is None:
-            others.append(posixpath.basename(name))
+            others.append(file_name)
         else:
             texts.append(data.decode('utf-8-sig', 'replace').strip())
-    once = {}
-    for (location, folder), (texts, others) in notes.items():
-        once.setdefault((folder, tuple(texts), tuple(sorted(others))), (location, folder))
-    return {key: notes[key] for key in once.values()}
+    return notes
 
 
 @artifact_processor
@@ -1358,22 +1366,34 @@ def applePrivacyNotes(context):
             details.extend((_folder(path, name), record) for record in _year_first(records, name))
     notes = _note_files(files_found, sources)
 
+    shown = {}
+
     def with_files(record, key):
-        texts, others = notes.pop(key)
+        texts, others, files = notes.pop(key)
+        shown.setdefault(key[1], []).append(files)
         record['Text'] = '\n\n'.join(texts)
         if others:
             record["Other files in the note's folder"] = ', '.join(others)
+
+    def is_copy(key):
+        return any(notes[key][2] <= files for files in shown.get(key[1], ()))
     titles = Counter(record.get('Title', '') for _, record in details)
     here = Counter((location, record.get('Title', '')) for location, record in details)
+    unmatched = []
     for location, record in details:
         title = record.get('Title', '')
-        keys = [(location, title)] if here[(location, title)] == 1 and (location, title) in notes else []
-        if not keys and titles[title] == 1:
-            keys = [key for key in notes if key[1] == title]
+        if here[(location, title)] == 1 and (location, title) in notes:
+            with_files(record, (location, title))
+        elif titles[title] == 1:
+            unmatched.append(record)
+    for record in unmatched:
+        keys = {frozenset(notes[key][2]): key for key in notes if key[1] == record.get('Title', '')}
         if len(keys) == 1:
-            with_files(record, keys[0])
+            with_files(record, *keys.values())
     records = [('', record) for _, record in details]
     for key in list(notes):
+        if is_copy(key):
+            continue
         record = {'Title': key[1]}
         with_files(record, key)
         records.append(('', record))
