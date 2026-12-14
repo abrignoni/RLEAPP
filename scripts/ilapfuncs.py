@@ -1996,7 +1996,8 @@ def _get_line_count(file):
 def gather_hashes_in_file(file_found: str, regex: Pattern):
     target_hashes = {}
 
-    factor = int(_get_line_count(file_found) / 100)
+    # At least 1: a file of fewer than 100 lines would otherwise give 0 and the modulo below fails.
+    factor = max(1, int(_get_line_count(file_found) / 100))
     with open(file_found, 'r', encoding='utf-8') as data:
         for i, x in enumerate(data): 
             if i % factor == 0:
