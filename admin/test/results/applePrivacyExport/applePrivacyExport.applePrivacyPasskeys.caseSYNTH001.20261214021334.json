@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Passkeys",
+    "function_name": "applePrivacyPasskeys",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 10,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 92,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyPasskeys.caseSYNTH001.zip",
+    "start_time": "2026-12-14T02:13:34.982209+00:00",
+    "end_time": "2026-12-14T02:13:35.013264+00:00",
+    "run_time_seconds": 0.00020694732666015625,
+    "last_commit": {
+      "hash": "dac99f309ee288dde9113d22580ec38d1588cb02",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T21:07:55-05:00",
+      "message": "Add account and device artifacts for the Apple Data and Privacy export"
+    }
+  },
+  "headers": [
+    "Created Date",
+    "Last Used Date",
+    "Domain",
+    "Device Name",
+    "Hardware Model",
+    "Device Serial Number",
+    "Device UDID",
+    "Device IP Address",
+    "Credential ID",
+    "Key ID"
+  ],
+  "data": [
+    [
+      1735732800,
+      1738411200,
+      "example.com",
+      "Synthetic Phone",
+      "iPhone17,1",
+      "*****0001",
+      "*****UDID",
+      "NA",
+      "SYNTHCREDENTIAL",
+      "1"
+    ]
+  ]
+}

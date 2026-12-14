@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Activation Lock",
+    "function_name": "applePrivacyActivationLock",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 10,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 433,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyActivationLock.caseSYNTH001.zip",
+    "start_time": "2026-12-14T02:13:34.840820+00:00",
+    "end_time": "2026-12-14T02:13:34.863268+00:00",
+    "run_time_seconds": 0.00023317337036132812,
+    "last_commit": {
+      "hash": "dac99f309ee288dde9113d22580ec38d1588cb02",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T21:07:55-05:00",
+      "message": "Add account and device artifacts for the Apple Data and Privacy export"
+    }
+  },
+  "headers": [
+    "Lock Updated",
+    "Lock Created",
+    "Lock Status",
+    "Device Type",
+    "Serial Number",
+    "UDID",
+    "Apple Account Email (masked)",
+    "Apple Account Number",
+    "File Section",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      1736298123,
+      1736211723,
+      "Locked",
+      "mac",
+      "SYNTHSER0003",
+      "SYNTHUDID0004",
+      "s*****@example.com",
+      "1000000001",
+      "Mac Information",
+      "Chip ID: 0x0001"
+    ],
+    [
+      1714979351,
+      "",
+      "Locked",
+      "iPhone17,1",
+      "SYNTHSER0001",
+      "",
+      "s*****@example.com",
+      "1000000001",
+      "iPhone/iPad/Watch/iPod/VisionPro Information",
+      "Activation Unlock Eligible: true\nDevice MDM Lock Status: false\nFirst Unbrick Timestamp: Mon May 06 07:00:00 GMT 2024\nIMEI1: 000000000000001\nIMEI2: 000000000000002\nLost Message: Call 555-0100\nMEID: 00000000000001"
+    ]
+  ]
+}

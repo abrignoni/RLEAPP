@@ -1,0 +1,83 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Find My Devices",
+    "function_name": "applePrivacyFindMyDevices",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 17,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 382,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyFindMyDevices.caseSYNTH001.zip",
+    "start_time": "2026-12-14T02:13:34.887620+00:00",
+    "end_time": "2026-12-14T02:13:34.922734+00:00",
+    "run_time_seconds": 0.00024390220642089844,
+    "last_commit": {
+      "hash": "dac99f309ee288dde9113d22580ec38d1588cb02",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T21:07:55-05:00",
+      "message": "Add account and device artifacts for the Apple Data and Privacy export"
+    }
+  },
+  "headers": [
+    "Last Change",
+    "First Registered",
+    "Find My Enabled Time",
+    "Location Cache Update",
+    "Device Name",
+    "Device Class",
+    "Device Model",
+    "Serial Number",
+    "UDID",
+    "Product Version",
+    "OS Build",
+    "Device Status",
+    "Device Time Zone",
+    "Is Find My Enabled",
+    "Location Services Enabled",
+    "File Section",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      1740823872,
+      1714979349,
+      1714979350,
+      1740823200,
+      "Synthetic Phone",
+      "iPhone",
+      "iPhone17_1",
+      "SYNTHSER0001",
+      "SYNTHUDID0001",
+      "18.5",
+      "22F76",
+      "Device Online",
+      "Pacific/Auckland",
+      "true",
+      "true",
+      "Devices Information",
+      "Lost Mode Timestamp: Sat Mar 01 10:05:00 GMT 2025\nIn Lost Mode: true"
+    ],
+    [
+      1578024306,
+      "",
+      "",
+      "",
+      "",
+      "MacBookAir",
+      "MacBookAir7_2",
+      "",
+      "SYNTHUDID0003",
+      "10.15",
+      "",
+      "Device Offline",
+      "",
+      "false",
+      "false",
+      "Me Device Registration Information",
+      "Last Known Device Name: Synthetic Old Laptop"
+    ]
+  ]
+}
