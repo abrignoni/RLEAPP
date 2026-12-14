@@ -1,0 +1,56 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Messaging Devices",
+    "function_name": "applePrivacyMessagingDevices",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 8,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 213,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyMessagingDevices.caseSYNTH001.zip",
+    "start_time": "2026-12-14T05:13:24.209841+00:00",
+    "end_time": "2026-12-14T05:13:24.223331+00:00",
+    "run_time_seconds": 0.00019621849060058594,
+    "last_commit": {
+      "hash": "9a0140acc7ee455fc18bb4c611816d81cd4ed04d",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T23:40:10-05:00",
+      "message": "Add store, device, billing and viewing artifacts for the Apple Data and Privacy export"
+    }
+  },
+  "headers": [
+    "Device Name",
+    "Hardware Version",
+    "OS Version",
+    "Software Version",
+    "Device Trust Level",
+    "Services",
+    "User Handles",
+    "User Trust Level"
+  ],
+  "data": [
+    [
+      "Synthetic Phone",
+      "iPhone17,1",
+      "iOS,18.5,22F76",
+      "22F76",
+      "synthetic-level",
+      "FaceTime\nMessenger",
+      "tel:+15555550100\nmailto:synthetic@example.com",
+      "synthetic-account-level"
+    ],
+    [
+      "Synthetic Laptop",
+      "Mac14,2",
+      "",
+      "",
+      "",
+      "",
+      "tel:+15555550100\nmailto:synthetic@example.com",
+      ""
+    ]
+  ]
+}

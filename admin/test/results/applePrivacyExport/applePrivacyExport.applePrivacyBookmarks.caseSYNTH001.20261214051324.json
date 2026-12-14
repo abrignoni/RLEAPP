@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - iCloud Bookmarks",
+    "function_name": "applePrivacyBookmarks",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 7,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 169,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyBookmarks.caseSYNTH001.zip",
+    "start_time": "2026-12-14T05:13:24.414793+00:00",
+    "end_time": "2026-12-14T05:13:24.428983+00:00",
+    "run_time_seconds": 0.00018477439880371094,
+    "last_commit": {
+      "hash": "9a0140acc7ee455fc18bb4c611816d81cd4ed04d",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T23:40:10-05:00",
+      "message": "Add store, device, billing and viewing artifacts for the Apple Data and Privacy export"
+    }
+  },
+  "headers": [
+    "Modified On",
+    "Title",
+    "URL",
+    "Favorite",
+    "Deleted",
+    "File",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      1756231140,
+      "Synthetic Site",
+      "https://www.example.com/",
+      "yes",
+      "no",
+      "Bookmarks_1",
+      ""
+    ],
+    [
+      "",
+      "Synthetic Old Site",
+      "https://old.example.com/",
+      "",
+      "",
+      "Recently Deleted",
+      "Folder: Synthetic Folder\nDeleted On: 2025-08-27"
+    ]
+  ]
+}

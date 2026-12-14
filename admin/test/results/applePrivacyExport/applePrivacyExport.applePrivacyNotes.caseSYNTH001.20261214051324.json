@@ -1,0 +1,76 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - iCloud Notes",
+    "function_name": "applePrivacyNotes",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 8,
+    "number_of_rows": 4,
+    "total_data_size_bytes": 344,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyNotes.caseSYNTH001.zip",
+    "start_time": "2026-12-14T05:13:24.063652+00:00",
+    "end_time": "2026-12-14T05:13:24.083267+00:00",
+    "run_time_seconds": 0.0003941059112548828,
+    "last_commit": {
+      "hash": "9a0140acc7ee455fc18bb4c611816d81cd4ed04d",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T23:40:10-05:00",
+      "message": "Add store, device, billing and viewing artifacts for the Apple Data and Privacy export"
+    }
+  },
+  "headers": [
+    "Modified On (no zone stated)",
+    "Created On (no zone stated)",
+    "Title",
+    "Text",
+    "Pinned",
+    "Deleted",
+    "Drawing/Handwriting",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      "2025-02-01 10:11:12",
+      "2025-01-31 10:11:12",
+      "Synthetic list",
+      "Synthetic list\n\nFirst fabricated line\nSecond, with a comma",
+      "true",
+      "false",
+      "false",
+      "Other files in the note's folder: Attachment.png"
+    ],
+    [
+      "2025-02-03 10:11:12",
+      "2025-02-02 10:11:12",
+      "Synthetic twin",
+      "",
+      "false",
+      "false",
+      "false",
+      ""
+    ],
+    [
+      "2025-02-05 10:11:12",
+      "2025-02-04 10:11:12",
+      "Synthetic twin",
+      "",
+      "false",
+      "true",
+      "false",
+      ""
+    ],
+    [
+      "",
+      "",
+      "Synthetic twin",
+      "Synthetic twin\nOne of two",
+      "",
+      "",
+      "",
+      ""
+    ]
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Voice Memos",
+    "function_name": "applePrivacyVoiceMemos",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 5,
+    "number_of_rows": 3,
+    "total_data_size_bytes": 171,
+    "media_checkins": 0,
+    "media_embedded_checkins": 3,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyVoiceMemos.caseSYNTH001.zip",
+    "start_time": "2026-12-14T05:13:24.266321+00:00",
+    "end_time": "2026-12-14T05:13:24.280295+00:00",
+    "run_time_seconds": 0.00022482872009277344,
+    "last_commit": {
+      "hash": "9a0140acc7ee455fc18bb4c611816d81cd4ed04d",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T23:40:10-05:00",
+      "message": "Add store, device, billing and viewing artifacts for the Apple Data and Privacy export"
+    }
+  },
+  "headers": [
+    "Created",
+    "Modified",
+    "Recording",
+    "File Name",
+    "Length (seconds)"
+  ],
+  "data": [
+    [
+      1735754400,
+      1735754460,
+      "mock_embedded_html_path",
+      "Synthetic Street 1.m4a",
+      9.0
+    ],
+    [
+      1735758000,
+      "",
+      "mock_embedded_html_path",
+      "Synthetic Street 1.m4a",
+      4.0
+    ],
+    [
+      "",
+      "",
+      "mock_embedded_html_path",
+      "Synthetic Street 2.m4a",
+      ""
+    ]
+  ]
+}
