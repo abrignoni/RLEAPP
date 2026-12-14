@@ -1,0 +1,56 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Store Device Authorizations",
+    "function_name": "applePrivacyStoreDevices",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 8,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 245,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyStoreDevices.caseSYNTH001.zip",
+    "start_time": "2026-12-14T04:38:11.804933+00:00",
+    "end_time": "2026-12-14T04:38:11.824443+00:00",
+    "run_time_seconds": 0.0004258155822753906,
+    "last_commit": {
+      "hash": "5b536af2f2aeddb1760eef9c44d830fe8154a419",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T21:15:45-05:00",
+      "message": "Keep rows cut to one value out of the table titles"
+    }
+  },
+  "headers": [
+    "Associated Date",
+    "Device Name",
+    "Device Serial Number",
+    "Device Identifier",
+    "Enabled?",
+    "Latest Device Details",
+    "Authorization File",
+    "Apple Account Number"
+  ],
+  "data": [
+    [
+      1711929600,
+      "Synthetic Laptop",
+      "",
+      "SYNTHDEVICE03",
+      "Yes",
+      "",
+      "Customer Device History - Computer Authorizations",
+      "1000000001"
+    ],
+    [
+      1712016000,
+      "Synthetic Laptop",
+      "SYNTHSER0003",
+      "SYNTHDEVICE03",
+      "",
+      "MacAppStore/3.0 macOS/15.1",
+      "Customer Device History - Push Notification Authorization",
+      "1000000001"
+    ]
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Store Purchases",
+    "function_name": "applePrivacyStorePurchases",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 16,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 393,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyStorePurchases.caseSYNTH001.zip",
+    "start_time": "2026-12-14T04:38:11.943860+00:00",
+    "end_time": "2026-12-14T04:38:11.958140+00:00",
+    "run_time_seconds": 0.0003361701965332031,
+    "last_commit": {
+      "hash": "5b536af2f2aeddb1760eef9c44d830fe8154a419",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T21:15:45-05:00",
+      "message": "Keep rows cut to one value out of the table titles"
+    }
+  },
+  "headers": [
+    "Item Purchased Date",
+    "Purchase Created Date",
+    "Item Description",
+    "Content Type",
+    "Container Description",
+    "Device IP Address",
+    "Device Details",
+    "Device Identifier",
+    "Invoice Item Total",
+    "Currency",
+    "Payment Type",
+    "Order Number",
+    "Item Reference Number",
+    "Billing Information ID",
+    "Apple Account Number",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      1735787045,
+      "",
+      "Synthetic Notes",
+      "iOS and tvOS Apps",
+      "",
+      "192.0.2.20",
+      "AppStore/3.0 iOS/18.1",
+      "SYNTHDEVICE01",
+      "",
+      "",
+      "",
+      "SYNTHORDER1",
+      "900000001",
+      "",
+      "1000000001",
+      ""
+    ],
+    [
+      1735862400,
+      1735862401,
+      "Synthetic Coins",
+      "In-App Purchases",
+      "Synthetic Notes",
+      "\u2716",
+      "AppStore/3.0 iOS/18.1",
+      "SYNTHDEVICE01",
+      "$1.99",
+      "USD",
+      "Synthetic Card",
+      "SYNTHORDER2",
+      "900000002",
+      "500000000000001",
+      "1000000001",
+      "Container Reference Number: 900000001\nInvoice Date: 01/03/2025\nPurchase Chargeback?: Yes\nRefund Quantity: 1"
+    ]
+  ]
+}

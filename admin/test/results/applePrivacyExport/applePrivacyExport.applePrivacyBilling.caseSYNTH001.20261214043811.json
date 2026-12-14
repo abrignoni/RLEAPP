@@ -1,0 +1,70 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Billing Information",
+    "function_name": "applePrivacyBilling",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 20,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 224,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyBilling.caseSYNTH001.zip",
+    "start_time": "2026-12-14T04:38:11.885527+00:00",
+    "end_time": "2026-12-14T04:38:11.899751+00:00",
+    "run_time_seconds": 0.0003368854522705078,
+    "last_commit": {
+      "hash": "5b536af2f2aeddb1760eef9c44d830fe8154a419",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-13T21:15:45-05:00",
+      "message": "Keep rows cut to one value out of the table titles"
+    }
+  },
+  "headers": [
+    "Billing Information Created Date",
+    "Active?",
+    "First Name",
+    "Last Name",
+    "E-mail Address",
+    "Street Address",
+    "City",
+    "State/Province",
+    "Postal Code",
+    "Storefront Country",
+    "Phone Area Code",
+    "Phone Number",
+    "Payment Type",
+    "Card Number (last 4)",
+    "Card Issuing Bank",
+    "Device IP Address",
+    "Device Details",
+    "Billing Information ID",
+    "Apple Account Number",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      1672531200,
+      "Yes",
+      "S*******c",
+      "P****n",
+      "s*****@example.com",
+      "1 Example Street",
+      "Exampleville",
+      "EX",
+      "00000",
+      "United States",
+      "555",
+      "***0100",
+      "Synthetic Card",
+      "0001",
+      "Example Bank",
+      "203.0.113.30",
+      "AppStore/3.0 iOS/16.1",
+      "500000000000001",
+      "1000000001",
+      "Billing Street Address 2: Unit 2"
+    ]
+  ]
+}
