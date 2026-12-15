@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Profile Photos",
+    "function_name": "grindrProfilePhotos",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 7,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 220,
+    "media_checkins": 2,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrProfilePhotos.caseSYNTH001.zip",
+    "start_time": "2026-12-15T19:24:12.682731+00:00",
+    "end_time": "2026-12-15T19:24:12.706142+00:00",
+    "run_time_seconds": 0.0002753734588623047,
+    "last_commit": {
+      "hash": "e205c28f9db07edded5f0b534c3c43bd4a576c80",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-15T11:48:39-07:00",
+      "message": "grindrReturn: parse Grindr law enforcement returns (JSON layout)"
+    }
+  },
+  "headers": [
+    "Return Folder",
+    "Position",
+    "Media",
+    "File Name",
+    "Has Face (as stored)",
+    "Timestamp (as stored)",
+    "Source File"
+  ],
+  "data": [
+    [
+      "100000001",
+      1,
+      "mock_hash_for_synthprof0001.jpg",
+      "synthprof0001.jpg",
+      "true",
+      "",
+      "returns\\100000001\\media_report\\media_report.json"
+    ],
+    [
+      "100000001",
+      "",
+      "mock_hash_for_synthprof0002.jpg",
+      "synthprof0002.jpg",
+      "false",
+      "",
+      "returns\\100000001\\media_report\\media_report.json"
+    ]
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Saved Phrases",
+    "function_name": "grindrSavedPhrases",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 4,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 164,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrSavedPhrases.caseSYNTH001.zip",
+    "start_time": "2026-12-15T19:24:12.473654+00:00",
+    "end_time": "2026-12-15T19:24:12.503547+00:00",
+    "run_time_seconds": 0.0006835460662841797,
+    "last_commit": {
+      "hash": "e205c28f9db07edded5f0b534c3c43bd4a576c80",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-15T11:48:39-07:00",
+      "message": "grindrReturn: parse Grindr law enforcement returns (JSON layout)"
+    }
+  },
+  "headers": [
+    "Return Folder",
+    "Position",
+    "Phrase",
+    "Source File"
+  ],
+  "data": [
+    [
+      "100000001",
+      1,
+      "synthetic saved phrase one",
+      "returns\\100000001\\chat_report\\chat_report.json"
+    ],
+    [
+      "100000001",
+      2,
+      "synthetic saved phrase two",
+      "returns\\100000001\\chat_report\\chat_report.json"
+    ]
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Blocks and Favorites",
+    "function_name": "grindrBlocksFaves",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 5,
+    "number_of_rows": 5,
+    "total_data_size_bytes": 548,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrBlocksFaves.caseSYNTH001.zip",
+    "start_time": "2026-12-15T19:24:12.730024+00:00",
+    "end_time": "2026-12-15T19:24:12.754367+00:00",
+    "run_time_seconds": 0.00027823448181152344,
+    "last_commit": {
+      "hash": "e205c28f9db07edded5f0b534c3c43bd4a576c80",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-15T11:48:39-07:00",
+      "message": "grindrReturn: parse Grindr law enforcement returns (JSON layout)"
+    }
+  },
+  "headers": [
+    "Return Folder",
+    "List (as stored)",
+    "Profile ID",
+    "Display Name",
+    "Source File"
+  ],
+  "data": [
+    [
+      "100000001",
+      "profilesBlocked",
+      900000001,
+      "SYNTH Blocked",
+      "returns\\100000001\\blocks_and_faves_report\\blocks_and_faves_report.json"
+    ],
+    [
+      "100000001",
+      "profilesBlocked",
+      900000002,
+      "",
+      "returns\\100000001\\blocks_and_faves_report\\blocks_and_faves_report.json"
+    ],
+    [
+      "100000001",
+      "blockedByProfiles",
+      900000003,
+      "",
+      "returns\\100000001\\blocks_and_faves_report\\blocks_and_faves_report.json"
+    ],
+    [
+      "100000001",
+      "profilesFaved",
+      900000004,
+      "SYNTH Faved",
+      "returns\\100000001\\blocks_and_faves_report\\blocks_and_faves_report.json"
+    ],
+    [
+      "100000001",
+      "favedByProfiles",
+      900000005,
+      "SYNTH Fan",
+      "returns\\100000001\\blocks_and_faves_report\\blocks_and_faves_report.json"
+    ]
+  ]
+}

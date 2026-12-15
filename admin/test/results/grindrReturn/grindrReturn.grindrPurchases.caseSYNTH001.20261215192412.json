@@ -1,0 +1,59 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Purchases",
+    "function_name": "grindrPurchases",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 9,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 241,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrPurchases.caseSYNTH001.zip",
+    "start_time": "2026-12-15T19:24:12.706537+00:00",
+    "end_time": "2026-12-15T19:24:12.729635+00:00",
+    "run_time_seconds": 0.00020647048950195312,
+    "last_commit": {
+      "hash": "e205c28f9db07edded5f0b534c3c43bd4a576c80",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-15T11:48:39-07:00",
+      "message": "grindrReturn: parse Grindr law enforcement returns (JSON layout)"
+    }
+  },
+  "headers": [
+    "Time",
+    "Expires",
+    "Return Folder",
+    "Record",
+    "Product",
+    "Type",
+    "Auto Renew Enabled",
+    "Purchase Platform",
+    "Source File"
+  ],
+  "data": [
+    [
+      1767225600,
+      1769904000,
+      "100000001",
+      "subscriptions",
+      "SYNTHPLAN",
+      "",
+      "false",
+      "",
+      "returns\\100000001\\purchase_report\\purchase_report.json"
+    ],
+    [
+      1767225600,
+      "",
+      "100000001",
+      "subscriptionTransactions",
+      "SYNTHPLAN",
+      "SYNTH_PURCHASE",
+      "",
+      "SYNTH_STORE",
+      "returns\\100000001\\purchase_report\\purchase_report.json"
+    ]
+  ]
+}

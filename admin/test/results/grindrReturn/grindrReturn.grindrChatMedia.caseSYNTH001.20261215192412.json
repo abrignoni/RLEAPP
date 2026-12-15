@@ -1,0 +1,146 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Chat Media",
+    "function_name": "grindrChatMedia",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 8,
+    "number_of_rows": 11,
+    "total_data_size_bytes": 1220,
+    "media_checkins": 10,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrChatMedia.caseSYNTH001.zip",
+    "start_time": "2026-12-15T19:24:12.778990+00:00",
+    "end_time": "2026-12-15T19:24:12.807277+00:00",
+    "run_time_seconds": 0.0009367465972900391,
+    "last_commit": {
+      "hash": "e205c28f9db07edded5f0b534c3c43bd4a576c80",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-15T11:48:39-07:00",
+      "message": "grindrReturn: parse Grindr law enforcement returns (JSON layout)"
+    }
+  },
+  "headers": [
+    "Media File Timestamp",
+    "Return Folder",
+    "Media",
+    "File Name",
+    "In mediaFiles",
+    "On Disk",
+    "Messages Naming It",
+    "Source File"
+  ],
+  "data": [
+    [
+      1775037660,
+      "a/100000003",
+      "mock_hash_for_synthtwin.jpg",
+      "synthtwin.jpg",
+      "Yes",
+      "Yes",
+      1,
+      "a\\100000003\\chat_report\\synthtwin.jpg"
+    ],
+    [
+      1775037660,
+      "b/100000003",
+      "mock_hash_for_synthtwin.jpg",
+      "synthtwin.jpg",
+      "Yes",
+      "Yes",
+      1,
+      "b\\100000003\\chat_report\\synthtwin.jpg"
+    ],
+    [
+      1767607320,
+      "100000001",
+      "mock_hash_for_synthimg0001.jpg",
+      "synthimg0001.jpg",
+      "Yes",
+      "Yes",
+      2,
+      "returns\\100000001\\chat_report\\synthimg0001.jpg"
+    ],
+    [
+      1767607440,
+      "100000001",
+      "mock_hash_for_synthimg0001.jpg",
+      "synthimg0001.jpg",
+      "Yes",
+      "Yes",
+      2,
+      "returns\\100000001\\chat_report\\synthimg0001.jpg"
+    ],
+    [
+      1767607380,
+      "100000001",
+      "mock_hash_for_synthimg0002.webp",
+      "synthimg0002.webp",
+      "Yes",
+      "Yes",
+      1,
+      "returns\\100000001\\chat_report\\synthimg0002.webp"
+    ],
+    [
+      1773144000,
+      "100000001",
+      "mock_hash_for_synthexp0001.jpg",
+      "synthexp0001.jpg",
+      "Yes",
+      "Yes",
+      1,
+      "returns\\100000001\\chat_report\\synthexp0001.jpg"
+    ],
+    [
+      1773144060,
+      "100000001",
+      "mock_hash_for_synthvid0001.mp4",
+      "synthvid0001.mp4",
+      "Yes",
+      "Yes",
+      1,
+      "returns\\100000001\\chat_report\\synthvid0001.mp4"
+    ],
+    [
+      1773144180,
+      "100000001",
+      "mock_hash_for_synthaud0001.aac",
+      "synthaud0001.aac",
+      "Yes",
+      "Yes",
+      1,
+      "returns\\100000001\\chat_report\\synthaud0001.aac"
+    ],
+    [
+      "",
+      "100000001",
+      "mock_hash_for_synthgay0001.png",
+      "synthgay0001.png",
+      "No",
+      "Yes",
+      1,
+      "returns\\100000001\\chat_report\\synthgay0001.png"
+    ],
+    [
+      "",
+      "100000001",
+      "",
+      "synthmissing.jpg",
+      "No",
+      "No",
+      1,
+      "returns\\100000001\\chat_report\\chat_report.json"
+    ],
+    [
+      "",
+      "100000001",
+      "mock_hash_for_synthorphan0001.jpg",
+      "synthorphan0001.jpg",
+      "No",
+      "Yes",
+      0,
+      "returns\\100000001\\chat_report\\synthorphan0001.jpg"
+    ]
+  ]
+}
