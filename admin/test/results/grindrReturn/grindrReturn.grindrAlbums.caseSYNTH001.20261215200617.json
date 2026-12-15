@@ -38,7 +38,7 @@
       "albumImages",
       "mock_hash_for_synthalb0001.jpg",
       "synthalb0001.jpg",
-      "returns\\100000001\\albums_report\\albums_report.json"
+      "returns/100000001/albums_report/albums_report.json"
     ],
     [
       1769929260,
@@ -47,7 +47,7 @@
       "albumImages",
       "mock_hash_for_synthalb0002.jpg",
       "synthalb0002.jpg",
-      "returns\\100000001\\albums_report\\albums_report.json"
+      "returns/100000001/albums_report/albums_report.json"
     ],
     [
       1769929320,
@@ -56,7 +56,7 @@
       "albumVideos",
       "mock_hash_for_synthalbv001.mp4",
       "synthalbv001.mp4",
-      "returns\\100000001\\albums_report\\albums_report.json"
+      "returns/100000001/albums_report/albums_report.json"
     ]
   ]
 }

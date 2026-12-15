@@ -38,7 +38,7 @@
       "synthprof0001.jpg",
       "true",
       "",
-      "returns\\100000001\\media_report\\media_report.json"
+      "returns/100000001/media_report/media_report.json"
     ],
     [
       "100000001",
@@ -47,7 +47,7 @@
       "synthprof0002.jpg",
       "false",
       "",
-      "returns\\100000001\\media_report\\media_report.json"
+      "returns/100000001/media_report/media_report.json"
     ]
   ]
 }

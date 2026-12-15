@@ -40,7 +40,7 @@
       "Synth City",
       "ZZ",
       "ZZZ",
-      "returns\\100000001\\location_report\\location_report.json"
+      "returns/100000001/location_report/location_report.json"
     ],
     [
       1767691800,
@@ -50,7 +50,7 @@
       "Synth Town",
       "ZZ",
       "ZZZ",
-      "returns\\100000001\\location_report\\location_report.json"
+      "returns/100000001/location_report/location_report.json"
     ],
     [
       1780272000,
@@ -60,7 +60,7 @@
       "Synth Odd",
       "ZZ",
       "ZZZ",
-      "returns\\100000004\\location_report\\location_report.json"
+      "returns/100000004/location_report/location_report.json"
     ]
   ]
 }

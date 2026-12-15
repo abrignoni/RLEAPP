@@ -56,7 +56,7 @@
       "",
       "",
       "false",
-      "a\\100000003\\chat_report\\chat_report.json"
+      "a/100000003/chat_report/chat_report.json"
     ],
     [
       1775037660,
@@ -74,7 +74,7 @@
       "",
       "",
       "false",
-      "a\\100000003\\chat_report\\chat_report.json"
+      "a/100000003/chat_report/chat_report.json"
     ],
     [
       1775037720,
@@ -92,7 +92,7 @@
       "",
       "",
       "false",
-      "a\\100000003\\chat_report\\chat_report.json"
+      "a/100000003/chat_report/chat_report.json"
     ],
     [
       1775037600,
@@ -110,7 +110,7 @@
       "",
       "",
       "false",
-      "b\\100000003\\chat_report\\chat_report.json"
+      "b/100000003/chat_report/chat_report.json"
     ],
     [
       1775037660,
@@ -128,7 +128,7 @@
       "",
       "",
       "false",
-      "b\\100000003\\chat_report\\chat_report.json"
+      "b/100000003/chat_report/chat_report.json"
     ],
     [
       1767607200,
@@ -146,7 +146,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1767607260,
@@ -164,7 +164,7 @@
       "",
       "LIKE",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1767607320,
@@ -182,7 +182,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1767607380,
@@ -200,7 +200,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1767607440,
@@ -218,7 +218,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1767607500,
@@ -236,7 +236,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1767607560,
@@ -254,7 +254,7 @@
       "",
       "LIKE",
       "",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1769932800,
@@ -272,7 +272,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1769932860,
@@ -290,7 +290,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1769932920,
@@ -308,7 +308,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1769932980,
@@ -326,7 +326,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1769933040,
@@ -344,7 +344,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1769933100,
@@ -362,7 +362,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1773144000,
@@ -380,7 +380,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1773144060,
@@ -398,7 +398,7 @@
       "isLooping=false\nmaxViews=2",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1773144120,
@@ -416,7 +416,7 @@
       "url=https://media.example.com/synth.gif",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1773144180,
@@ -434,7 +434,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1773144240,
@@ -452,7 +452,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1773144300,
@@ -470,7 +470,7 @@
       "",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1773144360,
@@ -488,7 +488,7 @@
       "stickerId=synth-7",
       "",
       "false",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1773144420,
@@ -506,7 +506,7 @@
       "",
       "",
       "true",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       "",
@@ -524,7 +524,7 @@
       "",
       "",
       "false",
-      "returns\\100000004\\chat_report\\chat_report.json"
+      "returns/100000004/chat_report/chat_report.json"
     ],
     [
       1780308060,
@@ -542,7 +542,7 @@
       "",
       "",
       "false",
-      "returns\\100000004\\chat_report\\chat_report.json"
+      "returns/100000004/chat_report/chat_report.json"
     ],
     [
       1780308120,
@@ -560,7 +560,7 @@
       "",
       "",
       "false",
-      "returns\\100000004\\chat_report\\chat_report.json"
+      "returns/100000004/chat_report/chat_report.json"
     ],
     [
       1780308180,
@@ -578,7 +578,7 @@
       "body=plain string body",
       "",
       "false",
-      "returns\\100000004\\chat_report\\chat_report.json"
+      "returns/100000004/chat_report/chat_report.json"
     ],
     [
       1780308240,
@@ -596,7 +596,7 @@
       "reply=synthetic reply",
       "",
       "false",
-      "returns\\100000004\\chat_report\\chat_report.json"
+      "returns/100000004/chat_report/chat_report.json"
     ]
   ]
 }

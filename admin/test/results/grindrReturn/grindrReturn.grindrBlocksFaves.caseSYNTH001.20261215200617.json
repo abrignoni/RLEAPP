@@ -34,35 +34,35 @@
       "profilesBlocked",
       900000001,
       "SYNTH Blocked",
-      "returns\\100000001\\blocks_and_faves_report\\blocks_and_faves_report.json"
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
       "100000001",
       "profilesBlocked",
       900000002,
       "",
-      "returns\\100000001\\blocks_and_faves_report\\blocks_and_faves_report.json"
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
       "100000001",
       "blockedByProfiles",
       900000003,
       "",
-      "returns\\100000001\\blocks_and_faves_report\\blocks_and_faves_report.json"
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
       "100000001",
       "profilesFaved",
       900000004,
       "SYNTH Faved",
-      "returns\\100000001\\blocks_and_faves_report\\blocks_and_faves_report.json"
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
       "100000001",
       "favedByProfiles",
       900000005,
       "SYNTH Fan",
-      "returns\\100000001\\blocks_and_faves_report\\blocks_and_faves_report.json"
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ]
   ]
 }

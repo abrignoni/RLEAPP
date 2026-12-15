@@ -40,7 +40,7 @@
       "Yes",
       "Yes",
       1,
-      "a\\100000003\\chat_report\\chat_report.json"
+      "a/100000003/chat_report/chat_report.json"
     ],
     [
       "",
@@ -50,7 +50,7 @@
       "No",
       "No",
       1,
-      "a\\100000003\\chat_report\\chat_report.json"
+      "a/100000003/chat_report/chat_report.json"
     ],
     [
       1775037660,
@@ -60,7 +60,7 @@
       "Yes",
       "Yes",
       1,
-      "b\\100000003\\chat_report\\chat_report.json"
+      "b/100000003/chat_report/chat_report.json"
     ],
     [
       "",
@@ -70,7 +70,7 @@
       "No",
       "Yes",
       0,
-      "b\\100000003\\chat_report\\synthonlyb.jpg"
+      "b/100000003/chat_report/synthonlyb.jpg"
     ],
     [
       1767607320,
@@ -80,7 +80,7 @@
       "Yes",
       "Yes",
       2,
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1767607440,
@@ -90,7 +90,7 @@
       "Yes",
       "Yes",
       2,
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1767607380,
@@ -100,7 +100,7 @@
       "Yes",
       "Yes",
       1,
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1773144000,
@@ -110,7 +110,7 @@
       "Yes",
       "Yes",
       1,
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1773144060,
@@ -120,7 +120,7 @@
       "Yes",
       "Yes",
       1,
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1773144180,
@@ -130,7 +130,7 @@
       "Yes",
       "Yes",
       1,
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       "",
@@ -140,7 +140,7 @@
       "No",
       "Yes",
       1,
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       "",
@@ -150,7 +150,7 @@
       "No",
       "No",
       1,
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       "",
@@ -160,7 +160,7 @@
       "No",
       "Yes",
       0,
-      "returns\\100000001\\chat_report\\synthorphan0001.jpg"
+      "returns/100000001/chat_report/synthorphan0001.jpg"
     ]
   ]
 }

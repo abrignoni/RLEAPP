@@ -32,13 +32,13 @@
       "100000001",
       1,
       "synthetic saved phrase one",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       "100000001",
       2,
       "synthetic saved phrase two",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ]
   ]
 }

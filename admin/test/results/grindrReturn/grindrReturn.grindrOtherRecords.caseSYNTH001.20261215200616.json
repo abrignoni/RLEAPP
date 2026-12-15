@@ -36,7 +36,7 @@
       "latestIpAddresses",
       1,
       "{\"synthIp\": \"203.0.113.5\"}",
-      "returns\\100000001\\http_report\\http_report.json"
+      "returns/100000001/http_report/http_report.json"
     ],
     [
       "100000001",
@@ -44,7 +44,7 @@
       "flagsReceived",
       1,
       "{\"synthFlag\": \"received\"}",
-      "returns\\100000001\\moderation_report\\moderation_report.json"
+      "returns/100000001/moderation_report/moderation_report.json"
     ],
     [
       "100000001",
@@ -52,7 +52,7 @@
       "synthUnknownList",
       1,
       "{\"synthKey\": 1}",
-      "returns\\100000001\\moderation_report\\moderation_report.json"
+      "returns/100000001/moderation_report/moderation_report.json"
     ],
     [
       "100000001",
@@ -60,7 +60,7 @@
       "consumableInventory",
       1,
       "{\"synthItem\": \"boost\", \"quantity\": 1}",
-      "returns\\100000001\\purchase_report\\purchase_report.json"
+      "returns/100000001/purchase_report/purchase_report.json"
     ],
     [
       "100000001",
@@ -68,7 +68,7 @@
       "requests",
       1,
       "{\"synthRequest\": 1}",
-      "returns\\100000001\\right_now_report\\right_now_report.json"
+      "returns/100000001/right_now_report/right_now_report.json"
     ]
   ]
 }

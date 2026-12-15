@@ -68,7 +68,7 @@
       "",
       "",
       "",
-      "returns\\100000001\\right_now_report\\right_now_report.json"
+      "returns/100000001/right_now_report/right_now_report.json"
     ],
     [
       1770148800,
@@ -92,7 +92,7 @@
       "true",
       "false",
       "SYNTH_SRC",
-      "returns\\100000001\\right_now_report\\right_now_report.json"
+      "returns/100000001/right_now_report/right_now_report.json"
     ]
   ]
 }

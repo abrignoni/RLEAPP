@@ -32,169 +32,169 @@
       "100000001",
       "createdAt",
       "2025-06-01T00:00:00.000Z",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "uninstalledAt",
       "",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "country",
       "ZZ",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "language",
       "zz",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "timeZone",
       "Etc/Synth",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "lastCoordinate",
       "-40.5, -130.25",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "previousLastCoordinate",
       "[]",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "pushTokens",
       "[]",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "customAttributes.display_name",
       "SYNTH Owner",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "customAttributes.in_trial",
       "false",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "customAttributes.purchased_products",
       "synth.plan",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "customEvents[1].name",
       "synth_event",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "customEvents[1].firstUsed",
       "2026-01-01T00:00:00.000Z",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "customEvents[1].lastUsed",
       "2026-01-02T00:00:00.000Z",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "customEvents[1].count",
       3,
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "campaignsReceived",
       "[]",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "cardsClicked",
       "",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "devices[1].model",
       "Synth Phone 1",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "devices[1].os",
       "SynthOS 1",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "devices[1].carrier",
       "Synth Carrier",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "devices[1].deviceId",
       "00000000-0000-4000-8000-000000000001",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "apps[1].name",
       "Synth App",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "apps[1].platform",
       "SynthOS",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "apps[1].sessions",
       7,
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "apps[1].version",
       "99.1.0",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "apps[1].firstUsed",
       "2025-06-01T00:00:00.000Z",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000001",
       "apps[1].lastUsed",
       "2026-03-10T12:07:00.000Z",
-      "returns\\100000001\\braze_report\\braze_report.json"
+      "returns/100000001/braze_report/braze_report.json"
     ],
     [
       "100000002",
       "brazeData",
       "null",
-      "returns\\100000002\\braze_report\\braze_report.json"
+      "returns/100000002/braze_report/braze_report.json"
     ]
   ]
 }

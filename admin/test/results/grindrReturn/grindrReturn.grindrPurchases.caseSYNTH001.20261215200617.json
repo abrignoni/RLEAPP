@@ -42,7 +42,7 @@
       "",
       "false",
       "",
-      "returns\\100000001\\purchase_report\\purchase_report.json"
+      "returns/100000001/purchase_report/purchase_report.json"
     ],
     [
       1767225600,
@@ -53,7 +53,7 @@
       "SYNTH_PURCHASE",
       "",
       "SYNTH_STORE",
-      "returns\\100000001\\purchase_report\\purchase_report.json"
+      "returns/100000001/purchase_report/purchase_report.json"
     ]
   ]
 }

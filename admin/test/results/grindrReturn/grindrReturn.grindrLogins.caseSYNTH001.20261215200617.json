@@ -50,7 +50,7 @@
       "synthdevice0001",
       "en_ZZ",
       "[]",
-      "returns\\100000001\\login_report\\login_report.json"
+      "returns/100000001/login_report/login_report.json"
     ],
     [
       "2026-02-01 07:59:00.456",
@@ -65,7 +65,7 @@
       "web",
       "en_ZZ",
       "[]",
-      "returns\\100000001\\login_report\\login_report.json"
+      "returns/100000001/login_report/login_report.json"
     ]
   ]
 }

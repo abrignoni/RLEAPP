@@ -36,7 +36,7 @@
       "SYNTH Noted",
       "(555) 010-0001",
       "synthetic note text",
-      "returns\\100000001\\blocks_and_faves_report\\blocks_and_faves_report.json"
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
       "100000001",
@@ -44,7 +44,7 @@
       "",
       "",
       "synthetic note two",
-      "returns\\100000001\\blocks_and_faves_report\\blocks_and_faves_report.json"
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ]
   ]
 }

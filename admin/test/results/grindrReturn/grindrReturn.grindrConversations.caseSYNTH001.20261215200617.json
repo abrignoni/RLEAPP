@@ -40,7 +40,7 @@
       "false",
       3,
       "SYNTH Twin X\nSYNTH Peer X",
-      "a\\100000003\\chat_report\\chat_report.json"
+      "a/100000003/chat_report/chat_report.json"
     ],
     [
       1775037600,
@@ -50,7 +50,7 @@
       "false",
       2,
       "SYNTH Twin Y\nSYNTH Peer Y",
-      "b\\100000003\\chat_report\\chat_report.json"
+      "b/100000003/chat_report/chat_report.json"
     ],
     [
       1767607200,
@@ -60,7 +60,7 @@
       "false",
       7,
       "SYNTH Owner\nSYNTH Peer A\n(null)",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1769932800,
@@ -70,7 +70,7 @@
       "true",
       6,
       "SYNTH Peer B\nSYNTH Owner\n(null)\n(empty)",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1773144000,
@@ -80,7 +80,7 @@
       "false",
       8,
       "SYNTH Owner\nSYNTH Peer C",
-      "returns\\100000001\\chat_report\\chat_report.json"
+      "returns/100000001/chat_report/chat_report.json"
     ],
     [
       1780308060,
@@ -90,7 +90,7 @@
       "false",
       5,
       "SYNTH Odd\n(null)\n(null)",
-      "returns\\100000004\\chat_report\\chat_report.json"
+      "returns/100000004/chat_report/chat_report.json"
     ]
   ]
 }
