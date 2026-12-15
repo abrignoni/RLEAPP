@@ -5,14 +5,14 @@
     "function_name": "grindrLocations",
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
-    "number_of_rows": 2,
-    "total_data_size_bytes": 200,
+    "number_of_rows": 3,
+    "total_data_size_bytes": 298,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrLocations.caseSYNTH001.zip",
-    "start_time": "2026-12-15T19:24:12.633762+00:00",
-    "end_time": "2026-12-15T19:24:12.658432+00:00",
-    "run_time_seconds": 0.0002830028533935547,
+    "start_time": "2026-12-15T20:06:17.097607+00:00",
+    "end_time": "2026-12-15T20:06:17.131782+00:00",
+    "run_time_seconds": 0.0012428760528564453,
     "last_commit": {
       "hash": "e205c28f9db07edded5f0b534c3c43bd4a576c80",
       "author_name": "OneSixForensics",
@@ -51,6 +51,16 @@
       "ZZ",
       "ZZZ",
       "returns\\100000001\\location_report\\location_report.json"
+    ],
+    [
+      1780272000,
+      "100000004",
+      -42.0,
+      -132.0,
+      "Synth Odd",
+      "ZZ",
+      "ZZZ",
+      "returns\\100000004\\location_report\\location_report.json"
     ]
   ]
 }

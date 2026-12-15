@@ -26,7 +26,15 @@ Covered:
   - two returns in folders of the same name (a/100000003, b/100000003) with different
     content, which must stay apart and be labelled by their parent folders
   - a decoy: chat_report and location_report folders with no Grindr marker file, which must
-    add nothing
+    add nothing, and a second decoy whose braze_report.json exists but holds no brazeData key
+  - the first same-named return names a file that exists only in the second; it must not link
+  - a malformed return (100000004): publicProfile with no displayName, a time on a date that
+    does not exist, a conversation entry and a message entry that are not JSON objects, a body
+    that is a plain string, a body carrying both text and reply, a sender whose display name is
+    literally "(null)" beside a null sender, and a location entry that is not an object
+
+The output folder must not exist, be empty, or be one this script made before (it holds the
+marker file .gen_grindr_synth); anything else is refused rather than deleted.
 
 Usage:
     python admin/test/scripts/gen_grindr_synth.py [output_dir]
@@ -258,16 +266,52 @@ def minimal_return(root):
                                              "profilesFaved": [], "favedByProfiles": [], "notes": []})
 
 
-def same_name_return(root, peer, colour):
+def same_name_return(root, peer, colour, extra=None):
     me = f"SYNTH Twin {peer}"
+    messages = [
+        _msg("2026-04-01T10:00:00.000Z", me, "Text", {"text": f"synthetic twin {peer}"}),
+        _msg("2026-04-01T10:01:00.000Z", f"SYNTH Peer {peer}", "Image", {"file": "synthtwin.jpg"}),
+    ]
+    media = {"synthtwin.jpg": _jpeg(colour)}
+    if extra == "names_b_only":
+        # Names a file that exists only in the other same-named return: must stay unlinked.
+        messages.append(_msg("2026-04-01T10:02:00.000Z", me, "Image", {"file": "synthonlyb.jpg"}))
+    elif extra == "holds_b_only":
+        media["synthonlyb.jpg"] = _jpeg((5, 5, 5))
     _write(root, "chat_report", {
-        "conversations": [{"isMuted": False, "messages": [
-            _msg("2026-04-01T10:00:00.000Z", me, "Text", {"text": f"synthetic twin {peer}"}),
-            _msg("2026-04-01T10:01:00.000Z", f"SYNTH Peer {peer}", "Image", {"file": "synthtwin.jpg"}),
-        ]}],
+        "conversations": [{"isMuted": False, "messages": messages}],
         "mediaFiles": [{"file": "synthtwin.jpg", "timestampUTC": "2026-04-01T10:01:00.000Z"}],
-        "prefsPhrases": []}, {"synthtwin.jpg": _jpeg(colour)})
+        "prefsPhrases": []}, media)
     _write(root, "law_enforcement_profile_report", {"publicProfile": {"displayName": me}})
+
+
+def malformed_return(root):
+    _write(root, "law_enforcement_profile_report", {"publicProfile": {}})
+    _write(root, "chat_report", {
+        "conversations": [
+            "not a conversation object",
+            {"isMuted": False, "messages": [
+                _msg("2026-02-30T10:00:00.000Z", "SYNTH Odd", "Text", {"text": "synthetic bad date"}),
+                "not a message object",
+                _msg("2026-06-01T10:01:00.000Z", None, "Text", {"text": "synthetic null sender"}),
+                _msg("2026-06-01T10:02:00.000Z", "(null)", "Text", {"text": "synthetic literal null name"}),
+                _msg("2026-06-01T10:03:00.000Z", "SYNTH Odd", "Text", "plain string body"),
+                _msg("2026-06-01T10:04:00.000Z", "SYNTH Odd", "AlbumContentReply",
+                     {"albumName": "synth", "text": "synthetic text", "reply": "synthetic reply"}),
+            ]},
+        ],
+        "mediaFiles": [], "prefsPhrases": []})
+    _write(root, "location_report", {"locations": [
+        "not a location object",
+        {"location": {"lat": -42.0, "lon": -132.0, "city": "Synth Odd", "state": "ZZ", "country": "ZZZ"},
+         "timestampUTC": "2026-06-01T00:00:00.000Z"}]})
+
+
+def decoy_bad_marker(root):
+    _write(root, "braze_report", {"somethingElse": 1})
+    _write(root, "chat_report", {"conversations": [{"isMuted": False, "messages": [
+        _msg("2026-05-02T00:00:00.000Z", "SYNTH Decoy Two", "Text", {"text": "decoy two"})]}],
+        "mediaFiles": [], "prefsPhrases": []})
 
 
 def decoy(root):
@@ -279,14 +323,26 @@ def decoy(root):
          "timestampUTC": "2026-05-01T00:00:00.000Z"}]})
 
 
+MARKER = ".gen_grindr_synth"
+
+
 def main():
-    if os.path.isdir(BASE):
+    if os.path.exists(BASE):
+        if not os.path.isdir(BASE):
+            sys.exit(f"Refusing: {BASE} exists and is not a folder")
+        if os.listdir(BASE) and not os.path.isfile(os.path.join(BASE, MARKER)):
+            sys.exit(f"Refusing: {BASE} is not empty and was not made by this script")
         shutil.rmtree(BASE)
+    os.makedirs(BASE)
+    with open(os.path.join(BASE, MARKER), "w", encoding="utf-8") as fh:
+        fh.write("Made by gen_grindr_synth.py; safe for it to delete and regenerate.\n")
     full_return(os.path.join(BASE, "returns", "100000001"))
     minimal_return(os.path.join(BASE, "returns", "100000002"))
-    same_name_return(os.path.join(BASE, "a", "100000003"), "X", (1, 2, 250))
-    same_name_return(os.path.join(BASE, "b", "100000003"), "Y", (250, 2, 1))
+    same_name_return(os.path.join(BASE, "a", "100000003"), "X", (1, 2, 250), "names_b_only")
+    same_name_return(os.path.join(BASE, "b", "100000003"), "Y", (250, 2, 1), "holds_b_only")
+    malformed_return(os.path.join(BASE, "returns", "100000004"))
     decoy(os.path.join(BASE, "decoy", "other_provider"))
+    decoy_bad_marker(os.path.join(BASE, "decoy", "bad_marker"))
     print(f"Synthetic Grindr returns written to {BASE}")
 
 

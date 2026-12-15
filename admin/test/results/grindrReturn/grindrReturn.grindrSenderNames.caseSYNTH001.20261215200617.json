@@ -5,14 +5,14 @@
     "function_name": "grindrSenderNames",
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
-    "number_of_rows": 10,
-    "total_data_size_bytes": 886,
+    "number_of_rows": 13,
+    "total_data_size_bytes": 1138,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrSenderNames.caseSYNTH001.zip",
-    "start_time": "2026-12-15T19:24:12.608554+00:00",
-    "end_time": "2026-12-15T19:24:12.633319+00:00",
-    "run_time_seconds": 0.0007774829864501953,
+    "start_time": "2026-12-15T20:06:17.488907+00:00",
+    "end_time": "2026-12-15T20:06:17.518223+00:00",
+    "run_time_seconds": 0.002126932144165039,
     "last_commit": {
       "hash": "e205c28f9db07edded5f0b534c3c43bd4a576c80",
       "author_name": "OneSixForensics",
@@ -33,21 +33,21 @@
   ],
   "data": [
     [
+      1775037600,
+      1775037720,
+      "a/100000003",
+      "SYNTH Twin X",
+      "Yes",
+      1,
+      2,
+      "a\\100000003\\chat_report\\chat_report.json"
+    ],
+    [
       1775037660,
       1775037660,
       "a/100000003",
       "SYNTH Peer X",
       "No",
-      1,
-      1,
-      "a\\100000003\\chat_report\\chat_report.json"
-    ],
-    [
-      1775037600,
-      1775037600,
-      "a/100000003",
-      "SYNTH Twin X",
-      "Yes",
       1,
       1,
       "a\\100000003\\chat_report\\chat_report.json"
@@ -131,6 +131,36 @@
       1,
       1,
       "returns\\100000001\\chat_report\\chat_report.json"
+    ],
+    [
+      1780308180,
+      1780308240,
+      "100000004",
+      "SYNTH Odd",
+      "",
+      1,
+      3,
+      "returns\\100000004\\chat_report\\chat_report.json"
+    ],
+    [
+      1780308060,
+      1780308060,
+      "100000004",
+      "(null)",
+      "",
+      1,
+      1,
+      "returns\\100000004\\chat_report\\chat_report.json"
+    ],
+    [
+      1780308120,
+      1780308120,
+      "100000004",
+      "(null)",
+      "",
+      1,
+      1,
+      "returns\\100000004\\chat_report\\chat_report.json"
     ]
   ]
 }

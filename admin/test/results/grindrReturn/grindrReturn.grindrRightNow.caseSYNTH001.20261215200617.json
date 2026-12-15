@@ -10,9 +10,9 @@
     "media_checkins": 1,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrRightNow.caseSYNTH001.zip",
-    "start_time": "2026-12-15T19:24:12.754784+00:00",
-    "end_time": "2026-12-15T19:24:12.778581+00:00",
-    "run_time_seconds": 0.0003025531768798828,
+    "start_time": "2026-12-15T20:06:17.168445+00:00",
+    "end_time": "2026-12-15T20:06:17.200873+00:00",
+    "run_time_seconds": 0.0018928050994873047,
     "last_commit": {
       "hash": "e205c28f9db07edded5f0b534c3c43bd4a576c80",
       "author_name": "OneSixForensics",

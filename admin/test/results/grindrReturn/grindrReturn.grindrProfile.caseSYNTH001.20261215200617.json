@@ -5,14 +5,14 @@
     "function_name": "grindrProfile",
     "case_number": "caseSYNTH001",
     "number_of_columns": 5,
-    "number_of_rows": 48,
-    "total_data_size_bytes": 6063,
+    "number_of_rows": 49,
+    "total_data_size_bytes": 6178,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrProfile.caseSYNTH001.zip",
-    "start_time": "2026-12-15T19:24:12.531332+00:00",
-    "end_time": "2026-12-15T19:24:12.554818+00:00",
-    "run_time_seconds": 0.0005426406860351562,
+    "start_time": "2026-12-15T20:06:17.462704+00:00",
+    "end_time": "2026-12-15T20:06:17.488338+00:00",
+    "run_time_seconds": 0.001104116439819336,
     "last_commit": {
       "hash": "e205c28f9db07edded5f0b534c3c43bd4a576c80",
       "author_name": "OneSixForensics",
@@ -364,6 +364,13 @@
       "(value)",
       "{}",
       "returns\\100000002\\law_enforcement_profile_report\\law_enforcement_profile_report.json"
+    ],
+    [
+      "100000004",
+      "publicProfile",
+      "(value)",
+      "{}",
+      "returns\\100000004\\law_enforcement_profile_report\\law_enforcement_profile_report.json"
     ]
   ]
 }

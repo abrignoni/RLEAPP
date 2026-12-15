@@ -5,14 +5,14 @@
     "function_name": "grindrConversations",
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
-    "number_of_rows": 5,
-    "total_data_size_bytes": 604,
+    "number_of_rows": 6,
+    "total_data_size_bytes": 720,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrConversations.caseSYNTH001.zip",
-    "start_time": "2026-12-15T19:24:12.807774+00:00",
-    "end_time": "2026-12-15T19:24:12.834763+00:00",
-    "run_time_seconds": 0.00047850608825683594,
+    "start_time": "2026-12-15T20:06:17.031772+00:00",
+    "end_time": "2026-12-15T20:06:17.060282+00:00",
+    "run_time_seconds": 0.00122833251953125,
     "last_commit": {
       "hash": "e205c28f9db07edded5f0b534c3c43bd4a576c80",
       "author_name": "OneSixForensics",
@@ -34,11 +34,11 @@
   "data": [
     [
       1775037600,
-      1775037660,
+      1775037720,
       "a/100000003",
       "a/100000003 #1",
       "false",
-      2,
+      3,
       "SYNTH Twin X\nSYNTH Peer X",
       "a\\100000003\\chat_report\\chat_report.json"
     ],
@@ -81,6 +81,16 @@
       8,
       "SYNTH Owner\nSYNTH Peer C",
       "returns\\100000001\\chat_report\\chat_report.json"
+    ],
+    [
+      1780308060,
+      1780308240,
+      "100000004",
+      "100000004 #2",
+      "false",
+      5,
+      "SYNTH Odd\n(null)\n(null)",
+      "returns\\100000004\\chat_report\\chat_report.json"
     ]
   ]
 }
