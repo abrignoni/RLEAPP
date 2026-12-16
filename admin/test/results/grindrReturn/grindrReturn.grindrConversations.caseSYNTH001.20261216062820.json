@@ -6,19 +6,19 @@
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
     "number_of_rows": 8,
-    "total_data_size_bytes": 1005,
+    "total_data_size_bytes": 1026,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrConversations.caseSYNTH001.zip",
-    "start_time": "2026-12-16T06:23:16.924074+00:00",
-    "end_time": "2026-12-16T06:23:16.954022+00:00",
-    "run_time_seconds": 0.0016105175018310547,
+    "start_time": "2026-12-16T06:28:20.351533+00:00",
+    "end_time": "2026-12-16T06:28:20.379429+00:00",
+    "run_time_seconds": 0.002007722854614258,
     "last_commit": {
-      "hash": "6e47ca11aa3951d8420cb7c02a0f7e541d899935",
+      "hash": "b535088001a83dec86cd255de9d5d30930d3cb39",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T23:13:34-07:00",
-      "message": "grindrReturn: Report Inventory lists a report file that could not be read"
+      "date": "2026-12-15T23:23:33-07:00",
+      "message": "grindrReturn: coordinates checked for range, null and empty display names kept apart, sources for empty lists"
     }
   },
   "headers": [
@@ -88,7 +88,7 @@
       "100000004",
       "100000004 #2",
       "false",
-      16,
+      "16 of 17 read",
       "SYNTH Odd\n(null)\n\"(null)\"\n\"\"(null)\"\"\n5\n[\"SYNTH A, SYNTH B\"]\n[\"SYNTH A\", \"SYNTH B\"]\n[true]\n[1]\n(no sender key)\n\"5\"\n\"SYNTH Line\\nBreak\"",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -108,7 +108,7 @@
       "100000004",
       "100000004 #4",
       "false",
-      1,
+      "1 of 2 read",
       "SYNTH Odd",
       "returns/100000004/chat_report/chat_report.json"
     ]

@@ -5,13 +5,13 @@
         "make_data": {
             "input_data_path": "grindr-synthetic.zip",
             "os": "Windows-11-10.0.26300-SP0",
-            "timestamp": "2026-12-15T23:23:16.290985",
+            "timestamp": "2026-12-15T23:28:19.638287",
             "last_commit": {
-                "hash": "6e47ca11aa3951d8420cb7c02a0f7e541d899935",
+                "hash": "b535088001a83dec86cd255de9d5d30930d3cb39",
                 "author_name": "OneSixForensics",
                 "author_email": "kyle@onesixforensics.com",
-                "date": "2026-12-15T23:13:34-07:00",
-                "message": "grindrReturn: Report Inventory lists a report file that could not be read"
+                "date": "2026-12-15T23:23:33-07:00",
+                "message": "grindrReturn: coordinates checked for range, null and empty display names kept apart, sources for empty lists"
             }
         },
         "artifacts": {

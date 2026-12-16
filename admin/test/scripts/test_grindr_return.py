@@ -162,6 +162,15 @@ class GrindrStoredValueTest(unittest.TestCase):
                            ('lon', float('inf')), ('lat', True), ('lat', '43.5'), ('lon', None)):
             self.assertEqual(coord(key, value), '', (key, value))
         self.assertEqual(gr._unread_coords({'lat': 100, 'lon': 20}), 'lat=100')  # pylint: disable=protected-access
+        self.assertEqual(coord('lat', 10 ** 400), '')
+
+    def test_message_count_says_when_entries_were_not_read(self):
+        count = gr._read_count  # pylint: disable=protected-access
+        self.assertEqual(count(2, [{}, {}]), 2)
+        self.assertEqual(count(0, []), 0)
+        self.assertEqual(count(1, [{}, None]), '1 of 2 read')
+        self.assertEqual(count(0, [None]), '0 of 1 read')
+        self.assertEqual(count(0, {'a': 1}), '')
 
     def test_other_body_field_lines_cannot_read_like_two_fields(self):
         one = gr._field_line('note', 'hello\nstatus=deleted')  # pylint: disable=protected-access

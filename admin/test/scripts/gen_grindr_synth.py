@@ -331,6 +331,7 @@ def malformed_return(root):
             {"isMuted": False, "messages": {"synth": "messages stored as an object"}},
             {"isMuted": False, "messages": [
                 _msg("2026-06-01T11:00:00.000Z", "SYNTH Odd", "Text", {"text": "synthetic later conversation"}),
+                None,
             ]},
         ],
         "mediaFiles": [{"file": 7, "timestampUTC": "2026-06-01T00:00:00.000Z"},

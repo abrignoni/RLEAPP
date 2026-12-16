@@ -10,15 +10,15 @@
     "media_checkins": 3,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrAlbums.caseSYNTH001.zip",
-    "start_time": "2026-12-16T06:23:17.104966+00:00",
-    "end_time": "2026-12-16T06:23:17.135870+00:00",
-    "run_time_seconds": 0.001953601837158203,
+    "start_time": "2026-12-16T06:28:20.407002+00:00",
+    "end_time": "2026-12-16T06:28:20.435050+00:00",
+    "run_time_seconds": 0.002053499221801758,
     "last_commit": {
-      "hash": "6e47ca11aa3951d8420cb7c02a0f7e541d899935",
+      "hash": "b535088001a83dec86cd255de9d5d30930d3cb39",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T23:13:34-07:00",
-      "message": "grindrReturn: Report Inventory lists a report file that could not be read"
+      "date": "2026-12-15T23:23:33-07:00",
+      "message": "grindrReturn: coordinates checked for range, null and empty display names kept apart, sources for empty lists"
     }
   },
   "headers": [

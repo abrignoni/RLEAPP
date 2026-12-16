@@ -102,8 +102,9 @@ __artifacts_v2__ = {
                  "conversation, in first-seen order, one per line; a null sender is listed as "
                  "(null), an empty one as (empty) and a message with no sender key as (no sender "
                  "key), and a name that reads like one of them is quoted "
-                 "and a sender that is not text is shown as JSON, as in Messages. Messages counts the message entries that are JSON objects; "
-                 "it is blank when the conversation's messages value is not a list. Muted is isMuted as stored. "
+                 "and a sender that is not text is shown as JSON, as in Messages. Messages is the number of message entries; "
+                 "when some entries are not JSON objects it reads N of M read, and it is blank "
+                 "when the conversation's messages value is not a list. Muted is isMuted as stored. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/chat_report/chat_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
         "output_types": "standard",
@@ -171,8 +172,8 @@ __artifacts_v2__ = {
                  "list whose entries were all read, and Yes whenever the name was read from it. When conversations is "
                  "absent or some "
                  "conversation or message entries could not be read, Messages Naming It "
-                 "counts the messages that were read and is blank, not 0, for a name none of "
-                 "them uses. "
+                 "is a lower bound from the messages that were read, shown as at least N, and "
+                 "is blank, not 0, for a name none of them uses. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/chat_report/*', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
         "output_types": "standard",
@@ -478,7 +479,6 @@ __artifacts_v2__ = {
 }
 
 import json
-import math
 import os
 import re
 from datetime import datetime, timezone
@@ -874,7 +874,17 @@ def _coord(key, value):
     (-90 to 90 for lat, -180 to 180 for lon), else blank. A bool is not a number here.'''
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return ''
-    return value if math.isfinite(value) and abs(value) <= _COORD_LIMIT[key] else ''
+    # NaN compares false and an infinity is past any limit, so neither needs its own test,
+    # and an integer too large for a float is compared as an integer.
+    return value if abs(value) <= _COORD_LIMIT[key] else ''
+
+
+def _read_count(read, stored):
+    '''The Messages cell of Conversations: the number of entries when every one was read,
+    "<read> of <entries> read" when some were not, and blank when the value is not a list.'''
+    if not isinstance(stored, list):
+        return ''
+    return read if read == len(stored) else f'{read} of {len(stored)} read'
 
 
 def _field_line(key, value):
@@ -978,7 +988,7 @@ def grindrConversations(context):
             data_list.append((min(times) if times else '', max(times) if times else '',
                               _folder(root), f'{_folder(root)} #{conv_pos}',
                               _stored(conv.get('isMuted')),
-                              len(messages) if isinstance(conv.get('messages'), list) else '',
+                              _read_count(len(messages), conv.get('messages')),
                               '\n'.join(senders),
                               rel))
     data_headers = (('First Message', 'datetime'), ('Last Message', 'datetime'), 'Return Folder',
@@ -1109,7 +1119,8 @@ def grindrChatMedia(context):
                               _folder(root), _media(index, root, name, 'chat_report'), name,
                               'Yes' if name in listed_names else 'No' if know_listed else '',
                               'Yes' if disk_paths else 'No',
-                              named.get(name, 0) if all_read or name in named else '',
+                              named.get(name, 0) if all_read
+                              else f'at least {named[name]}' if name in named else '',
                               rel if from_json or not disk_paths
                               else context.get_relative_path(disk_paths[0])))
         if shared:
