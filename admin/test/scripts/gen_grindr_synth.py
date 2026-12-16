@@ -24,7 +24,7 @@ Covered:
     Now requests, an unknown top-level key)
   - a minimal return (100000002): null brazeData, every list empty, no login_report folder
   - two returns in folders of the same name (a/100000003, b/100000003) with different
-    content, which must stay apart and be labelled by their parent folders
+    content, which must stay apart and are told apart by their paths
   - a decoy: chat_report and location_report folders with no Grindr marker file, which must
     add nothing, and a second decoy whose braze_report.json exists but holds no brazeData key
   - the first same-named return names a file that exists only in the second; it must not link

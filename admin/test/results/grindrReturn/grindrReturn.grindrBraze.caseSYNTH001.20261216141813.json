@@ -6,19 +6,19 @@
     "case_number": "caseSYNTH001",
     "number_of_columns": 5,
     "number_of_rows": 28,
-    "total_data_size_bytes": 2479,
+    "total_data_size_bytes": 2703,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrBraze.caseSYNTH001.zip",
-    "start_time": "2026-12-16T07:54:43.945974+00:00",
-    "end_time": "2026-12-16T07:54:43.971154+00:00",
-    "run_time_seconds": 0.0012874603271484375,
+    "start_time": "2026-12-16T14:18:13.372420+00:00",
+    "end_time": "2026-12-16T14:18:13.397677+00:00",
+    "run_time_seconds": 0.0012052059173583984,
     "last_commit": {
-      "hash": "70904e762596998fd8ef8e3f852b5f3b124aba7e",
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-16T00:35:24-07:00",
-      "message": "grindrReturn: a repeated key in chat_report.json leaves the Chat Media counts open"
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
     }
   },
   "headers": [
@@ -30,196 +30,196 @@
   ],
   "data": [
     [
-      "100000001",
+      "returns/100000001",
       "createdAt",
       "2025-06-01T00:00:00.000Z",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "uninstalledAt",
       "",
       "null",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "country",
       "ZZ",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "language",
       "zz",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "timeZone",
       "Etc/Synth",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "lastCoordinate",
       "[-40.5, -130.25]",
       "list",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "previousLastCoordinate",
       "[]",
       "list",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "pushTokens",
       "[]",
       "list",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "customAttributes.display_name",
       "SYNTH Owner",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "customAttributes.in_trial",
       "false",
       "true/false",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "customAttributes.purchased_products",
       "[\"synth.plan\"]",
       "list",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "customEvents[1].name",
       "synth_event",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "customEvents[1].firstUsed",
       "2026-01-01T00:00:00.000Z",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "customEvents[1].lastUsed",
       "2026-01-02T00:00:00.000Z",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "customEvents[1].count",
       3,
       "number",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "campaignsReceived",
       "[]",
       "list",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "cardsClicked",
       "",
       "null",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "devices[1].model",
       "Synth Phone 1",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "devices[1].os",
       "SynthOS 1",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "devices[1].carrier",
       "Synth Carrier",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "devices[1].deviceId",
       "00000000-0000-4000-8000-000000000001",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "apps[1].name",
       "Synth App",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "apps[1].platform",
       "SynthOS",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "apps[1].sessions",
       7,
       "number",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "apps[1].version",
       "99.1.0",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "apps[1].firstUsed",
       "2025-06-01T00:00:00.000Z",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "apps[1].lastUsed",
       "2026-03-10T12:07:00.000Z",
       "text",
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "brazeData",
       "null",
       "null",

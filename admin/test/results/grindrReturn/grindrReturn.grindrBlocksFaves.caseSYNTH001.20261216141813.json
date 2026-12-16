@@ -6,19 +6,19 @@
     "case_number": "caseSYNTH001",
     "number_of_columns": 5,
     "number_of_rows": 5,
-    "total_data_size_bytes": 561,
+    "total_data_size_bytes": 601,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrBlocksFaves.caseSYNTH001.zip",
-    "start_time": "2026-12-16T07:54:43.971875+00:00",
-    "end_time": "2026-12-16T07:54:43.997549+00:00",
-    "run_time_seconds": 0.0011990070343017578,
+    "start_time": "2026-12-16T14:18:13.285085+00:00",
+    "end_time": "2026-12-16T14:18:13.312030+00:00",
+    "run_time_seconds": 0.0009779930114746094,
     "last_commit": {
-      "hash": "70904e762596998fd8ef8e3f852b5f3b124aba7e",
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-16T00:35:24-07:00",
-      "message": "grindrReturn: a repeated key in chat_report.json leaves the Chat Media counts open"
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
     }
   },
   "headers": [
@@ -30,35 +30,35 @@
   ],
   "data": [
     [
-      "100000001",
+      "returns/100000001",
       "profilesBlocked",
       900000001,
       "SYNTH Blocked",
       "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "profilesBlocked",
       900000002,
       "(empty)",
       "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "blockedByProfiles",
       900000003,
       "(null)",
       "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "profilesFaved",
       900000004,
       "SYNTH Faved",
       "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "favedByProfiles",
       900000005,
       "SYNTH Fan",

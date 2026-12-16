@@ -6,19 +6,19 @@
     "case_number": "caseSYNTH001",
     "number_of_columns": 13,
     "number_of_rows": 2,
-    "total_data_size_bytes": 300,
+    "total_data_size_bytes": 316,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrLogins.caseSYNTH001.zip",
-    "start_time": "2026-12-16T07:54:43.792898+00:00",
-    "end_time": "2026-12-16T07:54:43.818912+00:00",
-    "run_time_seconds": 0.0013229846954345703,
+    "start_time": "2026-12-16T14:18:13.341865+00:00",
+    "end_time": "2026-12-16T14:18:13.371863+00:00",
+    "run_time_seconds": 0.0009510517120361328,
     "last_commit": {
-      "hash": "70904e762596998fd8ef8e3f852b5f3b124aba7e",
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-16T00:35:24-07:00",
-      "message": "grindrReturn: a repeated key in chat_report.json leaves the Chat Media counts open"
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
     }
   },
   "headers": [
@@ -39,7 +39,7 @@
   "data": [
     [
       "2026-01-04 08:59:00.123",
-      "100000001",
+      "returns/100000001",
       "SynthResult",
       "192.0.2.10",
       50001,
@@ -54,7 +54,7 @@
     ],
     [
       "2026-02-01 07:59:00.456",
-      "100000001",
+      "returns/100000001",
       "SynthResult",
       "198.51.100.20",
       "",

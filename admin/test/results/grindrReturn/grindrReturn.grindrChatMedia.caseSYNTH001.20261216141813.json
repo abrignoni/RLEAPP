@@ -6,19 +6,19 @@
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
     "number_of_rows": 18,
-    "total_data_size_bytes": 1835,
+    "total_data_size_bytes": 1947,
     "media_checkins": 13,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrChatMedia.caseSYNTH001.zip",
-    "start_time": "2026-12-16T07:54:43.568630+00:00",
-    "end_time": "2026-12-16T07:54:43.601455+00:00",
-    "run_time_seconds": 0.0027036666870117188,
+    "start_time": "2026-12-16T14:18:13.398265+00:00",
+    "end_time": "2026-12-16T14:18:13.431090+00:00",
+    "run_time_seconds": 0.002446413040161133,
     "last_commit": {
-      "hash": "70904e762596998fd8ef8e3f852b5f3b124aba7e",
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-16T00:35:24-07:00",
-      "message": "grindrReturn: a repeated key in chat_report.json leaves the Chat Media counts open"
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
     }
   },
   "headers": [
@@ -74,7 +74,7 @@
     ],
     [
       1767607320,
-      "100000001",
+      "returns/100000001",
       "mock_hash_for_synthimg0001.jpg",
       "synthimg0001.jpg",
       "Yes",
@@ -84,7 +84,7 @@
     ],
     [
       1767607440,
-      "100000001",
+      "returns/100000001",
       "mock_hash_for_synthimg0001.jpg",
       "synthimg0001.jpg",
       "Yes",
@@ -94,7 +94,7 @@
     ],
     [
       1767607380,
-      "100000001",
+      "returns/100000001",
       "mock_hash_for_synthimg0002.webp",
       "synthimg0002.webp",
       "Yes",
@@ -104,7 +104,7 @@
     ],
     [
       1773144000,
-      "100000001",
+      "returns/100000001",
       "mock_hash_for_synthexp0001.jpg",
       "synthexp0001.jpg",
       "Yes",
@@ -114,7 +114,7 @@
     ],
     [
       1773144060,
-      "100000001",
+      "returns/100000001",
       "mock_hash_for_synthvid0001.mp4",
       "synthvid0001.mp4",
       "Yes",
@@ -124,7 +124,7 @@
     ],
     [
       1773144180,
-      "100000001",
+      "returns/100000001",
       "mock_hash_for_synthaud0001.aac",
       "synthaud0001.aac",
       "Yes",
@@ -134,7 +134,7 @@
     ],
     [
       "",
-      "100000001",
+      "returns/100000001",
       "mock_hash_for_synthattachment.json",
       "synthattachment.json",
       "No",
@@ -144,7 +144,7 @@
     ],
     [
       "",
-      "100000001",
+      "returns/100000001",
       "mock_hash_for_synthgay0001.png",
       "synthgay0001.png",
       "No",
@@ -154,7 +154,7 @@
     ],
     [
       "",
-      "100000001",
+      "returns/100000001",
       "",
       "synthmissing.jpg",
       "No",
@@ -164,7 +164,7 @@
     ],
     [
       "",
-      "100000001",
+      "returns/100000001",
       "mock_hash_for_synthorphan0001.jpg",
       "synthorphan0001.jpg",
       "No",
@@ -174,7 +174,7 @@
     ],
     [
       1780272000,
-      "100000004",
+      "returns/100000004",
       "",
       "7",
       "Yes",
@@ -184,7 +184,7 @@
     ],
     [
       1780272002,
-      "100000004",
+      "returns/100000004",
       "",
       "",
       "Yes",
@@ -194,7 +194,7 @@
     ],
     [
       1780272001,
-      "100000004",
+      "returns/100000004",
       "",
       "synthunnamed.jpg",
       "Yes",
@@ -204,7 +204,7 @@
     ],
     [
       "",
-      "100000005",
+      "returns/100000005",
       "mock_hash_for_synthorphan.jpg",
       "synthorphan.jpg",
       "",

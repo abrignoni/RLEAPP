@@ -3,8 +3,8 @@
 A return is one folder (delivered as one zip) holding a ``<name>_report`` folder per section,
 each with a ``<name>_report.json`` and, for chat, albums and profile media, the media files
 named in it. Two returns parsed in one input are kept apart by the folder above the
-``*_report`` folders, reported as Return Folder (with parent folders added when two returns
-sit in folders of the same name).
+``*_report`` folders, reported as Return Folder: that folder's path inside the input, or
+``(input root)`` when the ``*_report`` folders sit at the top of the input.
 """
 
 __artifacts_v2__ = {
@@ -68,10 +68,9 @@ __artifacts_v2__ = {
                  "empty list is shown as [], and the column is blank only when the message has "
                  "no reactions value or holds null. "
                  "Mute state is per conversation and is in the Conversations artifact. "
-                 "Return Folder is the name of the folder holding the return's *_report "
-                 "folders, or the input's name (a zip or tar without its extension, or the "
-                 "folder) when the return is itself the input, with parent folders added when "
-                 "two returns in one run share a name; "
+                 "Return Folder is the path, inside the input, of the folder holding the return's "
+                 "*_report folders, or (input root) when those folders sit at the top of the "
+                 "input; "
                  "the JSON files do not carry the account's own profile id. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/chat_report/*', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
@@ -198,7 +197,7 @@ __artifacts_v2__ = {
                  "entry's place in the list (1 = first). The list carries no timestamps. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/chat_report/chat_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "quote",
     },
     "grindrLocations": {
@@ -262,7 +261,7 @@ __artifacts_v2__ = {
                  "Profile Notes artifact. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/blocks_and_faves_report/blocks_and_faves_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     },
     "grindrProfileNotes": {
@@ -279,7 +278,7 @@ __artifacts_v2__ = {
                  "the return does not say who entered the name or phone number. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/blocks_and_faves_report/blocks_and_faves_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "notes",
     },
     "grindrProfile": {
@@ -306,7 +305,7 @@ __artifacts_v2__ = {
                  "converted. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
     },
     "grindrProfilePhotos": {
@@ -323,7 +322,7 @@ __artifacts_v2__ = {
                  "null, and its stored form is not documented, so it is kept as text. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/media_report/*', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "photo",
     },
     "grindrAlbums": {
@@ -417,7 +416,7 @@ __artifacts_v2__ = {
                  "brazeData can be null; a null brazeData is reported as a single row. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "device-mobile",
     },
     "grindrAdminComments": {
@@ -457,7 +456,7 @@ __artifacts_v2__ = {
                  "artifact shows each list and its count. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/*_report/*_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "file-unknown",
     },
     "grindrReportInventory": {
@@ -491,7 +490,7 @@ __artifacts_v2__ = {
                  "name that is not text is shown as JSON and not looked up as media. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/*_report/*_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "list",
     },
 }
@@ -557,79 +556,13 @@ def _split(path):
     return '/'.join(parts[:-2]), parts[-2], parts[-1]
 
 
-_LABELS = {}
+_INPUT_ROOT = '(input root)'
 
 
-def _norm(path):
-    return re.sub(r'^//\?/', '', str(path).replace('\\', '/')).rstrip('/').lower()
-
-
-def _input_name(context):
-    '''The name of the input (a zip or tar without its extension, or a folder), or ''.'''
-    seeker = context.get_seeker()
-    source = (getattr(getattr(seeker, 'zip_file', None), 'filename', None)
-              or getattr(getattr(seeker, 'tar_file', None), 'name', None))
-    if source:
-        return re.sub(r'(?i)\.(zip|tar|tgz|tar\.gz|gz)$', '', os.path.basename(str(source)))
-    directory = getattr(seeker, 'directory', None)
-    return os.path.basename(str(directory).rstrip('\\/')) if directory else ''
-
-
-def _label_parts(root, data_folder):
-    '''The folder names a label may use: those below the extraction folder when the root is
-    inside it, so a label never shows where the examiner put the report.'''
-    parts = root.split('/')
-    base = data_folder.split('/') if data_folder else []
-    if base and len(parts) > len(base) and [p.lower() for p in parts[:len(base)]] == base:
-        return parts[len(base):]
-    norm = _norm(root).split('/')
-    if base and len(norm) > len(base) and norm[:len(base)] == base:
-        return parts[-(len(norm) - len(base)):]
-    return parts
-
-
-def _set_labels(context, roots):
-    '''Labels each return root by its folder name, adding parent folders until the label is
-    unique among the roots of this run, so two returns in folders of the same name (two
-    productions for one account) never share a label or a conversation key. A return that is
-    itself the input (a zip, tar or folder holding the *_report folders at its top) sits
-    directly in the extraction folder and is labelled with the input's name; that label is
-    fixed first and the others are widened around it. Only folders below the extraction
-    folder are used; labels still equal after that get (2), (3) and so on, in path order.'''
-    _LABELS.clear()
-    roots = sorted(roots)
-    data_folder = _norm(context.get_data_folder() or '')
-    input_name = _input_name(context)
-    fixed = {root: input_name for root in roots
-             if data_folder and input_name and _norm(root) == data_folder}
-    others = [root for root in roots if root not in fixed]
-    parts = {root: _label_parts(root, data_folder) for root in others}
-    depth = {root: 1 for root in others}
-    while True:
-        labels = {root: '/'.join(parts[root][-depth[root]:]) for root in others}
-        taken = {}
-        for root, label in list(fixed.items()) + list(labels.items()):
-            taken.setdefault(label, []).append(root)
-        clashes = [r for group in taken.values() if len(group) > 1 for r in group
-                   if r in depth and depth[r] < len(parts[r])]
-        if not clashes:
-            break
-        for root in clashes:
-            depth[root] += 1
-    labels.update(fixed)
-    used = set(labels.values())
-    for label, group in sorted(taken.items()):
-        number = 2
-        for root in sorted(group, key=lambda r: (r not in fixed, r))[1:]:
-            while f'{label} ({number})' in used:
-                number += 1
-            labels[root] = f'{label} ({number})'
-            used.add(labels[root])
-    _LABELS.update(labels)
-
-
-def _folder(root):
-    return _LABELS.get(root) or root.rsplit('/', 1)[-1]
+def _folder(context, root):
+    '''The return's folder as the report names it: its path inside the input, or one fixed
+    placeholder when the *_report folders sit at the top of the input.'''
+    return context.get_relative_path(root).replace('\\', '/') or _INPUT_ROOT
 
 
 _LOGGED = {'run': None, 'keys': set()}
@@ -677,7 +610,6 @@ def _roots(context):
                 rel = context.get_relative_path(path)
                 _log_once(context, ('marker', path),
                           f'{rel}: {problem}; the folder holding it is not read as a Grindr return')
-    _set_labels(context, roots)
     return roots
 
 
@@ -996,7 +928,7 @@ def grindrMessages(context):
             sources.append(names[root][1])
         unknown = set()
         for conv_pos, conv in _indexed(rel, data.get('conversations'), 'conversations'):
-            conv_key = f'{_folder(root)} #{conv_pos}'
+            conv_key = f'{_folder(context, root)} #{conv_pos}'
             for msg in _records(rel, conv.get('messages'), 'messages'):
                 raw_body = msg.get('body')
                 body = raw_body if isinstance(raw_body, dict) else {}
@@ -1021,7 +953,7 @@ def grindrMessages(context):
                 data_list.append((
                     _utc(msg.get('time'), context, rel, 'messages[].time'), _sender(sender),
                     conv_key, _stored(text),
-                    _media(index, root, file_name, 'chat_report'), same, _folder(root),
+                    _media(index, root, file_name, 'chat_report'), same, _folder(context, root),
                     _stored(msg.get('type')), _stored(body.get('albumName')), file_name,
                     _coord('lat', body.get('lat')), _coord('lon', body.get('lon')), '\n'.join(other),
                     _stored(msg.get('reactions')), _stored(msg.get('retracted')), rel))
@@ -1059,7 +991,7 @@ def grindrConversations(context):
                     raw_seen.add(_sender_key(raw))
                     senders.append(_sender(raw))
             data_list.append((min(times) if times else '', max(times) if times else '',
-                              _folder(root), f'{_folder(root)} #{conv_pos}',
+                              _folder(context, root), f'{_folder(context, root)} #{conv_pos}',
                               _stored(conv.get('isMuted')),
                               _read_count(len(messages), conv.get('messages')),
                               '\n'.join(senders),
@@ -1104,7 +1036,7 @@ def grindrSenderNames(context):
                 same = ''
             times = entry['times']
             data_list.append((min(times) if times else '', max(times) if times else '',
-                              _folder(root), label, same, entry['convs'], entry['msgs'], rel))
+                              _folder(context, root), label, same, entry['convs'], entry['msgs'], rel))
     data_headers = (('First Message', 'datetime'), ('Last Message', 'datetime'), 'Return Folder',
                     'Sender (display name)', 'Sender = Profile Display Name', 'Conversations',
                     'Messages', 'Source File')
@@ -1127,7 +1059,7 @@ def grindrChatMedia(context):
             sources.append(path)
         else:
             data = {}
-            logfunc(f'{_folder(root)}: no readable chat_report.json; chat media files on disk '
+            logfunc(f'{_folder(context, root)}: no readable chat_report.json; chat media files on disk '
                     f'are listed without mediaFiles or message names')
         listed = []
         nameless = []
@@ -1173,7 +1105,7 @@ def grindrChatMedia(context):
                     f'no file name; listed with a blank File Name')
         for stamp, shown in nameless:
             data_list.append((_utc(stamp, context, rel, 'mediaFiles[].timestampUTC'),
-                              _folder(root), '', shown, 'Yes', '', '', rel))
+                              _folder(context, root), '', shown, 'Yes', '', '', rel))
         rows = listed + [(name, None) for name in sorted((set(named) | on_disk) - listed_names)]
         shared = set()
         for name, stamp in rows:
@@ -1184,14 +1116,14 @@ def grindrChatMedia(context):
             if not from_json and len(disk_paths) > 1:
                 for disk_path in disk_paths:
                     sources.append(str(disk_path))
-                    data_list.append(('', _folder(root), check_in_media(disk_path, name) or '', name,
+                    data_list.append(('', _folder(context, root), check_in_media(disk_path, name) or '', name,
                                       'No' if know_listed else '', 'Yes', 0 if all_read else '',
                                       context.get_relative_path(disk_path)))
                 continue
             if not from_json and disk_paths:
                 sources.append(str(disk_paths[0]))
             data_list.append((_utc(stamp, context, rel, 'mediaFiles[].timestampUTC'),
-                              _folder(root), _media(index, root, name, 'chat_report'), name,
+                              _folder(context, root), _media(index, root, name, 'chat_report'), name,
                               'Yes' if name in listed_names else 'No' if know_listed else '',
                               'Yes' if disk_paths else 'No',
                               named.get(name, 0) if all_read
@@ -1199,7 +1131,7 @@ def grindrChatMedia(context):
                               rel if from_json or not disk_paths
                               else context.get_relative_path(disk_paths[0])))
         if shared:
-            logfunc(f'{rel or _folder(root)}: {len(shared)} chat media file name'
+            logfunc(f'{rel or _folder(context, root)}: {len(shared)} chat media file name'
                     f'{" is" if len(shared) == 1 else "s are"} held by more than one file in the '
                     f'folder; a name the JSON uses is not linked to either, and files named '
                     f'nowhere are listed one row each')
@@ -1223,7 +1155,7 @@ def grindrSavedPhrases(context):
             logfunc(f'{rel}: prefsPhrases is not a list ({type(phrases).__name__}); not read')
             phrases = []
         for pos, phrase in enumerate(phrases or [], 1):
-            data_list.append((_folder(root), pos, _stored(phrase), rel))
+            data_list.append((_folder(context, root), pos, _stored(phrase), rel))
     data_headers = ('Return Folder', 'Position', 'Phrase', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
 
@@ -1247,7 +1179,7 @@ def grindrLocations(context):
                 not_read = f'location={json.dumps(raw_loc, ensure_ascii=False)}'
             unread += bool(not_read)
             data_list.append((_utc(rec.get('timestampUTC'), context, rel, 'locations[].timestampUTC'),
-                              _folder(root), _coord('lat', loc.get('lat')),
+                              _folder(context, root), _coord('lat', loc.get('lat')),
                               _coord('lon', loc.get('lon')), _stored(loc.get('city')),
                               _stored(loc.get('state')), _stored(loc.get('country')),
                               not_read, rel))
@@ -1272,7 +1204,7 @@ def grindrLogins(context):
         sources.append(path)
         rel = context.get_relative_path(path)
         for rec in _records(rel, data.get('loginActivity'), 'loginActivity'):
-            data_list.append((_stored(rec.get('timestamp')), _folder(root), _stored(rec.get('result')),
+            data_list.append((_stored(rec.get('timestamp')), _folder(context, root), _stored(rec.get('result')),
                               _stored(rec.get('ipAddress')), _stored(rec.get('clientSourcePort')),
                               _stored(rec.get('platform')), _stored(rec.get('platformVersion')),
                               _stored(rec.get('appVersion')), _stored(rec.get('userAgent')),
@@ -1296,7 +1228,7 @@ def grindrBlocksFaves(context):
         rel = context.get_relative_path(path)
         for key in ('profilesBlocked', 'blockedByProfiles', 'profilesFaved', 'favedByProfiles'):
             for rec in _records(rel, data.get(key), key):
-                data_list.append((_folder(root), key, _stored(rec.get('profileId')),
+                data_list.append((_folder(context, root), key, _stored(rec.get('profileId')),
                                   _sender(rec['displayName']) if 'displayName' in rec else '', rel))
     data_headers = ('Return Folder', 'List (as stored)', 'Profile ID', 'Display Name', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
@@ -1313,7 +1245,7 @@ def grindrProfileNotes(context):
         sources.append(path)
         rel = context.get_relative_path(path)
         for rec in _records(rel, data.get('notes'), 'notes'):
-            data_list.append((_folder(root), _stored(rec.get('counterpartyId')),
+            data_list.append((_folder(context, root), _stored(rec.get('counterpartyId')),
                               _stored(rec.get('name')), _stored(rec.get('phoneNumber')),
                               _stored(rec.get('notes')), rel))
     data_headers = ('Return Folder', 'Counterparty Profile ID', 'Name', 'Phone Number', 'Note',
@@ -1337,7 +1269,7 @@ def grindrProfile(context):
             rows = []
             _flatten(data[section], '', rows)
             for field, value, kind in rows:
-                data_list.append((_folder(root), section, field or '(value)', value, kind, rel))
+                data_list.append((_folder(context, root), section, field or '(value)', value, kind, rel))
     data_headers = ('Return Folder', 'Section', 'Field', 'Value', 'Kind', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
 
@@ -1355,7 +1287,7 @@ def grindrProfilePhotos(context):
         rel = context.get_relative_path(path)
         for rec in _records(rel, data.get('profilePhotos'), 'profilePhotos'):
             name = rec.get('file')
-            data_list.append((_folder(root), _stored(rec.get('position')),
+            data_list.append((_folder(context, root), _stored(rec.get('position')),
                               _media(index, root, name, 'media_report'), _name(name),
                               _stored(rec.get('hasFace')), _stored(rec.get('timestampUTC')), rel))
     data_headers = ('Return Folder', 'Position', ('Media', 'media'), 'File Name',
@@ -1380,7 +1312,7 @@ def grindrAlbums(context):
                     name = rec.get('filename')
                     data_list.append((_utc(rec.get('timestampUTC'), context, rel,
                                            f'albums[].{kind}[].timestampUTC'),
-                                      _folder(root), album_pos, kind,
+                                      _folder(context, root), album_pos, kind,
                                       _media(index, root, name, 'albums_report'), _name(name), rel))
     data_headers = (('Timestamp', 'datetime'), 'Return Folder', 'Album', 'Kind', ('Media', 'media'),
                     'File Name', 'Source File')
@@ -1402,12 +1334,12 @@ def grindrPurchases(context):
                                    'subscriptions[].createdTimeUTC'),
                               _utc(rec.get('expiresTimeUTC'), context, rel,
                                    'subscriptions[].expiresTimeUTC'),
-                              _folder(root), 'subscriptions', _stored(rec.get('product')), '',
+                              _folder(context, root), 'subscriptions', _stored(rec.get('product')), '',
                               _stored(rec.get('autoRenewEnabled')), '', rel))
         for rec in _records(rel, data.get('subscriptionTransactions'), 'subscriptionTransactions'):
             data_list.append((_utc(rec.get('timeUTC'), context, rel,
                                    'subscriptionTransactions[].timeUTC'),
-                              '', _folder(root), 'subscriptionTransactions',
+                              '', _folder(context, root), 'subscriptionTransactions',
                               _stored(rec.get('product')), _stored(rec.get('type')), '',
                               _stored(rec.get('purchasePlatform')), rel))
     data_headers = (('Time', 'datetime'), ('Expires', 'datetime'), 'Return Folder', 'Record',
@@ -1432,7 +1364,7 @@ def grindrRightNow(context):
             unread += bool(not_read)
             base = tuple(_utc(post.get(key), context, rel, f'posts[].{key}')
                          for key in ('posted', 'expiration', 'createdAt', 'updatedAt')) + (
-                    _folder(root), post_pos,
+                    _folder(context, root), post_pos,
                     _stored(post.get('postStatus')), _stored(post.get('hosting')),
                     _stored(post.get('shareLocation')), _stored(post.get('locationRadius')),
                     _coord('lat', post.get('lat')), _coord('lon', post.get('lon')), _stored(post.get('isDiscreet')),
@@ -1472,12 +1404,12 @@ def grindrBraze(context):
         sources.append(path)
         rel = context.get_relative_path(path)
         if data['brazeData'] is None:
-            data_list.append((_folder(root), 'brazeData', 'null', 'null', rel))
+            data_list.append((_folder(context, root), 'brazeData', 'null', 'null', rel))
             continue
         rows = []
         _flatten(data['brazeData'], '', rows)
         for field, value, kind in rows:
-            data_list.append((_folder(root), field, value, kind, rel))
+            data_list.append((_folder(context, root), field, value, kind, rel))
     data_headers = ('Return Folder', 'Field', 'Value', 'Kind', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
 
@@ -1493,7 +1425,7 @@ def grindrAdminComments(context):
         sources.append(path)
         rel = context.get_relative_path(path)
         for rec in _records(rel, data.get('adminComments'), 'adminComments'):
-            data_list.append((_stored(rec.get('createdAt')), _folder(root), _stored(rec.get('auditId')),
+            data_list.append((_stored(rec.get('createdAt')), _folder(context, root), _stored(rec.get('auditId')),
                               _stored(rec.get('adminUserId')), _stored(rec.get('comment')), rel))
     data_headers = ('Created (as stored, no zone)', 'Return Folder', 'Audit ID', 'Admin User ID',
                     'Comment', 'Source File')
@@ -1532,7 +1464,7 @@ def grindrOtherRecords(context):
                 continue
             read = True
             for pos, entry in enumerate(value, 1):
-                data_list.append((_folder(root), report, key, pos,
+                data_list.append((_folder(context, root), report, key, pos,
                                   json.dumps(entry, ensure_ascii=False), rel))
         if read:
             sources.append(path)
@@ -1549,7 +1481,7 @@ def grindrReportInventory(context):
         sources.append(path)
         rel = context.get_relative_path(path)
         if data is _UNREAD:
-            data_list.append((_folder(root), report, '(top level)', 'not read as JSON', '',
+            data_list.append((_folder(context, root), report, '(top level)', 'not read as JSON', '',
                               'not parsed (file could not be read)', rel))
             continue
         if not isinstance(data, dict) or not data or not first:
@@ -1557,7 +1489,7 @@ def grindrReportInventory(context):
                 kind, count = ('list' if isinstance(data, list) else 'object'), len(data)
             else:
                 kind, count = 'null' if data is None else type(data).__name__, ''
-            data_list.append((_folder(root), report, '(top level)', kind, count,
+            data_list.append((_folder(context, root), report, '(top level)', kind, count,
                               'not parsed' if first else 'not parsed (second file of this name)', rel))
             continue
         for key, value in data.items():
@@ -1575,9 +1507,9 @@ def grindrReportInventory(context):
                 parsed = 'Other Records'
             else:
                 parsed = 'not parsed'
-            data_list.append((_folder(root), report, key, kind, count, parsed, rel))
+            data_list.append((_folder(context, root), report, key, kind, count, parsed, rel))
         for key, extra in sorted(_REPEATED_KEYS.get(str(path), {}).items()):
-            data_list.append((_folder(root), report, key, 'repeated key', extra,
+            data_list.append((_folder(context, root), report, key, 'repeated key', extra,
                               'not parsed (earlier value of a repeated key)', rel))
     data_headers = ('Return Folder', 'Report', 'Key', 'Kind', 'Entries', 'Parsed By', 'Source File')
     return data_headers, data_list, '\n'.join(sources)

@@ -6,19 +6,19 @@
     "case_number": "caseSYNTH001",
     "number_of_columns": 7,
     "number_of_rows": 69,
-    "total_data_size_bytes": 8157,
+    "total_data_size_bytes": 8645,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrReportInventory.caseSYNTH001.zip",
-    "start_time": "2026-12-16T07:54:43.602204+00:00",
-    "end_time": "2026-12-16T07:54:43.638874+00:00",
-    "run_time_seconds": 0.003725767135620117,
+    "start_time": "2026-12-16T14:18:12.867159+00:00",
+    "end_time": "2026-12-16T14:18:12.916253+00:00",
+    "run_time_seconds": 0.004512310028076172,
     "last_commit": {
-      "hash": "70904e762596998fd8ef8e3f852b5f3b124aba7e",
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-16T00:35:24-07:00",
-      "message": "grindrReturn: a repeated key in chat_report.json leaves the Chat Media counts open"
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
     }
   },
   "headers": [
@@ -104,7 +104,7 @@
       "b/100000003/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "admin_comments_report",
       "adminComments",
       "list",
@@ -113,7 +113,7 @@
       "returns/100000001/admin_comments_report/admin_comments_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "albums_report",
       "albums",
       "list",
@@ -122,7 +122,7 @@
       "returns/100000001/albums_report/albums_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "blocks_and_faves_report",
       "profilesBlocked",
       "list",
@@ -131,7 +131,7 @@
       "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "blocks_and_faves_report",
       "blockedByProfiles",
       "list",
@@ -140,7 +140,7 @@
       "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "blocks_and_faves_report",
       "profilesFaved",
       "list",
@@ -149,7 +149,7 @@
       "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "blocks_and_faves_report",
       "favedByProfiles",
       "list",
@@ -158,7 +158,7 @@
       "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "blocks_and_faves_report",
       "notes",
       "list",
@@ -167,7 +167,7 @@
       "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "braze_report",
       "brazeData",
       "object",
@@ -176,7 +176,7 @@
       "returns/100000001/braze_report/braze_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "chat_report",
       "conversations",
       "list",
@@ -185,7 +185,7 @@
       "returns/100000001/chat_report/chat_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "chat_report",
       "mediaFiles",
       "list",
@@ -194,7 +194,7 @@
       "returns/100000001/chat_report/chat_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "chat_report",
       "prefsPhrases",
       "list",
@@ -203,7 +203,7 @@
       "returns/100000001/chat_report/chat_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "http_report",
       "latestIpAddresses",
       "list",
@@ -212,7 +212,7 @@
       "returns/100000001/http_report/http_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "law_enforcement_profile_report",
       "publicProfile",
       "object",
@@ -221,7 +221,7 @@
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "law_enforcement_profile_report",
       "testStatus",
       "object",
@@ -230,7 +230,7 @@
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "law_enforcement_profile_report",
       "insights",
       "object",
@@ -239,7 +239,7 @@
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "location_report",
       "locations",
       "list",
@@ -248,7 +248,7 @@
       "returns/100000001/location_report/location_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "login_report",
       "loginActivity",
       "list",
@@ -257,7 +257,7 @@
       "returns/100000001/login_report/login_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "media_report",
       "profilePhotos",
       "list",
@@ -266,7 +266,7 @@
       "returns/100000001/media_report/media_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "moderation_report",
       "flagsReceived",
       "list",
@@ -275,7 +275,7 @@
       "returns/100000001/moderation_report/moderation_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "moderation_report",
       "flagsGiven",
       "list",
@@ -284,7 +284,7 @@
       "returns/100000001/moderation_report/moderation_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "moderation_report",
       "synthUnknownList",
       "list",
@@ -293,7 +293,7 @@
       "returns/100000001/moderation_report/moderation_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "purchase_report",
       "subscriptions",
       "list",
@@ -302,7 +302,7 @@
       "returns/100000001/purchase_report/purchase_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "purchase_report",
       "subscriptionTransactions",
       "list",
@@ -311,7 +311,7 @@
       "returns/100000001/purchase_report/purchase_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "purchase_report",
       "consumableInventory",
       "list",
@@ -320,7 +320,7 @@
       "returns/100000001/purchase_report/purchase_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "purchase_report",
       "consumableTransactions",
       "list",
@@ -329,7 +329,7 @@
       "returns/100000001/purchase_report/purchase_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "purchase_report",
       "consumableInventoryV2",
       "list",
@@ -338,7 +338,7 @@
       "returns/100000001/purchase_report/purchase_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "purchase_report",
       "consumableTransactionsV2",
       "list",
@@ -347,7 +347,7 @@
       "returns/100000001/purchase_report/purchase_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "right_now_report",
       "posts",
       "list",
@@ -356,7 +356,7 @@
       "returns/100000001/right_now_report/right_now_report.json"
     ],
     [
-      "100000001",
+      "returns/100000001",
       "right_now_report",
       "requests",
       "list",
@@ -365,7 +365,7 @@
       "returns/100000001/right_now_report/right_now_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "blocks_and_faves_report",
       "profilesBlocked",
       "list",
@@ -374,7 +374,7 @@
       "returns/100000002/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "blocks_and_faves_report",
       "blockedByProfiles",
       "list",
@@ -383,7 +383,7 @@
       "returns/100000002/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "blocks_and_faves_report",
       "profilesFaved",
       "list",
@@ -392,7 +392,7 @@
       "returns/100000002/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "blocks_and_faves_report",
       "favedByProfiles",
       "list",
@@ -401,7 +401,7 @@
       "returns/100000002/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "blocks_and_faves_report",
       "notes",
       "list",
@@ -410,7 +410,7 @@
       "returns/100000002/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "braze_report",
       "brazeData",
       "null",
@@ -419,7 +419,7 @@
       "returns/100000002/braze_report/braze_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "chat_report",
       "conversations",
       "list",
@@ -428,7 +428,7 @@
       "returns/100000002/chat_report/chat_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "chat_report",
       "mediaFiles",
       "list",
@@ -437,7 +437,7 @@
       "returns/100000002/chat_report/chat_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "chat_report",
       "prefsPhrases",
       "list",
@@ -446,7 +446,7 @@
       "returns/100000002/chat_report/chat_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "law_enforcement_profile_report",
       "publicProfile",
       "object",
@@ -455,7 +455,7 @@
       "returns/100000002/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "law_enforcement_profile_report",
       "testStatus",
       "object",
@@ -464,7 +464,7 @@
       "returns/100000002/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "law_enforcement_profile_report",
       "insights",
       "object",
@@ -473,7 +473,7 @@
       "returns/100000002/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
-      "100000002",
+      "returns/100000002",
       "location_report",
       "locations",
       "list",
@@ -482,7 +482,7 @@
       "returns/100000002/location_report/location_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "admin_comments_report",
       "adminComments",
       "object",
@@ -491,7 +491,7 @@
       "returns/100000004/admin_comments_report/admin_comments_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "albums_report",
       "albums",
       "list",
@@ -500,7 +500,7 @@
       "returns/100000004/albums_report/albums_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "blocks_and_faves_report",
       "(top level)",
       "list",
@@ -509,7 +509,7 @@
       "returns/100000004/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "chat_report",
       "conversations",
       "list",
@@ -518,7 +518,7 @@
       "returns/100000004/chat_report/chat_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "chat_report",
       "mediaFiles",
       "list",
@@ -527,7 +527,7 @@
       "returns/100000004/chat_report/chat_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "chat_report",
       "prefsPhrases",
       "list",
@@ -536,7 +536,7 @@
       "returns/100000004/chat_report/chat_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "law_enforcement_profile_report",
       "publicProfile",
       "object",
@@ -545,7 +545,7 @@
       "returns/100000004/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "location_report",
       "locations",
       "list",
@@ -554,7 +554,7 @@
       "returns/100000004/location_report/location_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "login_report",
       "loginActivity",
       "null",
@@ -563,7 +563,7 @@
       "returns/100000004/login_report/login_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "media_report",
       "profilePhotos",
       "list",
@@ -572,7 +572,7 @@
       "returns/100000004/media_report/media_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "purchase_report",
       "(top level)",
       "null",
@@ -581,7 +581,7 @@
       "returns/100000004/purchase_report/purchase_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "right_now_report",
       "posts",
       "list",
@@ -590,7 +590,7 @@
       "returns/100000004/right_now_report/right_now_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "right_now_report",
       "requests",
       "list",
@@ -599,7 +599,7 @@
       "returns/100000004/right_now_report/right_now_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "synth_empty_report",
       "(top level)",
       "object",
@@ -608,7 +608,7 @@
       "returns/100000004/synth_empty_report/synth_empty_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "synth_number_report",
       "synthNumbers",
       "list",
@@ -617,7 +617,7 @@
       "returns/100000004/synth_number_report/synth_number_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "synth_repeat_report",
       "synthList",
       "list",
@@ -626,7 +626,7 @@
       "returns/100000004/synth_repeat_report/synth_repeat_report.json"
     ],
     [
-      "100000004",
+      "returns/100000004",
       "synth_repeat_report",
       "synthList",
       "repeated key",
@@ -635,7 +635,7 @@
       "returns/100000004/synth_repeat_report/synth_repeat_report.json"
     ],
     [
-      "100000005",
+      "returns/100000005",
       "chat_report",
       "(top level)",
       "not read as JSON",
@@ -644,7 +644,7 @@
       "returns/100000005/chat_report/chat_report.json"
     ],
     [
-      "100000005",
+      "returns/100000005",
       "law_enforcement_profile_report",
       "publicProfile",
       "object",
