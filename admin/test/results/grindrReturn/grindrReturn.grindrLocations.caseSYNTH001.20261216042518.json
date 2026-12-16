@@ -4,21 +4,21 @@
     "artifact_name": "Grindr Return - Locations",
     "function_name": "grindrLocations",
     "case_number": "caseSYNTH001",
-    "number_of_columns": 8,
-    "number_of_rows": 4,
-    "total_data_size_bytes": 386,
+    "number_of_columns": 9,
+    "number_of_rows": 5,
+    "total_data_size_bytes": 499,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrLocations.caseSYNTH001.zip",
-    "start_time": "2026-12-16T04:14:36.750853+00:00",
-    "end_time": "2026-12-16T04:14:36.783143+00:00",
-    "run_time_seconds": 0.0011072158813476562,
+    "start_time": "2026-12-16T04:25:18.823206+00:00",
+    "end_time": "2026-12-16T04:25:18.860139+00:00",
+    "run_time_seconds": 0.0021293163299560547,
     "last_commit": {
-      "hash": "c29a5a865539235d517676457a3ea8605eaec12f",
+      "hash": "b42033f4b6607686d4a6321a12d5b39b5a0bde76",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T21:12:07-07:00",
-      "message": "grindrReturn: labels stay inside the extraction folder; missing sender key; unknowns blank"
+      "date": "2026-12-15T21:14:46-07:00",
+      "message": "grindrReturn: text senders that read as JSON, unread message lists, text coordinates"
     }
   },
   "headers": [
@@ -29,6 +29,7 @@
     "City",
     "State",
     "Country",
+    "Coordinates Not Read (as stored)",
     "Source File"
   ],
   "data": [
@@ -40,6 +41,7 @@
       "Synth City",
       "ZZ",
       "ZZZ",
+      "",
       "returns/100000001/location_report/location_report.json"
     ],
     [
@@ -50,6 +52,7 @@
       "Synth Town",
       "ZZ",
       "ZZZ",
+      "",
       "returns/100000001/location_report/location_report.json"
     ],
     [
@@ -60,6 +63,7 @@
       "Synth Odd",
       "ZZ",
       "ZZZ",
+      "",
       "returns/100000004/location_report/location_report.json"
     ],
     [
@@ -70,6 +74,18 @@
       "Synth Odd",
       "ZZ",
       "ZZZ",
+      "",
+      "returns/100000004/location_report/location_report.json"
+    ],
+    [
+      1780279200,
+      "100000004",
+      "",
+      "",
+      "Synth Odd",
+      "ZZ",
+      "ZZZ",
+      "lat=\"-42.75\"\nlon=\"-132.75\"",
       "returns/100000004/location_report/location_report.json"
     ]
   ]

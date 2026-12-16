@@ -5,20 +5,20 @@
     "function_name": "grindrReportInventory",
     "case_number": "caseSYNTH001",
     "number_of_columns": 7,
-    "number_of_rows": 62,
-    "total_data_size_bytes": 7284,
+    "number_of_rows": 63,
+    "total_data_size_bytes": 7412,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrReportInventory.caseSYNTH001.zip",
-    "start_time": "2026-12-16T04:14:36.329783+00:00",
-    "end_time": "2026-12-16T04:14:36.365226+00:00",
-    "run_time_seconds": 0.0024971961975097656,
+    "start_time": "2026-12-16T04:25:19.074395+00:00",
+    "end_time": "2026-12-16T04:25:19.113774+00:00",
+    "run_time_seconds": 0.002704620361328125,
     "last_commit": {
-      "hash": "c29a5a865539235d517676457a3ea8605eaec12f",
+      "hash": "b42033f4b6607686d4a6321a12d5b39b5a0bde76",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T21:12:07-07:00",
-      "message": "grindrReturn: labels stay inside the extraction folder; missing sender key; unknowns blank"
+      "date": "2026-12-15T21:14:46-07:00",
+      "message": "grindrReturn: text senders that read as JSON, unread message lists, text coordinates"
     }
   },
   "headers": [
@@ -501,6 +501,15 @@
     ],
     [
       "100000004",
+      "blocks_and_faves_report",
+      "(top level)",
+      "list",
+      2,
+      "not parsed",
+      "returns/100000004/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "100000004",
       "chat_report",
       "conversations",
       "list",
@@ -540,7 +549,7 @@
       "location_report",
       "locations",
       "list",
-      3,
+      4,
       "Locations",
       "returns/100000004/location_report/location_report.json"
     ],
@@ -567,7 +576,7 @@
       "right_now_report",
       "posts",
       "list",
-      1,
+      3,
       "Right Now Posts",
       "returns/100000004/right_now_report/right_now_report.json"
     ],

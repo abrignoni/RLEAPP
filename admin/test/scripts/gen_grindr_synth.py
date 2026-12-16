@@ -38,7 +38,10 @@ Covered:
     is not an object, a location time in another format, and file names that are not text in
     mediaFiles, a message body, a profile photo, an album image and a Right Now media item,
     adminComments stored as an object, which the inventory must show as not parsed, and a
-    purchase_report.json holding only null, which the inventory must still list
+    purchase_report.json holding only null and a blocks_and_faves_report.json that is a
+    top-level list, both of which the inventory must still list, text coordinates in a
+    location entry and a Right Now post, and two Right Now posts with identical fields that
+    their Post number keeps apart
   - a return (100000005) whose chat_report.json is not valid JSON but whose chat_report folder
     holds a media file: the file must still be listed by Chat Media
   - a third decoy whose law_enforcement_profile_report.json is not valid JSON: logged, adds
@@ -334,12 +337,18 @@ def malformed_return(root):
         {"location": {"lat": -42.0, "lon": -132.0, "city": "Synth Odd", "state": "ZZ", "country": "ZZZ"},
          "timestampUTC": "2026-06-01T00:00:00.000Z"},
         {"location": {"lat": -42.5, "lon": -132.5, "city": "Synth Odd", "state": "ZZ", "country": "ZZZ"},
-         "timestampUTC": "2026/06/01 01:00:00"}]})
+         "timestampUTC": "2026/06/01 01:00:00"},
+        {"location": {"lat": "-42.75", "lon": "-132.75", "city": "Synth Odd", "state": "ZZ", "country": "ZZZ"},
+         "timestampUTC": "2026-06-01T02:00:00.000Z"}]})
     _write(root, "media_report", {"profilePhotos": [{"file": {"synth": 1}, "position": 1}]})
     _write(root, "albums_report", {"albums": [{"albumImages": [
         {"filename": ["synthalbum.jpg"], "timestampUTC": "2026-06-01T00:00:00.000Z"}], "albumVideos": []}]})
     _write(root, "right_now_report", {"posts": [
-        {"posted": "2026-06-01T00:00:00.000Z", "media": [{"mediaName": 5}]}], "requests": []})
+        {"posted": "2026-06-01T00:00:00.000Z", "media": [{"mediaName": 5}]},
+        {"posted": "2026-06-01T00:00:00.000Z", "media": [{"mediaName": 5}]},
+        {"posted": "2026-06-01T03:00:00.000Z", "lat": "-42.9", "lon": "-132.9", "media": []}], "requests": []})
+    _write(root, "blocks_and_faves_report", None,
+           {"blocks_and_faves_report.json": b'["synthetic top-level list", "second entry"]'})
     _write(root, "admin_comments_report", {"adminComments": {"synth": "an object, not a list"}})
     _write(root, "purchase_report", None, {"purchase_report.json": b'null'})
 

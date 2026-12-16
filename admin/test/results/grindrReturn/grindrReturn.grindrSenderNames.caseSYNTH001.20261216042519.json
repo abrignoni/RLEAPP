@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrSenderNames.caseSYNTH001.zip",
-    "start_time": "2026-12-16T04:14:36.507827+00:00",
-    "end_time": "2026-12-16T04:14:36.536290+00:00",
-    "run_time_seconds": 0.0019905567169189453,
+    "start_time": "2026-12-16T04:25:19.205990+00:00",
+    "end_time": "2026-12-16T04:25:19.241526+00:00",
+    "run_time_seconds": 0.0025343894958496094,
     "last_commit": {
-      "hash": "c29a5a865539235d517676457a3ea8605eaec12f",
+      "hash": "b42033f4b6607686d4a6321a12d5b39b5a0bde76",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T21:12:07-07:00",
-      "message": "grindrReturn: labels stay inside the extraction folder; missing sender key; unknowns blank"
+      "date": "2026-12-15T21:14:46-07:00",
+      "message": "grindrReturn: text senders that read as JSON, unread message lists, text coordinates"
     }
   },
   "headers": [

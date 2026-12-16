@@ -153,8 +153,10 @@ __artifacts_v2__ = {
                  "chat_report.json is missing or cannot be read, the chat media files on disk "
                  "are still listed, each with its own path as Source File, and In mediaFiles and "
                  "Messages Naming It are left blank, since neither can be known without the "
-                 "JSON. In mediaFiles is also blank when mediaFiles is not a list. When some "
-                 "conversation or message entries could not be read (logged), Messages Naming It "
+                 "JSON. In mediaFiles is also blank when mediaFiles is absent, null or not a "
+                 "list; No is given only against a list that was read. When conversations is "
+                 "absent or some "
+                 "conversation or message entries could not be read, Messages Naming It "
                  "counts the messages that were read and is blank, not 0, for a name none of "
                  "them uses. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
@@ -192,7 +194,10 @@ __artifacts_v2__ = {
         "notes": "Timestamp is timestampUTC, read as UTC. City, State and Country are reported "
                  "as stored. The provider does not say how a location is obtained or how "
                  "precise it is; a record places the account's reported location, not a person "
-                 "or device, at the coordinates. "
+                 "or device, at the coordinates. A lat or lon that is not a number, or a "
+                 "location that is not a JSON object, is left out of Latitude and Longitude, "
+                 "shown in Coordinates Not Read (as stored), for example lat=\"43.5\", and "
+                 "logged; that column is blank for every entry read normally. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/location_report/location_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
         "output_types": "all",
@@ -340,6 +345,10 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Grindr",
         "notes": "One row per post; a post with several media items gets one row per item. "
+                 "Post is the post's position in the posts list of that file (1 = first), not an "
+                 "id from the provider; rows with the same Return Folder and Post belong to one "
+                 "post. A lat or lon that is not a number is left out of Latitude and Longitude, "
+                 "shown in Coordinates Not Read (as stored) and logged. "
                  "Times are read as UTC from their Z suffix. Status, Share Location, Payment "
                  "Source and the media moderation fields are reported as stored. Media is "
                  "mediaName looked up by exact name in the same return's right_now_report "
@@ -808,6 +817,13 @@ def _num(value):
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else ''
 
 
+def _unread_coords(holder):
+    '''lat and lon of a JSON object that are present but not numbers, as stored, one per
+    line (lat="43.5"), so a coordinate left out of Latitude or Longitude is still shown.'''
+    return '\n'.join(f'{key}={json.dumps(holder[key], ensure_ascii=False)}' for key in ('lat', 'lon')
+                     if holder.get(key) is not None and _num(holder[key]) == '')
+
+
 # ---------------------------------------------------------------------------
 # Artifacts
 # ---------------------------------------------------------------------------
@@ -986,11 +1002,11 @@ def grindrChatMedia(context):
         on_disk = {name for (r, name), paths in index.items()
                    if r == root and any(_split(p)[1] == 'chat_report' for p in paths)}
         listed_names = {name for name, _ in listed}
-        know_listed = bool(rel) and isinstance(data.get('mediaFiles'), (list, type(None)))
+        know_listed = bool(rel) and isinstance(data.get('mediaFiles'), list)
         convs = data.get('conversations')
-        all_read = bool(rel) and (convs is None or (isinstance(convs, list) and all(
+        all_read = bool(rel) and isinstance(convs, list) and all(
             isinstance(c, dict) and isinstance(c.get('messages'), list)
-            and all(isinstance(m, dict) for m in c['messages']) for c in convs)))
+            and all(isinstance(m, dict) for m in c['messages']) for c in convs)
         rows = listed + [(name, None) for name in sorted((set(named) | on_disk) - listed_names)]
         for name, stamp in rows:
             disk_paths = [p for p in index.get((root, name), []) if _split(p)[1] == 'chat_report']
@@ -1039,14 +1055,26 @@ def grindrLocations(context):
             continue
         sources.append(path)
         rel = context.get_relative_path(path)
+        unread = 0
         for rec in _records(rel, data.get('locations'), 'locations'):
-            loc = rec.get('location') if isinstance(rec.get('location'), dict) else {}
+            raw_loc = rec.get('location')
+            loc = raw_loc if isinstance(raw_loc, dict) else {}
+            not_read = _unread_coords(loc)
+            if raw_loc is not None and not isinstance(raw_loc, dict):
+                not_read = f'location={json.dumps(raw_loc, ensure_ascii=False)}'
+            unread += bool(not_read)
             data_list.append((_utc(rec.get('timestampUTC'), context, rel, 'locations[].timestampUTC'),
                               _folder(root), _num(loc.get('lat')),
                               _num(loc.get('lon')), _stored(loc.get('city')),
-                              _stored(loc.get('state')), _stored(loc.get('country')), rel))
+                              _stored(loc.get('state')), _stored(loc.get('country')),
+                              not_read, rel))
+        if unread:
+            logfunc(f'{rel}: {unread} location entr{"y has" if unread == 1 else "ies have"} a '
+                    f'lat, lon or location that is not in the expected form; shown in '
+                    f'Coordinates Not Read (as stored)')
     data_headers = (('Timestamp', 'datetime'), 'Return Folder', ('Latitude', 'latitude'),
-                    ('Longitude', 'longitude'), 'City', 'State', 'Country', 'Source File')
+                    ('Longitude', 'longitude'), 'City', 'State', 'Country',
+                    'Coordinates Not Read (as stored)', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
 
 
@@ -1215,10 +1243,13 @@ def grindrRightNow(context):
             continue
         sources.append(path)
         rel = context.get_relative_path(path)
-        for post in _records(rel, data.get('posts'), 'posts'):
+        unread = 0
+        for post_pos, post in _indexed(rel, data.get('posts'), 'posts'):
+            not_read = _unread_coords(post)
+            unread += bool(not_read)
             base = tuple(_utc(post.get(key), context, rel, f'posts[].{key}')
                          for key in ('posted', 'expiration', 'createdAt', 'updatedAt')) + (
-                    _folder(root),
+                    _folder(root), post_pos,
                     _stored(post.get('postStatus')), _stored(post.get('hosting')),
                     _stored(post.get('shareLocation')), _stored(post.get('locationRadius')),
                     _num(post.get('lat')), _num(post.get('lon')), _stored(post.get('isDiscreet')),
@@ -1232,14 +1263,18 @@ def grindrRightNow(context):
                                          _stored(item.get('moderationStatus')),
                                          _stored(item.get('automatedModeration')),
                                          _stored(item.get('isNsfw')), _stored(item.get('source')),
-                                         rel))
+                                         not_read, rel))
+        if unread:
+            logfunc(f'{rel}: {unread} post{" has" if unread == 1 else "s have"} a lat or lon '
+                    f'that is not a number; shown in Coordinates Not Read (as stored)')
     data_headers = (('Posted', 'datetime'), ('Expiration', 'datetime'), ('Created', 'datetime'),
-                    ('Updated', 'datetime'), 'Return Folder', 'Post Status', 'Hosting',
+                    ('Updated', 'datetime'), 'Return Folder', 'Post', 'Post Status', 'Hosting',
                     'Share Location', 'Location Radius', ('Latitude', 'latitude'),
                     ('Longitude', 'longitude'), 'Is Discreet', 'Payment Source',
                     'Texts (as stored)', 'Share Fields (as stored)', ('Media', 'media'),
                     'Media Name', 'Media Moderation Status', 'Automated Moderation',
-                    'Media isNsfw (as stored)', 'Media Source', 'Source File')
+                    'Media isNsfw (as stored)', 'Media Source',
+                    'Coordinates Not Read (as stored)', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
 
 
@@ -1327,7 +1362,8 @@ def grindrReportInventory(context):
         rel = context.get_relative_path(path)
         if not isinstance(data, dict):
             data_list.append((_folder(root), report, '(top level)',
-                              'null' if data is None else type(data).__name__, '',
+                              'null' if data is None else type(data).__name__,
+                              len(data) if isinstance(data, list) else '',
                               'not parsed', rel))
             continue
         for key, value in data.items():
