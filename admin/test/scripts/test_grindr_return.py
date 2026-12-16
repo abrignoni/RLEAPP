@@ -153,6 +153,13 @@ class GrindrStoredValueTest(unittest.TestCase):
         self.assertIn('custom.name', fields)
         self.assertIn('["custom.name"]', fields)
 
+    def test_other_body_field_lines_cannot_read_like_two_fields(self):
+        one = gr._field_line('note', 'hello\nstatus=deleted')  # pylint: disable=protected-access
+        self.assertNotIn('\n', one)
+        lines = [gr._field_line('note', v) for v in (None, '', 'null', 0, '0')]  # pylint: disable=protected-access
+        self.assertEqual(len(set(lines)), len(lines), lines)
+        self.assertEqual(gr._field_line('note', 'hello'), 'note="hello"')  # pylint: disable=protected-access
+
     def test_deeply_nested_text_sender_does_not_stop_the_artifact(self):
         self.assertEqual(gr._sender('[' * 100000), '[' * 100000)  # pylint: disable=protected-access
 

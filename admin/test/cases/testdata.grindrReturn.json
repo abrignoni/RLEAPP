@@ -5,13 +5,13 @@
         "make_data": {
             "input_data_path": "grindr-synthetic.zip",
             "os": "Windows-11-10.0.26300-SP0",
-            "timestamp": "2026-12-15T22:41:10.052202",
+            "timestamp": "2026-12-15T22:44:47.137291",
             "last_commit": {
-                "hash": "a23b3da6870692bde071ef9d897c2c80bf9fb330",
+                "hash": "5900ae7983231bddafee4b768cad4cdcea15b2e4",
                 "author_name": "OneSixForensics",
                 "author_email": "kyle@onesixforensics.com",
-                "date": "2026-12-15T22:21:48-07:00",
-                "message": "grindrReturn: lists and field paths read one way only; deep text sender does not stop a run"
+                "date": "2026-12-15T22:41:23-07:00",
+                "message": "grindrReturn: lists always as JSON, senders stay on one line, every mediaFiles entry listed"
             }
         },
         "artifacts": {

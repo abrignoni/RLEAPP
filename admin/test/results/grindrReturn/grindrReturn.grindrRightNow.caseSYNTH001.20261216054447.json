@@ -10,15 +10,15 @@
     "media_checkins": 1,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrRightNow.caseSYNTH001.zip",
-    "start_time": "2026-12-16T05:41:10.467934+00:00",
-    "end_time": "2026-12-16T05:41:10.496954+00:00",
-    "run_time_seconds": 0.0017938613891601562,
+    "start_time": "2026-12-16T05:44:47.760653+00:00",
+    "end_time": "2026-12-16T05:44:47.787748+00:00",
+    "run_time_seconds": 0.0033066272735595703,
     "last_commit": {
-      "hash": "a23b3da6870692bde071ef9d897c2c80bf9fb330",
+      "hash": "5900ae7983231bddafee4b768cad4cdcea15b2e4",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T22:21:48-07:00",
-      "message": "grindrReturn: lists and field paths read one way only; deep text sender does not stop a run"
+      "date": "2026-12-15T22:41:23-07:00",
+      "message": "grindrReturn: lists always as JSON, senders stay on one line, every mediaFiles entry listed"
     }
   },
   "headers": [

@@ -55,7 +55,8 @@ __artifacts_v2__ = {
                  "Media File keeps the name when no such file exists. Album Name is the name "
                  "printed in the message; albums_report.json carries no album name, so the "
                  "message is not linked to an album there. Body fields not listed above are "
-                 "reported as name=value in Other Body Fields and logged by name. Time is the "
+                 "reported as name=value in Other Body Fields, one per line with the value as "
+                 "JSON (text in double quotes), and logged by name. Time is the "
                  "ISO 8601 value with a Z suffix, read as UTC; a value present in another form, "
                  "or not a valid date, is left blank and logged (the first such value per file "
                  "and field, in every Grindr artifact that reads times). A conversation or message entry that is not a JSON "
@@ -356,6 +357,9 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Grindr",
         "notes": "One row per post; a post with several media items gets one row per item. "
+                 "In the KML export a point is timed by Posted; when Posted is blank, the "
+                 "shared KML writer times the point by the next time in the row (Expiration, "
+                 "then Created, then Updated), so check the row before relying on that time. "
                  "Post is the post's position in the posts list of that file (1 = first), not an "
                  "id from the provider; rows with the same Return Folder and Post belong to one "
                  "post. A lat or lon that is not a number is left out of Latitude and Longitude, "
@@ -850,6 +854,14 @@ def _num(value):
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else ''
 
 
+def _field_line(key, value):
+    '''name=value for Other Body Fields, with the value as JSON, so a line break inside a
+    value cannot read like a second field and null, text and numbers stay apart. A name
+    holding =, a quote or a line break is written as JSON too.'''
+    name = json.dumps(key, ensure_ascii=False) if re.search(r'[="\r\n]', key) or not key else key
+    return f'{name}={json.dumps(value, ensure_ascii=False)}'
+
+
 def _unread_coords(holder):
     '''lat and lon of a JSON object that are present but not numbers, as stored, one per
     line (lat="43.5"), so a coordinate left out of Latitude or Longitude is still shown.'''
@@ -892,14 +904,14 @@ def grindrMessages(context):
                 other = []
                 if raw_body is not None and not isinstance(raw_body, dict):
                     unknown.add('body (not a JSON object)')
-                    other.append(f'body={_stored(raw_body)}')
+                    other.append(_field_line('body', raw_body))
                 for key, value in body.items():
                     if (key not in _KNOWN_BODY_KEYS
                             or (key == 'reply' and body.get('text') is not None)
                             or (key == 'file' and value is not None and not isinstance(value, str))
                             or (key in ('lat', 'lon') and value is not None and _num(value) == '')):
                         unknown.add(key)
-                        other.append(f'{key}={json.dumps(value, ensure_ascii=False) if key in ("file", "lat", "lon") else _stored(value)}')
+                        other.append(_field_line(key, value))
                 data_list.append((
                     _utc(msg.get('time'), context, rel, 'messages[].time'), _sender(sender),
                     conv_key, _stored(text),
