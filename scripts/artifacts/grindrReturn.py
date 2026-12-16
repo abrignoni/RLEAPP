@@ -433,7 +433,7 @@ __artifacts_v2__ = {
                  "empty in the return, not that the account had no such activity. Parsed By "
                  "names the artifact that reports the key, or Other Records for a list no other "
                  "artifact parses; a key that its artifact reads only as a list, but that holds "
-                 "something else, is shown as not parsed (not a list). Only folders whose name ends in _report and holds a JSON file "
+                 "something else, null included, is shown as not parsed (not a list). Only folders whose name ends in _report and holds a JSON file "
                  "of the same name are read, and only in a folder that also holds "
                  "law_enforcement_profile_report/law_enforcement_profile_report.json holding a "
                  "publicProfile key or braze_report/braze_report.json holding a brazeData key "
@@ -685,8 +685,8 @@ def _evidence_name(context, path):
 
 
 def _media_index(context):
-    '''Maps (return root, file name) to the list of non-JSON files of that name found in the
-    return's *_report folders. Keyed on the root so two returns never share a file, and on
+    '''Maps (return root, file name) to the list of files of that name found in the return's
+    *_report folders, leaving out each folder's own <folder>.json report. Keyed on the root so two returns never share a file, and on
     the name the file has in the evidence, not the name it was extracted under.'''
     index = {}
     roots = _roots(context)
@@ -695,7 +695,7 @@ def _media_index(context):
         if not split or split[0] not in roots or not os.path.isfile(str(file_found)):
             continue
         name = _evidence_name(context, file_found)
-        if name.lower().endswith('.json'):
+        if name == f'{split[1]}.json' or split[2] == f'{split[1]}.json':
             continue
         index.setdefault((split[0], name), []).append(file_found)
     return index
@@ -1389,7 +1389,7 @@ def grindrReportInventory(context):
                 kind, count = 'null' if value is None else type(value).__name__, ''
             if (report, key) in _PARSED_BY:
                 parsed = _PARSED_BY[(report, key)]
-                if (report, key) not in _ANY_SHAPE and value is not None and not isinstance(value, list):
+                if (report, key) not in _ANY_SHAPE and not isinstance(value, list):
                     parsed = 'not parsed (not a list)'
             elif isinstance(value, list):
                 parsed = 'Other Records'

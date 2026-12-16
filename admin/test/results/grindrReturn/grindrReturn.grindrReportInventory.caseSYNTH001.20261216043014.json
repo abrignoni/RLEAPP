@@ -5,20 +5,20 @@
     "function_name": "grindrReportInventory",
     "case_number": "caseSYNTH001",
     "number_of_columns": 7,
-    "number_of_rows": 63,
-    "total_data_size_bytes": 7412,
+    "number_of_rows": 64,
+    "total_data_size_bytes": 7521,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrReportInventory.caseSYNTH001.zip",
-    "start_time": "2026-12-16T04:27:45.787146+00:00",
-    "end_time": "2026-12-16T04:27:45.827008+00:00",
-    "run_time_seconds": 0.0026178359985351562,
+    "start_time": "2026-12-16T04:30:14.409459+00:00",
+    "end_time": "2026-12-16T04:30:14.444888+00:00",
+    "run_time_seconds": 0.0026552677154541016,
     "last_commit": {
-      "hash": "f8e83aa00f8236bc71fe98fe792a7f9ef6dde3e8",
+      "hash": "0d8f50625f8186ebc6d81bd88d8567483d8d7efc",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T21:25:33-07:00",
-      "message": "grindrReturn: post position, coordinates not read, counts only against a read list"
+      "date": "2026-12-15T21:27:55-07:00",
+      "message": "grindrReturn: match media on the evidence file name; read JSON with a byte order mark"
     }
   },
   "headers": [
@@ -552,6 +552,15 @@
       4,
       "Locations",
       "returns/100000004/location_report/location_report.json"
+    ],
+    [
+      "100000004",
+      "login_report",
+      "loginActivity",
+      "null",
+      "",
+      "not parsed (not a list)",
+      "returns/100000004/login_report/login_report.json"
     ],
     [
       "100000004",

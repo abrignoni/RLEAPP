@@ -162,6 +162,7 @@ def full_return(root):
         "synthaud0001.aac": AAC,
         "synthgay0001.png": _png((200, 200, 30)),
         "synthorphan0001.jpg": _jpeg((90, 90, 90)),
+        "synthattachment.json": b'{"synth": "a JSON file that is not the report"}',
     })
     _write(root, "location_report", {"locations": [
         {"location": {"lat": -40.5, "lon": -130.25, "city": "Synth City", "state": "ZZ", "country": "ZZZ"},
@@ -351,6 +352,7 @@ def malformed_return(root):
     _write(root, "blocks_and_faves_report", None,
            {"blocks_and_faves_report.json": b'["synthetic top-level list", "second entry"]'})
     _write(root, "admin_comments_report", {"adminComments": {"synth": "an object, not a list"}})
+    _write(root, "login_report", {"loginActivity": None})
     _write(root, "purchase_report", None, {"purchase_report.json": b'null'})
 
 
