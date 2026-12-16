@@ -45,7 +45,10 @@ __artifacts_v2__ = {
                  "Fields. A body that is not a JSON object is reported there as body=<value>, and a "
                  "body.file that is not text as file=<value>. A lat or lon that is not a "
                  "number is left out of Latitude and Longitude and reported there as stored, "
-                 "for example lat=\"43.5\". A record can hold null for type, sender, "
+                 "for example lat=\"43.5\". Latitude and Longitude are the coordinates a "
+                 "message carries, which is what was sent; the return does not say they are "
+                 "where the sender or the account was. They are also written to the KML export, "
+                 "each point timed by its message. A record can hold null for type, sender, "
                  "body and retracted and carry only a reaction; it is reported as stored, with "
                  "the sender as (null) and the other three columns blank. Media is the file named in "
                  "body.file, looked up by exact name in the same return's chat_report folder; "
@@ -66,7 +69,7 @@ __artifacts_v2__ = {
                  "the JSON files do not carry the account's own profile id. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/chat_report/*', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
-        "output_types": "standard",
+        "output_types": "all",
         "artifact_icon": "messages",
         "data_views": {
             "conversation": {
@@ -148,7 +151,11 @@ __artifacts_v2__ = {
                  "counts the messages whose body.file is that name; one file can be named by "
                  "several messages. Source File is chat_report.json for a name the JSON lists or a "
                  "message names, and the media file itself for a file found only on disk. "
-                 "A name used by a message need not be listed in mediaFiles. A file name in "
+                 "A name used by a message need not be listed in mediaFiles. A mediaFiles "
+                 "entry with no file name is listed with a blank File Name and its timestamp, "
+                 "and logged. When two files in the folder have the same name in the evidence, "
+                 "a name the JSON uses is not linked to either (logged), and files named nowhere "
+                 "get one row each. A file name in "
                  "mediaFiles or a message body that is not text is logged and not listed. When "
                  "chat_report.json is missing or cannot be read, the chat media files on disk "
                  "are still listed, each with its own path as Source File, and In mediaFiles and "
@@ -993,6 +1000,7 @@ def grindrChatMedia(context):
             logfunc(f'{_folder(root)}: no readable chat_report.json; chat media files on disk '
                     f'are listed without mediaFiles or message names')
         listed = []
+        nameless = []
         bad_names = 0
         for entry in _records(rel, data.get('mediaFiles'), 'mediaFiles'):
             name = entry.get('file')
@@ -1000,6 +1008,8 @@ def grindrChatMedia(context):
                 listed.append((name, entry.get('timestampUTC')))
             elif name not in (None, ''):
                 bad_names += 1
+            else:
+                nameless.append(entry.get('timestampUTC'))
         named = {}
         for conv in _records(rel, data.get('conversations'), 'conversations'):
             for msg in _records(rel, conv.get('messages'), 'messages'):
@@ -1021,10 +1031,26 @@ def grindrChatMedia(context):
         all_read = bool(rel) and isinstance(convs, list) and all(
             isinstance(c, dict) and isinstance(c.get('messages'), list)
             and all(isinstance(m, dict) for m in c['messages']) for c in convs)
+        if nameless:
+            logfunc(f'{rel}: {len(nameless)} mediaFiles entr{"y has" if len(nameless) == 1 else "ies have"} '
+                    f'no file name; listed with a blank File Name')
+        for stamp in nameless:
+            data_list.append((_utc(stamp, context, rel, 'mediaFiles[].timestampUTC'),
+                              _folder(root), '', '', 'Yes', '', '', rel))
         rows = listed + [(name, None) for name in sorted((set(named) | on_disk) - listed_names)]
+        shared = set()
         for name, stamp in rows:
             disk_paths = [p for p in index.get((root, name), []) if _split(p)[1] == 'chat_report']
             from_json = name in listed_names or name in named
+            if len(disk_paths) > 1:
+                shared.add(name)
+            if not from_json and len(disk_paths) > 1:
+                for disk_path in disk_paths:
+                    sources.append(str(disk_path))
+                    data_list.append(('', _folder(root), check_in_media(disk_path, name) or '', name,
+                                      'No' if know_listed else '', 'Yes', 0 if all_read else '',
+                                      context.get_relative_path(disk_path)))
+                continue
             if not from_json and disk_paths:
                 sources.append(str(disk_paths[0]))
             data_list.append((_utc(stamp, context, rel, 'mediaFiles[].timestampUTC'),
@@ -1034,6 +1060,11 @@ def grindrChatMedia(context):
                               named.get(name, 0) if all_read or name in named else '',
                               rel if from_json or not disk_paths
                               else context.get_relative_path(disk_paths[0])))
+        if shared:
+            logfunc(f'{rel or _folder(root)}: {len(shared)} chat media file name'
+                    f'{" is" if len(shared) == 1 else "s are"} held by more than one file in the '
+                    f'folder; a name the JSON uses is not linked to either, and files named '
+                    f'nowhere are listed one row each')
     data_headers = (('Media File Timestamp', 'datetime'), 'Return Folder', ('Media', 'media'),
                     'File Name', 'In mediaFiles', 'On Disk', 'Messages Naming It', 'Source File')
     return data_headers, data_list, '\n'.join(sources)

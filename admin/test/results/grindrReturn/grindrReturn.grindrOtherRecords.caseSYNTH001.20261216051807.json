@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrOtherRecords.caseSYNTH001.zip",
-    "start_time": "2026-12-16T04:30:14.652903+00:00",
-    "end_time": "2026-12-16T04:30:14.687692+00:00",
-    "run_time_seconds": 0.0025649070739746094,
+    "start_time": "2026-12-16T05:18:07.873720+00:00",
+    "end_time": "2026-12-16T05:18:07.925828+00:00",
+    "run_time_seconds": 0.006524324417114258,
     "last_commit": {
-      "hash": "0d8f50625f8186ebc6d81bd88d8567483d8d7efc",
+      "hash": "ab71b46b481aba85343831b405e378f823f0fec6",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T21:27:55-07:00",
-      "message": "grindrReturn: match media on the evidence file name; read JSON with a byte order mark"
+      "date": "2026-12-15T21:30:30-07:00",
+      "message": "grindrReturn: only the report JSON is left out of media; null list keys are not parsed"
     }
   },
   "headers": [
