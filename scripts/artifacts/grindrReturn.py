@@ -510,7 +510,7 @@ _KNOWN_BODY_KEYS = {'text', 'reply', 'file', 'albumName', 'lat', 'lon'}
 # (report, top-level key) -> the artifact that reports it. Anything else that is a list goes
 # to Other Records; anything else at all is listed in the inventory as not parsed.
 _PARSED_BY = {
-    ('chat_report', 'conversations'): 'Messages, Conversations, Sender Names',
+    ('chat_report', 'conversations'): 'Messages, Conversations, Sender Names, Chat Media',
     ('chat_report', 'mediaFiles'): 'Chat Media',
     ('chat_report', 'prefsPhrases'): 'Saved Phrases',
     ('location_report', 'locations'): 'Locations',
