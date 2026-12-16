@@ -128,6 +128,29 @@ class GrindrSenderLabelTest(unittest.TestCase):
         self.assertEqual(len(set(keys)), len(values), keys)
 
 
+class GrindrStoredValueTest(unittest.TestCase):
+    '''Stored lists and field paths must stay readable one way only.'''
+
+    def test_lists_that_would_join_alike_stay_apart(self):
+        values = [['A', 'B'], ['A, B'], ['A,B'], [1, 2], ['1', '2'], [True], ['true'], [' A'], ['']]
+        shown = [gr._stored(v) for v in values]  # pylint: disable=protected-access
+        self.assertEqual(len(set(shown)), len(values), shown)
+        self.assertEqual(shown[0], 'A, B')
+        self.assertEqual(shown[5], '[true]')
+
+    def test_keys_with_dots_or_brackets_do_not_read_like_paths(self):
+        rows = []
+        gr._flatten({'custom.name': 'A', 'custom': {'name': 'B'}, 'x[1]': 'C', 'x': ['D', {'y': 'E'}]},  # pylint: disable=protected-access
+                    '', rows)
+        fields = [field for field, _ in rows]
+        self.assertEqual(len(set(fields)), len(fields), fields)
+        self.assertIn('custom.name', fields)
+        self.assertIn('["custom.name"]', fields)
+
+    def test_deeply_nested_text_sender_does_not_stop_the_artifact(self):
+        self.assertEqual(gr._sender('[' * 100000), '[' * 100000)  # pylint: disable=protected-access
+
+
 class GrindrTimeTest(unittest.TestCase):
     '''Times that are present but not read are logged once per file and field per run.'''
 

@@ -277,8 +277,11 @@ __artifacts_v2__ = {
         "category": "Grindr",
         "notes": "Field is the JSON path below the section, with list positions in brackets "
                  "counted from 1. Values are reported exactly as stored, dates and enum names "
-                 "included; a list of plain values is joined with ', ' and an empty list or "
-                 "object is reported as []/{} so it is visible. lastTestedDateUTC can "
+                 "included; a list of plain text items is joined with ', ', any other list "
+                 "(numbers, true/false, or text holding a comma) is shown as JSON so its items "
+                 "stay apart, and an empty list or "
+                 "object is reported as []/{} so it is visible. A key that is empty or holds a "
+                 "dot or a bracket is written in Field as [\"key\"], so it cannot read like a path. lastTestedDateUTC can "
                  "hold a '+' sign and a five-digit year (ISO 8601 expanded year) and is not "
                  "converted. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
@@ -379,7 +382,10 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Grindr",
         "notes": "Field is the JSON path below brazeData, with list positions in brackets "
-                 "counted from 1. Values are reported exactly as stored. Braze is a third-party "
+                 "counted from 1; a key that is empty or holds a dot or a bracket is written as "
+                 "[\"key\"], so it cannot read like a path. Values are reported exactly as "
+                 "stored; a list of plain text items is joined with ', ' and any other list is "
+                 "shown as JSON. Braze is a third-party "
                  "customer engagement service; the return does not say how these values were "
                  "collected. lastCoordinate and previousLastCoordinate are reported as the "
                  "stored list; the order of the values in it is not documented in the return. "
@@ -757,26 +763,33 @@ def _utc(value, context, rel, field):
 
 def _stored(value):
     '''A value as stored, for a text column: None is blank, booleans and numbers as written
-    in JSON, lists of plain values joined, anything else as JSON.'''
+    in JSON, a list of plain text items joined with commas, anything else as JSON. A list is
+    joined only when the joined text can be read back one way: every item is non-empty text
+    with no comma and no space at either end. Any other list is shown as JSON.'''
     if value is None:
         return ''
     if isinstance(value, bool):
         return 'true' if value else 'false'
     if isinstance(value, (int, float, str)):
         return value
-    if isinstance(value, list) and all(isinstance(v, (str, int, float)) for v in value):
-        return ', '.join(str(v) for v in value) if value else '[]'
+    if isinstance(value, list) and all(
+            isinstance(v, str) and v and ',' not in v and v == v.strip() for v in value):
+        return ', '.join(value) if value else '[]'
     return json.dumps(value, ensure_ascii=False)
 
 
 def _flatten(value, path, rows):
     '''Appends (path, value as stored) for every plain value below value, keeping empty lists
-    and objects as visible [] / {} rows. List positions are counted from 1.'''
+    and objects as visible [] / {} rows. List positions are counted from 1. A key that is
+    empty or holds a dot or a bracket is written as ["key"], so it cannot read like a path.'''
     if isinstance(value, dict):
         if not value:
             rows.append((path, '{}'))
         for key, sub in value.items():
-            _flatten(sub, f'{path}.{key}' if path else key, rows)
+            if not key or re.search(r'[.\[\]]', key):
+                _flatten(sub, f'{path}[{json.dumps(key, ensure_ascii=False)}]', rows)
+            else:
+                _flatten(sub, f'{path}.{key}' if path else key, rows)
     elif isinstance(value, list) and any(isinstance(v, (dict, list)) for v in value):
         for pos, sub in enumerate(value, 1):
             _flatten(sub, f'{path}[{pos}]', rows)
@@ -801,7 +814,7 @@ def _sender_key(value):
 def _reads_as_json(text):
     try:
         json.loads(text)
-    except ValueError:
+    except (ValueError, RecursionError):
         return False
     return True
 

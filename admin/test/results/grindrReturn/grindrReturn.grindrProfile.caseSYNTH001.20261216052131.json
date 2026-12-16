@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrProfile.caseSYNTH001.zip",
-    "start_time": "2026-12-16T05:18:07.772474+00:00",
-    "end_time": "2026-12-16T05:18:07.803659+00:00",
-    "run_time_seconds": 0.001373291015625,
+    "start_time": "2026-12-16T05:21:31.899028+00:00",
+    "end_time": "2026-12-16T05:21:31.934893+00:00",
+    "run_time_seconds": 0.0020599365234375,
     "last_commit": {
-      "hash": "ab71b46b481aba85343831b405e378f823f0fec6",
+      "hash": "4fd5bc48ed9a2d12fd9ddfc189a98405e4c4ffad",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T21:30:30-07:00",
-      "message": "grindrReturn: only the report JSON is left out of media; null list keys are not parsed"
+      "date": "2026-12-15T22:18:19-07:00",
+      "message": "grindrReturn: nameless mediaFiles entries, same-named files, message coordinates in KML"
     }
   },
   "headers": [
