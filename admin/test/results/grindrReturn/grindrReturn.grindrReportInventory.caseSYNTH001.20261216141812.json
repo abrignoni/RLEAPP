@@ -37,7 +37,7 @@
       "conversations",
       "list",
       1,
-      "Messages, Conversations, Sender Names",
+      "Messages, Conversations, Sender Names, Chat Media",
       "a/100000003/chat_report/chat_report.json"
     ],
     [
@@ -73,7 +73,7 @@
       "conversations",
       "list",
       1,
-      "Messages, Conversations, Sender Names",
+      "Messages, Conversations, Sender Names, Chat Media",
       "b/100000003/chat_report/chat_report.json"
     ],
     [
@@ -181,7 +181,7 @@
       "conversations",
       "list",
       3,
-      "Messages, Conversations, Sender Names",
+      "Messages, Conversations, Sender Names, Chat Media",
       "returns/100000001/chat_report/chat_report.json"
     ],
     [
@@ -424,7 +424,7 @@
       "conversations",
       "list",
       0,
-      "Messages, Conversations, Sender Names",
+      "Messages, Conversations, Sender Names, Chat Media",
       "returns/100000002/chat_report/chat_report.json"
     ],
     [
@@ -514,7 +514,7 @@
       "conversations",
       "list",
       4,
-      "Messages, Conversations, Sender Names",
+      "Messages, Conversations, Sender Names, Chat Media",
       "returns/100000004/chat_report/chat_report.json"
     ],
     [
