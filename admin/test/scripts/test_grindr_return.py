@@ -66,3 +66,48 @@ class GrindrLabelTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class GrindrSenderLabelTest(unittest.TestCase):
+    '''A null sender, an empty sender and display names that read like the placeholders must
+    all get different labels.'''
+
+    def test_placeholder_names_never_collide(self):
+        values = [None, '', '(null)', '(empty)', '"(null)"', '""(null)""', '"(empty)"', 'SYNTH']
+        labels = [gr._sender(v) for v in values]  # pylint: disable=protected-access
+        self.assertEqual(len(set(labels)), len(values), labels)
+        self.assertEqual(labels[:3], ['(null)', '(empty)', '"(null)"'])
+        self.assertEqual(labels[-1], 'SYNTH')
+
+
+class GrindrTimeTest(unittest.TestCase):
+    '''Times that are present but not read are logged once per file and field per run.'''
+
+    def setUp(self):
+        self.logged = []
+        self.saved = gr.logfunc
+        gr.logfunc = self.logged.append
+        self.context = types.SimpleNamespace(get_report_folder=lambda: 'C:/out/report-1')
+
+    def tearDown(self):
+        gr.logfunc = self.saved
+
+    def utc(self, value, field='messages[].time'):
+        return gr._utc(value, self.context, 'r/chat_report.json', field)  # pylint: disable=protected-access
+
+    def test_valid_time_is_read_and_not_logged(self):
+        self.assertEqual(self.utc('2026-01-02T03:04:05.000Z').isoformat(), '2026-01-02T03:04:05+00:00')
+        self.assertEqual(self.utc(None), '')
+        self.assertEqual(self.utc(''), '')
+        self.assertEqual(self.logged, [])
+
+    def test_other_format_and_impossible_date_are_logged_once_per_field(self):
+        self.assertEqual(self.utc('2026/01/02 03:04:05'), '')
+        self.assertEqual(self.utc(1767322800), '')
+        self.assertEqual(self.utc('2026-02-30T00:00:00Z', 'locations[].timestampUTC'), '')
+        self.assertEqual(len(self.logged), 2, self.logged)
+        self.assertIn("'2026/01/02 03:04:05'", self.logged[0])
+        self.assertIn('locations[].timestampUTC', self.logged[1])
+        self.context.get_report_folder = lambda: 'C:/out/report-2'
+        self.utc('2026/01/02 03:04:05')
+        self.assertEqual(len(self.logged), 3, 'a new run logs again')

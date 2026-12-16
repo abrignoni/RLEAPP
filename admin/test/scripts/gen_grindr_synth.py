@@ -9,8 +9,8 @@ coordinates in open ocean) and the media files are plain colour squares or stub 
 
 Covered:
 
-  - a full return (100000001) with every section: chat messages of each type seen in real
-    returns (Text, Image, Album, AlbumContentReply, AlbumContentReaction, ProfilePhotoReply,
+  - a full return (100000001) with every section: chat messages of each type the module
+    knows (Text, Image, Album, AlbumContentReply, AlbumContentReaction, ProfilePhotoReply,
     Location, ExpiringImage, Video with isLooping/maxViews, Giphy, Audio, Gaymoji), a record
     with no type, a null body, null retracted, a null sender and a reaction, an empty sender,
     a conversation holding three sender values, a body key the module does not know, a muted
@@ -20,7 +20,7 @@ Covered:
     the four block and favourite lists, notes, the profile with a five-digit-year test date,
     profile photos, albums with images and a video, subscriptions and transactions, Right Now
     posts with and without media, Braze data, admin comments, and entries in lists whose
-    layout real returns have never shown (http_report, moderation flags, consumables, Right
+    layout is not known (http_report, moderation flags, consumables, Right
     Now requests, an unknown top-level key)
   - a minimal return (100000002): null brazeData, every list empty, no login_report folder
   - two returns in folders of the same name (a/100000003, b/100000003) with different
@@ -31,7 +31,13 @@ Covered:
   - a malformed return (100000004): publicProfile with no displayName, a time on a date that
     does not exist, a conversation entry and a message entry that are not JSON objects, a body
     that is a plain string, a body carrying both text and reply, a sender whose display name is
-    literally "(null)" beside a null sender, and a location entry that is not an object
+    literally "(null)" and one literally '"(null)"' beside a null sender, a location entry that
+    is not an object, a location time in another format, and file names that are not text in
+    mediaFiles, a message body, a profile photo, an album image and a Right Now media item
+  - a return (100000005) whose chat_report.json is not valid JSON but whose chat_report folder
+    holds a media file: the file must still be listed by Chat Media
+  - a third decoy whose law_enforcement_profile_report.json is not valid JSON: logged, adds
+    nothing
 
 The output folder must not exist, be empty, or be one this script made before (it holds the
 marker file .gen_grindr_synth); anything else is refused rather than deleted.
@@ -298,13 +304,35 @@ def malformed_return(root):
                 _msg("2026-06-01T10:03:00.000Z", "SYNTH Odd", "Text", "plain string body"),
                 _msg("2026-06-01T10:04:00.000Z", "SYNTH Odd", "AlbumContentReply",
                      {"albumName": "synth", "text": "synthetic text", "reply": "synthetic reply"}),
+                _msg("2026-06-01T10:05:00.000Z", '"(null)"', "Text", {"text": "synthetic quoted null name"}),
+                _msg("2026-06-01T10:06:00.000Z", "SYNTH Odd", "Image", {"file": ["synthlist.jpg"]}),
             ]},
         ],
-        "mediaFiles": [], "prefsPhrases": []})
+        "mediaFiles": [{"file": 7, "timestampUTC": "2026-06-01T00:00:00.000Z"}], "prefsPhrases": []})
     _write(root, "location_report", {"locations": [
         "not a location object",
         {"location": {"lat": -42.0, "lon": -132.0, "city": "Synth Odd", "state": "ZZ", "country": "ZZZ"},
-         "timestampUTC": "2026-06-01T00:00:00.000Z"}]})
+         "timestampUTC": "2026-06-01T00:00:00.000Z"},
+        {"location": {"lat": -42.5, "lon": -132.5, "city": "Synth Odd", "state": "ZZ", "country": "ZZZ"},
+         "timestampUTC": "2026/06/01 01:00:00"}]})
+    _write(root, "media_report", {"profilePhotos": [{"file": {"synth": 1}, "position": 1}]})
+    _write(root, "albums_report", {"albums": [{"albumImages": [
+        {"filename": ["synthalbum.jpg"], "timestampUTC": "2026-06-01T00:00:00.000Z"}], "albumVideos": []}]})
+    _write(root, "right_now_report", {"posts": [
+        {"posted": "2026-06-01T00:00:00.000Z", "media": [{"mediaName": 5}]}], "requests": []})
+
+
+def unreadable_chat_return(root):
+    _write(root, "law_enforcement_profile_report", {"publicProfile": {"displayName": "SYNTH Unread"}})
+    _write(root, "chat_report", None, {"chat_report.json": b'{"conversations": [', "synthorphan.jpg": _jpeg((9, 200, 9))})
+
+
+def decoy_unreadable_marker(root):
+    _write(root, "law_enforcement_profile_report", None,
+           {"law_enforcement_profile_report.json": b'{"publicProfile": '})
+    _write(root, "chat_report", {"conversations": [{"isMuted": False, "messages": [
+        _msg("2026-05-03T00:00:00.000Z", "SYNTH Decoy Three", "Text", {"text": "decoy three"})]}],
+        "mediaFiles": [], "prefsPhrases": []})
 
 
 def decoy_bad_marker(root):
@@ -343,6 +371,8 @@ def main():
     malformed_return(os.path.join(BASE, "returns", "100000004"))
     decoy(os.path.join(BASE, "decoy", "other_provider"))
     decoy_bad_marker(os.path.join(BASE, "decoy", "bad_marker"))
+    unreadable_chat_return(os.path.join(BASE, "returns", "100000005"))
+    decoy_unreadable_marker(os.path.join(BASE, "decoy", "unreadable_marker"))
     print(f"Synthetic Grindr returns written to {BASE}")
 
 

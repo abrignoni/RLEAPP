@@ -5,20 +5,20 @@
     "function_name": "grindrChatMedia",
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
-    "number_of_rows": 13,
-    "total_data_size_bytes": 1392,
-    "media_checkins": 11,
+    "number_of_rows": 14,
+    "total_data_size_bytes": 1496,
+    "media_checkins": 12,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrChatMedia.caseSYNTH001.zip",
-    "start_time": "2026-12-15T20:06:17.546238+00:00",
-    "end_time": "2026-12-15T20:06:17.581481+00:00",
-    "run_time_seconds": 0.002237081527709961,
+    "start_time": "2026-12-16T00:30:05.117804+00:00",
+    "end_time": "2026-12-16T00:30:05.158592+00:00",
+    "run_time_seconds": 0.0031766891479492188,
     "last_commit": {
-      "hash": "e205c28f9db07edded5f0b534c3c43bd4a576c80",
+      "hash": "830200aebf42d50d54c8583241baea8ceb9c26aa",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T11:48:39-07:00",
-      "message": "grindrReturn: parse Grindr law enforcement returns (JSON layout)"
+      "date": "2026-12-15T17:26:36-07:00",
+      "message": "grindrReturn: log what is left out; notes state shapes, not observations"
     }
   },
   "headers": [
@@ -161,6 +161,16 @@
       "Yes",
       0,
       "returns/100000001/chat_report/synthorphan0001.jpg"
+    ],
+    [
+      "",
+      "100000005",
+      "mock_hash_for_synthorphan.jpg",
+      "synthorphan.jpg",
+      "No",
+      "Yes",
+      0,
+      "returns/100000005/chat_report/synthorphan.jpg"
     ]
   ]
 }

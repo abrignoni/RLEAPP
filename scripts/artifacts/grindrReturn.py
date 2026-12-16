@@ -24,28 +24,32 @@ __artifacts_v2__ = {
                  "conversation's position in the file (1 = first), not an id from the provider. "
                  "Sender (display name) is reported as stored; a display name is not unique "
                  "and can change. A sender stored as null is shown as (null) and an empty "
-                 "sender as (empty); the two are kept apart. In the tested returns null was the "
-                 "second most common sender value, in conversations that also held the profile "
-                 "name, a named counterparty, both or neither; the return does not say whose "
-                 "messages these are. Sender = Profile Display Name compares the sender with "
+                 "sender as (empty); the two are kept apart, and a display name that reads like "
+                 "either, such as (null), is shown inside one more pair of double quotes. A null "
+                 "sender can appear in a conversation that also holds the profile name, another "
+                 "name, both or neither; the return does not say whose messages these are. "
+                 "Sender = Profile Display Name compares the sender with "
                  "publicProfile.displayName in the same return's "
-                 "law_enforcement_profile_report.json, as it stands in that file; it is blank "
+                 "law_enforcement_profile_report.json, as it stands in that file, and that file "
+                 "is listed as a source; it is blank "
                  "when that file is absent. It is not a direction, and the Sender Names "
                  "artifact lists every sender value with its conversation and message counts. "
                  "The return records no direction, so the conversation view does not place "
                  "messages on a sent or received side. "
                  "Type is reported as stored. Text is body.text, or body.reply on records that "
                  "carry a reply and no text; a record carrying both has its reply in Other Body "
-                 "Fields. A body that is not a JSON object is reported there as body=<value>. In the tested returns, records with no type also had a null "
-                 "sender, body and retracted and carried a reaction; they are reported as stored "
-                 "with those columns blank. Media is the file named in "
+                 "Fields. A body that is not a JSON object is reported there as body=<value>, and a "
+                 "body.file that is not text as file=<value>. A record can have no type, sender, "
+                 "body or retracted and carry only a reaction; it is reported as stored with "
+                 "those columns blank. Media is the file named in "
                  "body.file, looked up by exact name in the same return's chat_report folder; "
                  "Media File keeps the name when no such file exists. Album Name is the name "
                  "printed in the message; albums_report.json carries no album name, so the "
                  "message is not linked to an album there. Body fields not listed above are "
                  "reported as name=value in Other Body Fields and logged by name. Time is the "
-                 "ISO 8601 value with a Z suffix, read as UTC; a value that is not a valid date is "
-                 "left blank and logged. A conversation or message entry that is not a JSON "
+                 "ISO 8601 value with a Z suffix, read as UTC; a value present in another form, "
+                 "or not a valid date, is left blank and logged (the first such value per file "
+                 "and field, in every Grindr artifact that reads times). A conversation or message entry that is not a JSON "
                  "object is logged and left out, and conversation positions still count it. "
                  "Retracted is reported as stored. "
                  "Mute state is per conversation and is in the Conversations artifact. "
@@ -83,7 +87,8 @@ __artifacts_v2__ = {
                  "same key the Messages artifact uses; the return carries no conversation or "
                  "counterparty id. Senders lists the distinct sender display names in the "
                  "conversation, in first-seen order, one per line; a null sender is listed as "
-                 "(null) and an empty one as (empty). Muted is isMuted as stored. "
+                 "(null) and an empty one as (empty), and a name that reads like either is quoted "
+                 "as in Messages. Muted is isMuted as stored. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/chat_report/chat_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
         "output_types": "standard",
@@ -104,8 +109,10 @@ __artifacts_v2__ = {
                  "it stands in that file; two profiles can share a name and a profile can change "
                  "its name, so the comparison does not establish who sent a message. A null "
                  "sender is listed as (null) and an empty one as (empty); they are separate rows. "
-                 "Rows are counted by the stored value and its type, so a display name that is "
-                 "literally (null) or (empty) has its own row even though it reads the same. "
+                 "Rows are counted by the stored value and its type. A display name that reads "
+                 "like a placeholder, such as (null), is shown inside one more pair of double "
+                 "quotes, as in Messages and Conversations. The profile report used for the "
+                 "comparison is listed as a source. "
                  "Rows are ordered by conversation count, then message count. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/chat_report/chat_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
@@ -126,13 +133,15 @@ __artifacts_v2__ = {
                  "does not say what event it records. In mediaFiles and On Disk say whether the "
                  "name appears in mediaFiles and whether a file of that name is in the folder. "
                  "One row per mediaFiles entry, then one row for each name found only on disk or "
-                 "only in a message. A name listed twice in mediaFiles gets two rows; a tested "
-                 "return listed a name twice with two different timestamps. Messages Naming It "
+                 "only in a message. A name listed twice in mediaFiles gets two rows; the same name can be listed "
+                 "twice with different timestamps. Messages Naming It "
                  "counts the messages whose body.file is that name; one file can be named by "
                  "several messages. Source File is chat_report.json for a name the JSON lists or a "
                  "message names, and the media file itself for a file found only on disk. "
-                 "In the tested returns every name in mediaFiles was on disk, "
-                 "and some names used by messages were not listed in mediaFiles. "
+                 "A name used by a message need not be listed in mediaFiles. A file name in "
+                 "mediaFiles or a message body that is not text is logged and not listed. When "
+                 "chat_report.json is missing or cannot be read, the chat media files on disk "
+                 "are still listed, each with its own path as Source File. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/chat_report/*', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
         "output_types": "standard",
@@ -242,8 +251,9 @@ __artifacts_v2__ = {
         "notes": "Field is the JSON path below the section, with list positions in brackets "
                  "counted from 1. Values are reported exactly as stored, dates and enum names "
                  "included; a list of plain values is joined with ', ' and an empty list or "
-                 "object is reported as []/{} so it is visible. lastTestedDateUTC held a "
-                 "'+' sign and a five-digit year in the tested returns and is not converted. "
+                 "object is reported as []/{} so it is visible. lastTestedDateUTC can "
+                 "hold a '+' sign and a five-digit year (ISO 8601 expanded year) and is not "
+                 "converted. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
         "output_types": "standard",
@@ -259,8 +269,8 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Grindr",
         "notes": "Media is the file named in file, looked up by exact name in the same return. "
-                 "Position, Has Face and Timestamp are reported as stored; timestampUTC was "
-                 "null on every profile photo of the tested returns, so it is kept as text. "
+                 "Position, Has Face and Timestamp are reported as stored; timestampUTC can be "
+                 "null, and its stored form is not documented, so it is kept as text. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/media_report/*', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
         "output_types": "standard",
@@ -296,9 +306,9 @@ __artifacts_v2__ = {
         "category": "Grindr",
         "notes": "Record is the list the row came from. Time is createdTimeUTC for a "
                  "subscription and timeUTC for a transaction, read as UTC. Product, Type and "
-                 "Purchase Platform are reported as stored. The consumable lists of the same "
-                 "file were empty on the tested returns, so their layout is unknown; any entries "
-                 "in them are reported in the Other Records artifact. "
+                 "Purchase Platform are reported as stored. The layout of the consumable "
+                 "lists of the same file is not known, so any entries in them are reported in "
+                 "the Other Records artifact. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/purchase_report/purchase_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
         "output_types": "standard",
@@ -319,8 +329,8 @@ __artifacts_v2__ = {
                  "Source and the media moderation fields are reported as stored. Media is "
                  "mediaName looked up by exact name in the same return's right_now_report "
                  "folder. "
-                 "posts[].texts, posts[].shareFields and the requests list were empty on the "
-                 "tested returns, so their layout is unknown: Texts and Share Fields are the "
+                 "The layout of posts[].texts, posts[].shareFields and the requests list is not "
+                 "known: Texts and Share Fields are the "
                  "stored JSON, and request entries are reported in the Other Records artifact. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/right_now_report/*', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
@@ -342,7 +352,7 @@ __artifacts_v2__ = {
                  "customer engagement service; the return does not say how these values were "
                  "collected. lastCoordinate and previousLastCoordinate are reported as the "
                  "stored list; the order of the values in it is not documented in the return. "
-                 "A null brazeData (seen in a tested return) is reported as a single row. "
+                 "brazeData can be null; a null brazeData is reported as a single row. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
         "output_types": "standard",
@@ -376,9 +386,8 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-15",
         "requirements": "none",
         "category": "Grindr",
-        "notes": "These lists were empty in both tested returns, so their layout is unknown and "
-                 "nothing here is interpreted: Record is the entry exactly as stored, serialised "
-                 "as JSON. This artifact has not been exercised with real entries. An empty "
+        "notes": "The layout of these lists is not known, so nothing here is interpreted: "
+                 "Record is the entry exactly as stored, serialised as JSON. An empty "
                  "artifact does not mean the account had no such records; the Report Inventory "
                  "artifact shows each list and its count. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
@@ -403,8 +412,11 @@ __artifacts_v2__ = {
                  "of the same name are read, and only in a folder that also holds "
                  "law_enforcement_profile_report/law_enforcement_profile_report.json holding a "
                  "publicProfile key or braze_report/braze_report.json holding a brazeData key "
-                 "(null allowed); that test applies to every Grindr artifact. In every artifact, "
-                 "list entries that are not JSON objects are logged and left out. "
+                 "(null allowed); that test applies to every Grindr artifact, and a folder "
+                 "left out because its marker file cannot be read or lacks the key is logged. "
+                 "In every artifact, "
+                 "list entries that are not JSON objects are logged and left out, and a file "
+                 "name that is not text is shown as JSON and not looked up as media. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/*_report/*_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
         "output_types": "standard",
@@ -519,12 +531,27 @@ def _folder(root):
     return _LABELS.get(root) or root.rsplit('/', 1)[-1]
 
 
+_LOGGED = {'run': None, 'keys': set()}
+
+
+def _log_once(context, key, message):
+    '''Logs a message once per run, however many artifacts meet the same problem.'''
+    run = context.get_report_folder()
+    if _LOGGED['run'] != run:
+        _LOGGED['run'] = run
+        _LOGGED['keys'] = set()
+    if key not in _LOGGED['keys']:
+        _LOGGED['keys'].add(key)
+        logfunc(message)
+
+
 def _roots(context):
     '''The return roots: folders holding a law_enforcement_profile_report JSON object with a
     publicProfile key, or a braze_report JSON object with a brazeData key (null allowed).
     Other *_report folders are not read, so a folder of another provider's data laid out the
     same way adds nothing.'''
     roots = set()
+    rejected = {}
     for file_found in context.get_files_found():
         split = _split(file_found)
         if (split and split[1] in _MARKERS and split[2] == f'{split[1]}.json'
@@ -532,6 +559,17 @@ def _roots(context):
             data = _load(context, str(file_found), quiet=True)
             if isinstance(data, dict) and _MARKERS[split[1]] in data:
                 roots.add(split[0])
+            elif data is None:
+                rejected.setdefault(split[0], []).append((str(file_found), 'not read as JSON'))
+            else:
+                rejected.setdefault(split[0], []).append(
+                    (str(file_found), f'has no {_MARKERS[split[1]]} key'))
+    for root, problems in rejected.items():
+        if root not in roots:
+            for path, problem in problems:
+                rel = context.get_relative_path(path)
+                _log_once(context, ('marker', path),
+                          f'{rel}: {problem}; the folder holding it is not read as a Grindr return')
     _set_labels(context, roots)
     return roots
 
@@ -593,8 +631,9 @@ def _media_index(context):
 
 def _media(index, root, name, report=None):
     '''Checks in the one file of that name in the return (in the given report folder when
-    one is named). Returns '' when there is none or more than one.'''
-    if not name:
+    one is named). Returns '' when there is none or more than one, or when the name is not
+    text (the stored value is still shown in the file name column).'''
+    if not isinstance(name, str) or not name:
         return ''
     paths = index.get((root, name), [])
     if report:
@@ -605,14 +644,15 @@ def _media(index, root, name, report=None):
 
 
 def _profile_names(context):
-    '''Maps return root to publicProfile.displayName from that return's profile report.'''
+    '''Maps return root to (publicProfile.displayName, path of the profile report it came
+    from), for returns whose profile report holds a non-empty display name.'''
     names = {}
     for root, path in _report_json(context, 'law_enforcement_profile_report'):
         data = _load(context, path)
         if isinstance(data, dict) and isinstance(data.get('publicProfile'), dict):
             name = data['publicProfile'].get('displayName')
             if isinstance(name, str) and name:
-                names[root] = name
+                names[root] = (name, path)
     return names
 
 
@@ -620,13 +660,19 @@ def _profile_names(context):
 # Values
 # ---------------------------------------------------------------------------
 
-def _utc(value):
-    '''An aware UTC datetime for an ISO 8601 value ending in Z, else ''.'''
+def _utc(value, context, rel, field):
+    '''An aware UTC datetime for an ISO 8601 value ending in Z, else ''. A value that is
+    present but not such a time, or not a real date, is logged once per file and field.'''
+    if value is None or value == '':
+        return ''
     if isinstance(value, str) and _ISO_Z.match(value):
         try:
             return datetime.fromisoformat(value[:-1]).replace(tzinfo=timezone.utc)
         except ValueError:
-            logfunc(f'Grindr return: time value {value!r} is not a valid date; left blank')
+            pass
+    _log_once(context, ('time', rel, field),
+              f'{rel}: {field} value {value!r} is not an ISO 8601 UTC time ending in Z, or not '
+              f'a valid date; left blank (logged for the first such value in this field only)')
     return ''
 
 
@@ -659,13 +705,28 @@ def _flatten(value, path, rows):
         rows.append((path, _stored(value)))
 
 
+_PLACEHOLDER = re.compile(r'^"*\((?:null|empty)\)"*$')
+
+
 def _sender(value):
-    '''A sender as stored, with null and the empty string kept apart.'''
+    '''A sender as stored, with null and the empty string kept apart. A name that reads like
+    one of the placeholders, such as a display name of (null), is shown inside one more pair
+    of double quotes, so it never looks like a null or empty sender.'''
     if value is None:
         return '(null)'
     if value == '':
         return '(empty)'
+    if isinstance(value, str) and _PLACEHOLDER.match(value):
+        return f'"{value}"'
     return _stored(value)
+
+
+def _name(value):
+    '''A file name as stored: text as is, None blank, anything else as JSON so a list or
+    object never reads like a plain name.'''
+    if value is None:
+        return ''
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
 
 
 def _num(value):
@@ -688,7 +749,9 @@ def grindrMessages(context):
             continue
         sources.append(path)
         rel = context.get_relative_path(path)
-        own = names.get(root)
+        own = names[root][0] if root in names else None
+        if root in names:
+            sources.append(names[root][1])
         unknown = set()
         for conv_pos, conv in _indexed(rel, data.get('conversations'), 'conversations'):
             conv_key = f'{_folder(root)} #{conv_pos}'
@@ -696,7 +759,7 @@ def grindrMessages(context):
                 raw_body = msg.get('body')
                 body = raw_body if isinstance(raw_body, dict) else {}
                 sender = msg.get('sender')
-                if root in names:
+                if own is not None:
                     same = 'Yes' if sender == own else 'No'
                 else:
                     same = ''
@@ -707,11 +770,14 @@ def grindrMessages(context):
                     unknown.add('body (not a JSON object)')
                     other.append(f'body={_stored(raw_body)}')
                 for key, value in body.items():
-                    if key not in _KNOWN_BODY_KEYS or (key == 'reply' and body.get('text') is not None):
+                    if (key not in _KNOWN_BODY_KEYS
+                            or (key == 'reply' and body.get('text') is not None)
+                            or (key == 'file' and value is not None and not isinstance(value, str))):
                         unknown.add(key)
-                        other.append(f'{key}={_stored(value)}')
+                        other.append(f'{key}={json.dumps(value, ensure_ascii=False) if key == "file" else _stored(value)}')
                 data_list.append((
-                    _utc(msg.get('time')), _sender(sender), conv_key, _stored(text),
+                    _utc(msg.get('time'), context, rel, 'messages[].time'), _sender(sender),
+                    conv_key, _stored(text),
                     _media(index, root, file_name, 'chat_report'), same, _folder(root),
                     _stored(msg.get('type')), _stored(body.get('albumName')), file_name,
                     _num(body.get('lat')), _num(body.get('lon')), '\n'.join(other),
@@ -740,7 +806,8 @@ def grindrConversations(context):
         rel = context.get_relative_path(path)
         for conv_pos, conv in _indexed(rel, data.get('conversations'), 'conversations'):
             messages = _records(rel, conv.get('messages'), 'messages')
-            times = [t for t in (_utc(m.get('time')) for m in messages) if t]
+            times = [t for t in (_utc(m.get('time'), context, rel, 'messages[].time')
+                                 for m in messages) if t]
             senders = []
             raw_seen = []
             for msg in messages:
@@ -767,6 +834,8 @@ def grindrSenderNames(context):
         if not isinstance(data, dict):
             continue
         sources.append(path)
+        if root in names:
+            sources.append(names[root][1])
         rel = context.get_relative_path(path)
         stats = {}
         for conv in _records(rel, data.get('conversations'), 'conversations'):
@@ -776,7 +845,7 @@ def grindrSenderNames(context):
                 key = (type(name).__name__, name if isinstance(name, (str, int, float, bool)) or name is None else _stored(name))
                 entry = stats.setdefault(key, {'convs': 0, 'msgs': 0, 'times': [], 'raw': name})
                 entry['msgs'] += 1
-                stamp = _utc(msg.get('time'))
+                stamp = _utc(msg.get('time'), context, rel, 'messages[].time')
                 if stamp:
                     entry['times'].append(stamp)
                 if key not in seen:
@@ -785,7 +854,7 @@ def grindrSenderNames(context):
         for key, entry in sorted(stats.items(), key=lambda kv: (-kv[1]['convs'], -kv[1]['msgs'], str(kv[0]))):
             label = _sender(entry['raw'])
             if root in names:
-                same = 'Yes' if entry['raw'] == names[root] else 'No'
+                same = 'Yes' if entry['raw'] == names[root][0] else 'No'
             else:
                 same = ''
             times = entry['times']
@@ -802,33 +871,54 @@ def grindrChatMedia(context):
     data_list = []
     sources = []
     index = _media_index(context)
-    for root, path in _report_json(context, 'chat_report'):
-        data = _load(context, path)
-        if not isinstance(data, dict):
-            continue
-        sources.append(path)
-        rel = context.get_relative_path(path)
+    reports = dict(_report_json(context, 'chat_report'))
+    media_roots = {r for (r, _), paths in index.items()
+                   if any(_split(p)[1] == 'chat_report' for p in paths)}
+    for root in sorted(set(reports) | media_roots):
+        path = reports.get(root)
+        data = _load(context, path) if path else None
+        rel = context.get_relative_path(path) if isinstance(data, dict) else ''
+        if isinstance(data, dict):
+            sources.append(path)
+        else:
+            data = {}
+            logfunc(f'{_folder(root)}: no readable chat_report.json; chat media files on disk '
+                    f'are listed without mediaFiles or message names')
         listed = []
+        bad_names = 0
         for entry in _records(rel, data.get('mediaFiles'), 'mediaFiles'):
-            if entry.get('file'):
-                listed.append((entry['file'], entry.get('timestampUTC')))
+            name = entry.get('file')
+            if isinstance(name, str) and name:
+                listed.append((name, entry.get('timestampUTC')))
+            elif name not in (None, ''):
+                bad_names += 1
         named = {}
         for conv in _records(rel, data.get('conversations'), 'conversations'):
             for msg in _records(rel, conv.get('messages'), 'messages'):
                 body = msg.get('body')
-                if isinstance(body, dict) and body.get('file'):
-                    named[body['file']] = named.get(body['file'], 0) + 1
+                name = body.get('file') if isinstance(body, dict) else None
+                if isinstance(name, str) and name:
+                    named[name] = named.get(name, 0) + 1
+                elif name not in (None, ''):
+                    bad_names += 1
+        if bad_names:
+            logfunc(f'{rel}: {bad_names} file name{"" if bad_names == 1 else "s"} in mediaFiles '
+                    f'or message bodies {"is" if bad_names == 1 else "are"} not text; not listed '
+                    f'here (Messages reports a message\'s value in Other Body Fields)')
         on_disk = {name for (r, name), paths in index.items()
                    if r == root and any(_split(p)[1] == 'chat_report' for p in paths)}
         listed_names = {name for name, _ in listed}
         rows = listed + [(name, None) for name in sorted((set(named) | on_disk) - listed_names)]
         for name, stamp in rows:
             disk_paths = [p for p in index.get((root, name), []) if _split(p)[1] == 'chat_report']
-            data_list.append((_utc(stamp), _folder(root),
-                              _media(index, root, name, 'chat_report'), name,
+            from_json = name in listed_names or name in named
+            if not from_json and disk_paths and not rel:
+                sources.append(str(disk_paths[0]))
+            data_list.append((_utc(stamp, context, rel, 'mediaFiles[].timestampUTC'),
+                              _folder(root), _media(index, root, name, 'chat_report'), name,
                               'Yes' if name in listed_names else 'No',
                               'Yes' if disk_paths else 'No', named.get(name, 0),
-                              rel if (name in listed_names or name in named) or not disk_paths
+                              rel if from_json or not disk_paths
                               else context.get_relative_path(disk_paths[0])))
     data_headers = (('Media File Timestamp', 'datetime'), 'Return Folder', ('Media', 'media'),
                     'File Name', 'In mediaFiles', 'On Disk', 'Messages Naming It', 'Source File')
@@ -867,7 +957,8 @@ def grindrLocations(context):
         rel = context.get_relative_path(path)
         for rec in _records(rel, data.get('locations'), 'locations'):
             loc = rec.get('location') if isinstance(rec.get('location'), dict) else {}
-            data_list.append((_utc(rec.get('timestampUTC')), _folder(root), _num(loc.get('lat')),
+            data_list.append((_utc(rec.get('timestampUTC'), context, rel, 'locations[].timestampUTC'),
+                              _folder(root), _num(loc.get('lat')),
                               _num(loc.get('lon')), _stored(loc.get('city')),
                               _stored(loc.get('state')), _stored(loc.get('country')), rel))
     data_headers = (('Timestamp', 'datetime'), 'Return Folder', ('Latitude', 'latitude'),
@@ -968,9 +1059,9 @@ def grindrProfilePhotos(context):
         sources.append(path)
         rel = context.get_relative_path(path)
         for rec in _records(rel, data.get('profilePhotos'), 'profilePhotos'):
-            name = rec.get('file') or ''
+            name = rec.get('file')
             data_list.append((_folder(root), _stored(rec.get('position')),
-                              _media(index, root, name, 'media_report'), name,
+                              _media(index, root, name, 'media_report'), _name(name),
                               _stored(rec.get('hasFace')), _stored(rec.get('timestampUTC')), rel))
     data_headers = ('Return Folder', 'Position', ('Media', 'media'), 'File Name',
                     'Has Face (as stored)', 'Timestamp (as stored)', 'Source File')
@@ -991,9 +1082,11 @@ def grindrAlbums(context):
         for album_pos, album in _indexed(rel, data.get('albums'), 'albums'):
             for kind in ('albumImages', 'albumVideos'):
                 for rec in _records(rel, album.get(kind), kind):
-                    name = rec.get('filename') or ''
-                    data_list.append((_utc(rec.get('timestampUTC')), _folder(root), album_pos, kind,
-                                      _media(index, root, name, 'albums_report'), name, rel))
+                    name = rec.get('filename')
+                    data_list.append((_utc(rec.get('timestampUTC'), context, rel,
+                                           f'albums[].{kind}[].timestampUTC'),
+                                      _folder(root), album_pos, kind,
+                                      _media(index, root, name, 'albums_report'), _name(name), rel))
     data_headers = (('Timestamp', 'datetime'), 'Return Folder', 'Album', 'Kind', ('Media', 'media'),
                     'File Name', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
@@ -1010,11 +1103,16 @@ def grindrPurchases(context):
         sources.append(path)
         rel = context.get_relative_path(path)
         for rec in _records(rel, data.get('subscriptions'), 'subscriptions'):
-            data_list.append((_utc(rec.get('createdTimeUTC')), _utc(rec.get('expiresTimeUTC')),
+            data_list.append((_utc(rec.get('createdTimeUTC'), context, rel,
+                                   'subscriptions[].createdTimeUTC'),
+                              _utc(rec.get('expiresTimeUTC'), context, rel,
+                                   'subscriptions[].expiresTimeUTC'),
                               _folder(root), 'subscriptions', _stored(rec.get('product')), '',
                               _stored(rec.get('autoRenewEnabled')), '', rel))
         for rec in _records(rel, data.get('subscriptionTransactions'), 'subscriptionTransactions'):
-            data_list.append((_utc(rec.get('timeUTC')), '', _folder(root), 'subscriptionTransactions',
+            data_list.append((_utc(rec.get('timeUTC'), context, rel,
+                                   'subscriptionTransactions[].timeUTC'),
+                              '', _folder(root), 'subscriptionTransactions',
                               _stored(rec.get('product')), _stored(rec.get('type')), '',
                               _stored(rec.get('purchasePlatform')), rel))
     data_headers = (('Time', 'datetime'), ('Expires', 'datetime'), 'Return Folder', 'Record',
@@ -1034,8 +1132,9 @@ def grindrRightNow(context):
         sources.append(path)
         rel = context.get_relative_path(path)
         for post in _records(rel, data.get('posts'), 'posts'):
-            base = (_utc(post.get('posted')), _utc(post.get('expiration')),
-                    _utc(post.get('createdAt')), _utc(post.get('updatedAt')), _folder(root),
+            base = tuple(_utc(post.get(key), context, rel, f'posts[].{key}')
+                         for key in ('posted', 'expiration', 'createdAt', 'updatedAt')) + (
+                    _folder(root),
                     _stored(post.get('postStatus')), _stored(post.get('hosting')),
                     _stored(post.get('shareLocation')), _stored(post.get('locationRadius')),
                     _num(post.get('lat')), _num(post.get('lon')), _stored(post.get('isDiscreet')),
@@ -1044,8 +1143,8 @@ def grindrRightNow(context):
                     json.dumps(post.get('shareFields'), ensure_ascii=False) if post.get('shareFields') is not None else '')
             media = _records(rel, post.get('media'), 'posts[].media') or [{}]
             for item in media:
-                name = item.get('mediaName') or ''
-                data_list.append(base + (_media(index, root, name, 'right_now_report'), name,
+                name = item.get('mediaName')
+                data_list.append(base + (_media(index, root, name, 'right_now_report'), _name(name),
                                          _stored(item.get('moderationStatus')),
                                          _stored(item.get('automatedModeration')),
                                          _stored(item.get('isNsfw')), _stored(item.get('source')),

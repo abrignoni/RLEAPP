@@ -5,20 +5,20 @@
     "function_name": "grindrSenderNames",
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
-    "number_of_rows": 13,
-    "total_data_size_bytes": 1138,
+    "number_of_rows": 14,
+    "total_data_size_bytes": 1227,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrSenderNames.caseSYNTH001.zip",
-    "start_time": "2026-12-15T20:06:17.488907+00:00",
-    "end_time": "2026-12-15T20:06:17.518223+00:00",
-    "run_time_seconds": 0.002126932144165039,
+    "start_time": "2026-12-16T00:30:05.407981+00:00",
+    "end_time": "2026-12-16T00:30:05.449457+00:00",
+    "run_time_seconds": 0.003086566925048828,
     "last_commit": {
-      "hash": "e205c28f9db07edded5f0b534c3c43bd4a576c80",
+      "hash": "830200aebf42d50d54c8583241baea8ceb9c26aa",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T11:48:39-07:00",
-      "message": "grindrReturn: parse Grindr law enforcement returns (JSON layout)"
+      "date": "2026-12-15T17:26:36-07:00",
+      "message": "grindrReturn: log what is left out; notes state shapes, not observations"
     }
   },
   "headers": [
@@ -134,12 +134,12 @@
     ],
     [
       1780308180,
-      1780308240,
+      1780308360,
       "100000004",
       "SYNTH Odd",
       "",
       1,
-      3,
+      4,
       "returns/100000004/chat_report/chat_report.json"
     ],
     [
@@ -153,10 +153,20 @@
       "returns/100000004/chat_report/chat_report.json"
     ],
     [
+      1780308300,
+      1780308300,
+      "100000004",
+      "\"\"(null)\"\"",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
       1780308120,
       1780308120,
       "100000004",
-      "(null)",
+      "\"(null)\"",
       "",
       1,
       1,
