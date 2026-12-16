@@ -360,6 +360,8 @@ def malformed_return(root):
     _write(root, "admin_comments_report", {"adminComments": {"synth": "an object, not a list"}})
     _write(root, "login_report", {"loginActivity": None})
     _write(root, "synth_empty_report", {})
+    _write(root, "synth_repeat_report", None,
+           {"synth_repeat_report.json": b'{"synthList": ["first"], "synthList": ["second", "third"]}'})
     _write(root, "purchase_report", None, {"purchase_report.json": b'null'})
 
 

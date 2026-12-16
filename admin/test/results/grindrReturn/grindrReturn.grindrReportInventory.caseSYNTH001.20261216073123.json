@@ -5,20 +5,20 @@
     "function_name": "grindrReportInventory",
     "case_number": "caseSYNTH001",
     "number_of_columns": 7,
-    "number_of_rows": 66,
-    "total_data_size_bytes": 7764,
+    "number_of_rows": 68,
+    "total_data_size_bytes": 8037,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrReportInventory.caseSYNTH001.zip",
-    "start_time": "2026-12-16T06:28:19.890763+00:00",
-    "end_time": "2026-12-16T06:28:19.933227+00:00",
-    "run_time_seconds": 0.003810882568359375,
+    "start_time": "2026-12-16T07:31:23.696531+00:00",
+    "end_time": "2026-12-16T07:31:23.751172+00:00",
+    "run_time_seconds": 0.005197763442993164,
     "last_commit": {
-      "hash": "b535088001a83dec86cd255de9d5d30930d3cb39",
+      "hash": "4120b83ac8f6844d3a35dff85f9ddefb8b6298fa",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T23:23:33-07:00",
-      "message": "grindrReturn: coordinates checked for range, null and empty display names kept apart, sources for empty lists"
+      "date": "2026-12-15T23:28:35-07:00",
+      "message": "grindrReturn: partial counts say so; an oversized integer coordinate is not typed"
     }
   },
   "headers": [
@@ -606,6 +606,24 @@
       0,
       "not parsed",
       "returns/100000004/synth_empty_report/synth_empty_report.json"
+    ],
+    [
+      "100000004",
+      "synth_repeat_report",
+      "synthList",
+      "list",
+      2,
+      "Other Records",
+      "returns/100000004/synth_repeat_report/synth_repeat_report.json"
+    ],
+    [
+      "100000004",
+      "synth_repeat_report",
+      "synthList",
+      "repeated key",
+      1,
+      "not parsed (earlier value of a repeated key)",
+      "returns/100000004/synth_repeat_report/synth_repeat_report.json"
     ],
     [
       "100000005",

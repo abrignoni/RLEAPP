@@ -148,10 +148,21 @@ class GrindrStoredValueTest(unittest.TestCase):
         rows = []
         gr._flatten({'custom.name': 'A', 'custom': {'name': 'B'}, 'x[1]': 'C', 'x': ['D', {'y': 'E'}]},  # pylint: disable=protected-access
                     '', rows)
-        fields = [field for field, _ in rows]
+        fields = [row[0] for row in rows]
         self.assertEqual(len(set(fields)), len(fields), fields)
         self.assertIn('custom.name', fields)
         self.assertIn('["custom.name"]', fields)
+
+    def test_flattened_values_carry_their_kind(self):
+        rows = []
+        gr._flatten({'a': '[]', 'b': [], 'c': 'false', 'd': False, 'e': None, 'f': '', 'g': 1, 'h': '1'},  # pylint: disable=protected-access
+                    '', rows)
+        self.assertEqual(len(set(rows)), len(rows))
+        self.assertEqual({row[0]: row[2] for row in rows},
+                         {'a': 'text', 'b': 'list', 'c': 'text', 'd': 'true/false', 'e': 'null',
+                          'f': 'text', 'g': 'number', 'h': 'text'})
+        pairs = {(value, kind) for _, value, kind in rows}
+        self.assertEqual(len(pairs), len(rows), pairs)
 
     def test_coordinate_must_be_finite_and_in_range(self):
         coord = gr._coord  # pylint: disable=protected-access

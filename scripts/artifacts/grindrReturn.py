@@ -36,7 +36,9 @@ __artifacts_v2__ = {
                  "publicProfile.displayName in the same return's "
                  "law_enforcement_profile_report.json, as it stands in that file, and that file "
                  "is listed as a source; it is blank "
-                 "when that file is absent. It is not a direction, and the Sender Names "
+                 "when that file is absent or its displayName is absent or not text, and for a "
+                 "message with no sender key, which has no value to compare. An empty sender "
+                 "and an empty displayName compare as Yes. It is not a direction, and the Sender Names "
                  "artifact lists every sender value with its conversation and message counts. "
                  "The return records no direction, so the conversation view does not place "
                  "messages on a sent or received side. "
@@ -123,7 +125,8 @@ __artifacts_v2__ = {
         "notes": "Messages name their sender by display name only. Sender = Profile Display "
                  "Name compares the value with publicProfile.displayName in the same return, as "
                  "it stands in that file; two profiles can share a name and a profile can change "
-                 "its name, so the comparison does not establish who sent a message. A null "
+                 "its name, so the comparison does not establish who sent a message; it is blank for "
+                 "messages with no sender key and when the profile holds no text displayName. A null "
                  "sender is listed as (null), an empty one as (empty) and messages with no sender "
                  "key as (no sender key); they are separate rows. "
                  "Rows are counted by the stored value and its type. A display name that reads "
@@ -290,7 +293,10 @@ __artifacts_v2__ = {
                  "counted from 1. Values are reported exactly as stored, dates and enum names "
                  "included; a list is shown as JSON, so its items stay apart and it never "
                  "reads like text, and an empty list or "
-                 "object is reported as []/{} so it is visible. A key that is empty or holds a "
+                 "object is reported as []/{} so it is visible. Kind is the JSON kind of the "
+                 "stored value (text, number, true/false, null, list or object), so the text "
+                 "false and the value false, or the text [] and an empty list, are told apart; "
+                 "a null value has a blank Value and Kind null. A key that is empty or holds a "
                  "dot or a bracket is written in Field as [\"key\"], so it cannot read like a path. lastTestedDateUTC can "
                  "hold a '+' sign and a five-digit year (ISO 8601 expanded year) and is not "
                  "converted. "
@@ -398,7 +404,9 @@ __artifacts_v2__ = {
         "notes": "Field is the JSON path below brazeData, with list positions in brackets "
                  "counted from 1; a key that is empty or holds a dot or a bracket is written as "
                  "[\"key\"], so it cannot read like a path. Values are reported exactly as "
-                 "stored; a list is shown as JSON. Braze is a third-party "
+                 "stored; a list is shown as JSON. Kind is the JSON kind of the stored value "
+                 "(text, number, true/false, null, list or object), so the text false and the "
+                 "value false, or the text [] and an empty list, are told apart. Braze is a third-party "
                  "customer engagement service; the return does not say how these values were "
                  "collected. lastCoordinate and previousLastCoordinate are reported as the "
                  "stored list; the order of the values in it is not documented in the return. "
@@ -457,7 +465,10 @@ __artifacts_v2__ = {
         "notes": "A report that is not a JSON object, or is an object with no keys, gets one "
                  "(top level) row, and so does a report file that could not be read as JSON, "
                  "with Kind saying so, so a file that was supplied but unreadable is not taken "
-                 "for one that is absent. Entries is the length of a list, the number of keys of an object, and blank "
+                 "for one that is absent. A key name that is repeated inside one JSON object, at any depth, gets a "
+                 "further row with Kind repeated key and Entries the number of earlier values: "
+                 "only the last value of a repeated key is read, by every artifact, so the "
+                 "earlier ones are not in any table. Entries is the length of a list, the number of keys of an object, and blank "
                  "for null or a plain value. A count of 0 records that the list was present and "
                  "empty in the return, not that the account had no such activity. Parsed By "
                  "names the artifact that reports the key, or Other Records for a list no other "
@@ -673,14 +684,34 @@ def _report_json(context, report):
 
 
 _UNREAD = object()
+_REPEATED_KEYS = {}     # file path -> {key: number of earlier values not read}
 
 
 def _load(context, path, quiet=False, unread=None):
     '''The decoded JSON of a file, or unread when it cannot be opened or decoded. Pass
     unread=_UNREAD to tell a file that could not be read from one that holds null.'''
+    repeated = {}
+
+    def pairs(items):
+        found = {}
+        for key, value in items:
+            if key in found:
+                repeated[key] = repeated.get(key, 0) + 1
+            found[key] = value
+        return found
+
     try:
         with open(path, 'r', encoding='utf-8-sig') as fh:
-            return json.load(fh)
+            data = json.load(fh, object_pairs_hook=pairs)
+        _REPEATED_KEYS[str(path)] = repeated
+        if repeated and not quiet:
+            _log_once(context, ('repeated keys', str(path)),
+                      f'{context.get_relative_path(path)}: {len(repeated)} key name'
+                      f'{" is" if len(repeated) == 1 else "s are"} repeated inside one JSON '
+                      f'object ({", ".join(json.dumps(k, ensure_ascii=False) for k in sorted(repeated))}); '
+                      f'only the last value of a repeated key is read, and Report Inventory '
+                      f'lists each one')
+        return data
     except (OSError, ValueError, RecursionError) as ex:
         if not quiet:
             logfunc(f'{context.get_relative_path(path)}: not read as JSON ({type(ex).__name__})')
@@ -750,13 +781,13 @@ def _media(index, root, name, report=None):
 
 def _profile_names(context):
     '''Maps return root to (publicProfile.displayName, path of the profile report it came
-    from), for returns whose profile report holds a non-empty display name.'''
+    from), for returns whose profile report holds a text display name, empty included.'''
     names = {}
     for root, path in _report_json(context, 'law_enforcement_profile_report'):
         data = _load(context, path)
         if isinstance(data, dict) and isinstance(data.get('publicProfile'), dict):
             name = data['publicProfile'].get('displayName')
-            if isinstance(name, str) and name:
+            if isinstance(name, str):
                 names[root] = (name, path)
     return names
 
@@ -795,12 +826,12 @@ def _stored(value):
 
 
 def _flatten(value, path, rows):
-    '''Appends (path, value as stored) for every plain value below value, keeping empty lists
+    '''Appends (path, value as stored, kind) for every plain value below value, keeping empty lists
     and objects as visible [] / {} rows. List positions are counted from 1. A key that is
     empty or holds a dot or a bracket is written as ["key"], so it cannot read like a path.'''
     if isinstance(value, dict):
         if not value:
-            rows.append((path, '{}'))
+            rows.append((path, '{}', 'object'))
         for key, sub in value.items():
             if not key or re.search(r'[.\[\]]', key):
                 _flatten(sub, f'{path}[{json.dumps(key, ensure_ascii=False)}]', rows)
@@ -810,7 +841,20 @@ def _flatten(value, path, rows):
         for pos, sub in enumerate(value, 1):
             _flatten(sub, f'{path}[{pos}]', rows)
     else:
-        rows.append((path, _stored(value)))
+        rows.append((path, _stored(value), _kind(value)))
+
+
+def _kind(value):
+    '''The JSON kind of a stored value, for the Kind column beside a value shown as text.'''
+    if value is None:
+        return 'null'
+    if isinstance(value, bool):
+        return 'true/false'
+    if isinstance(value, (int, float)):
+        return 'number'
+    if isinstance(value, str):
+        return 'text'
+    return 'list' if isinstance(value, list) else 'object'
 
 
 _PLACEHOLDER = re.compile(r'^"*\((?:null|empty|no sender key)\)"*$')
@@ -928,7 +972,7 @@ def grindrMessages(context):
                 raw_body = msg.get('body')
                 body = raw_body if isinstance(raw_body, dict) else {}
                 sender = msg.get('sender', _NO_SENDER)
-                if own is not None:
+                if own is not None and sender is not _NO_SENDER:
                     same = 'Yes' if sender == own else 'No'
                 else:
                     same = ''
@@ -1025,7 +1069,7 @@ def grindrSenderNames(context):
                     entry['convs'] += 1
         for key, entry in sorted(stats.items(), key=lambda kv: (-kv[1]['convs'], -kv[1]['msgs'], str(kv[0]))):
             label = _sender(entry['raw'])
-            if root in names:
+            if root in names and entry['raw'] is not _NO_SENDER:
                 same = 'Yes' if entry['raw'] == names[root][0] else 'No'
             else:
                 same = ''
@@ -1261,9 +1305,9 @@ def grindrProfile(context):
                 continue
             rows = []
             _flatten(data[section], '', rows)
-            for field, value in rows:
-                data_list.append((_folder(root), section, field or '(value)', value, rel))
-    data_headers = ('Return Folder', 'Section', 'Field', 'Value', 'Source File')
+            for field, value, kind in rows:
+                data_list.append((_folder(root), section, field or '(value)', value, kind, rel))
+    data_headers = ('Return Folder', 'Section', 'Field', 'Value', 'Kind', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
 
 
@@ -1397,13 +1441,13 @@ def grindrBraze(context):
         sources.append(path)
         rel = context.get_relative_path(path)
         if data['brazeData'] is None:
-            data_list.append((_folder(root), 'brazeData', 'null', rel))
+            data_list.append((_folder(root), 'brazeData', 'null', 'null', rel))
             continue
         rows = []
         _flatten(data['brazeData'], '', rows)
-        for field, value in rows:
-            data_list.append((_folder(root), field, value, rel))
-    data_headers = ('Return Folder', 'Field', 'Value', 'Source File')
+        for field, value, kind in rows:
+            data_list.append((_folder(root), field, value, kind, rel))
+    data_headers = ('Return Folder', 'Field', 'Value', 'Kind', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
 
 
@@ -1501,5 +1545,8 @@ def grindrReportInventory(context):
             else:
                 parsed = 'not parsed'
             data_list.append((_folder(root), report, key, kind, count, parsed, rel))
+        for key, extra in sorted(_REPEATED_KEYS.get(str(path), {}).items()):
+            data_list.append((_folder(root), report, key, 'repeated key', extra,
+                              'not parsed (earlier value of a repeated key)', rel))
     data_headers = ('Return Folder', 'Report', 'Key', 'Kind', 'Entries', 'Parsed By', 'Source File')
     return data_headers, data_list, '\n'.join(sources)

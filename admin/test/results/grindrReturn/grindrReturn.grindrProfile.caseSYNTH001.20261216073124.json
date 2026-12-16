@@ -4,21 +4,21 @@
     "artifact_name": "Grindr Return - Profile",
     "function_name": "grindrProfile",
     "case_number": "caseSYNTH001",
-    "number_of_columns": 5,
+    "number_of_columns": 6,
     "number_of_rows": 50,
-    "total_data_size_bytes": 6329,
+    "total_data_size_bytes": 6591,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrProfile.caseSYNTH001.zip",
-    "start_time": "2026-12-16T06:28:20.115221+00:00",
-    "end_time": "2026-12-16T06:28:20.142440+00:00",
-    "run_time_seconds": 0.0014698505401611328,
+    "start_time": "2026-12-16T07:31:24.037337+00:00",
+    "end_time": "2026-12-16T07:31:24.076860+00:00",
+    "run_time_seconds": 0.0020568370819091797,
     "last_commit": {
-      "hash": "b535088001a83dec86cd255de9d5d30930d3cb39",
+      "hash": "4120b83ac8f6844d3a35dff85f9ddefb8b6298fa",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T23:23:33-07:00",
-      "message": "grindrReturn: coordinates checked for range, null and empty display names kept apart, sources for empty lists"
+      "date": "2026-12-15T23:28:35-07:00",
+      "message": "grindrReturn: partial counts say so; an oversized integer coordinate is not typed"
     }
   },
   "headers": [
@@ -26,6 +26,7 @@
     "Section",
     "Field",
     "Value",
+    "Kind",
     "Source File"
   ],
   "data": [
@@ -34,6 +35,7 @@
       "publicProfile",
       "displayName",
       "SYNTH Twin X",
+      "text",
       "a/100000003/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -41,6 +43,7 @@
       "publicProfile",
       "displayName",
       "SYNTH Twin Y",
+      "text",
       "b/100000003/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -48,6 +51,7 @@
       "publicProfile",
       "status",
       "SYNTHSTATUS",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -55,6 +59,7 @@
       "publicProfile",
       "displayName",
       "SYNTH Owner",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -62,6 +67,7 @@
       "publicProfile",
       "age",
       "",
+      "null",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -69,6 +75,7 @@
       "publicProfile",
       "aboutMe",
       "synthetic about me text",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -76,6 +83,7 @@
       "publicProfile",
       "heightMeters",
       1.5,
+      "number",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -83,6 +91,7 @@
       "publicProfile",
       "weightGrams",
       50000.0,
+      "number",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -90,6 +99,7 @@
       "publicProfile",
       "lastUpdatedUTC",
       "2026-01-01T00:00:00.000Z",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -97,6 +107,7 @@
       "publicProfile",
       "ethnicity",
       "SYNTH",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -104,6 +115,7 @@
       "publicProfile",
       "relationshipStatus",
       "",
+      "null",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -111,6 +123,7 @@
       "publicProfile",
       "showAge",
       "false",
+      "true/false",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -118,6 +131,7 @@
       "publicProfile",
       "viewRightNowNsfw",
       "false",
+      "true/false",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -125,6 +139,7 @@
       "publicProfile",
       "showDistance",
       "true",
+      "true/false",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -132,6 +147,7 @@
       "publicProfile",
       "bodyType",
       "",
+      "null",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -139,6 +155,7 @@
       "publicProfile",
       "sexualPosition",
       "SYNTH",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -146,6 +163,7 @@
       "publicProfile",
       "healthPractices",
       "[]",
+      "list",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -153,6 +171,7 @@
       "publicProfile",
       "genders",
       "[]",
+      "list",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -160,6 +179,7 @@
       "publicProfile",
       "pronouns",
       "[]",
+      "list",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -167,6 +187,7 @@
       "publicProfile",
       "nsfwPreference",
       "SYNTH_PREF",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -174,6 +195,7 @@
       "publicProfile",
       "registrationDateUTC",
       "2025-06-01T00:00:00.000Z",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -181,6 +203,7 @@
       "publicProfile",
       "lastBannedDateUTC",
       "",
+      "null",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -188,6 +211,7 @@
       "publicProfile",
       "lastBannedExpirationDateUTC",
       "",
+      "null",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -195,6 +219,7 @@
       "publicProfile",
       "tribes",
       "[\"SYNTHTRIBE\"]",
+      "list",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -202,6 +227,7 @@
       "publicProfile",
       "tribesImInto",
       "[\"SYNTHA\", \"SYNTHB\"]",
+      "list",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -209,6 +235,7 @@
       "publicProfile",
       "lookingFor",
       "[\"SYNTH_LOOK\"]",
+      "list",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -216,6 +243,7 @@
       "publicProfile",
       "meetAt",
       "[\"SYNTH_PLACE\"]",
+      "list",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -223,6 +251,7 @@
       "publicProfile",
       "tags",
       "[\"synthtag\"]",
+      "list",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -230,6 +259,7 @@
       "publicProfile",
       "socialNetworks",
       "{}",
+      "object",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -237,6 +267,7 @@
       "publicProfile",
       "cascadeSettings.locationSearchOptOut",
       "false",
+      "true/false",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -244,6 +275,7 @@
       "publicProfile",
       "cascadeSettings.incognito",
       "false",
+      "true/false",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -251,6 +283,7 @@
       "publicProfile",
       "cascadeSettings.hideViewedMe",
       "false",
+      "true/false",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -258,6 +291,7 @@
       "publicProfile",
       "cascadeSettings.approximateDistance",
       "true",
+      "true/false",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -265,6 +299,7 @@
       "publicProfile",
       "ageVerificationStatus",
       "SYNTHVERIFY",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -272,6 +307,7 @@
       "testStatus",
       "hivStatus",
       "SYNTH_STATUS",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -279,6 +315,7 @@
       "testStatus",
       "lastTestedDateUTC",
       "+20250-01-01T00:00:00Z",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -286,6 +323,7 @@
       "testStatus",
       "vaccines",
       "[]",
+      "list",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -293,6 +331,7 @@
       "testStatus",
       "healthPractices",
       "[]",
+      "list",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -300,6 +339,7 @@
       "insights",
       "responseRate",
       0.5,
+      "number",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -307,6 +347,7 @@
       "insights",
       "initiationRate",
       0.25,
+      "number",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -314,6 +355,7 @@
       "insights",
       "activeTime",
       "SYNTHTIME",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -321,6 +363,7 @@
       "insights",
       "convosInitiatedByPosition.top",
       1,
+      "number",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -328,6 +371,7 @@
       "insights",
       "convosInitiatedByPosition.bottom",
       2,
+      "number",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -335,6 +379,7 @@
       "insights",
       "chatStyleTraits",
       "synthetic traits text",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -342,6 +387,7 @@
       "insights",
       "chatIntentTraits",
       "synthetic intent",
+      "text",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -349,6 +395,7 @@
       "publicProfile",
       "displayName",
       "SYNTH Minimal",
+      "text",
       "returns/100000002/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -356,6 +403,7 @@
       "testStatus",
       "(value)",
       "{}",
+      "object",
       "returns/100000002/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -363,6 +411,7 @@
       "insights",
       "(value)",
       "{}",
+      "object",
       "returns/100000002/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -370,6 +419,7 @@
       "publicProfile",
       "(value)",
       "{}",
+      "object",
       "returns/100000004/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
@@ -377,6 +427,7 @@
       "publicProfile",
       "displayName",
       "SYNTH Unread",
+      "text",
       "returns/100000005/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ]
   ]

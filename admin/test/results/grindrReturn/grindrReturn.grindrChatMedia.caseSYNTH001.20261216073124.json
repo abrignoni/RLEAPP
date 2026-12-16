@@ -10,15 +10,15 @@
     "media_checkins": 13,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrChatMedia.caseSYNTH001.zip",
-    "start_time": "2026-12-16T06:28:20.288576+00:00",
-    "end_time": "2026-12-16T06:28:20.321998+00:00",
-    "run_time_seconds": 0.0028138160705566406,
+    "start_time": "2026-12-16T07:31:24.152509+00:00",
+    "end_time": "2026-12-16T07:31:24.190948+00:00",
+    "run_time_seconds": 0.004359245300292969,
     "last_commit": {
-      "hash": "b535088001a83dec86cd255de9d5d30930d3cb39",
+      "hash": "4120b83ac8f6844d3a35dff85f9ddefb8b6298fa",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T23:23:33-07:00",
-      "message": "grindrReturn: coordinates checked for range, null and empty display names kept apart, sources for empty lists"
+      "date": "2026-12-15T23:28:35-07:00",
+      "message": "grindrReturn: partial counts say so; an oversized integer coordinate is not typed"
     }
   },
   "headers": [
