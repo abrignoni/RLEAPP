@@ -23,9 +23,10 @@ __artifacts_v2__ = {
                  "its sender by display name. Conversation is therefore the folder and the "
                  "conversation's position in the file (1 = first), not an id from the provider. "
                  "Sender (display name) is reported as stored; a display name is not unique "
-                 "and can change. A sender stored as null is shown as (null) and an empty "
-                 "sender as (empty); the two are kept apart, and a display name that reads like "
-                 "either, such as (null), is shown inside one more pair of double quotes. A "
+                 "and can change. A sender stored as null is shown as (null), an empty "
+                 "sender as (empty) and a message with no sender key as (no sender key); the "
+                 "three are kept apart, and a display name that reads like "
+                 "one of them, such as (null), is shown inside one more pair of double quotes. A "
                  "sender that is not text (a number, true/false, a list or an object) is shown "
                  "as JSON. A null sender can appear in a conversation that also holds the profile name, another "
                  "name, both or neither; the return does not say whose messages these are. "
@@ -40,9 +41,9 @@ __artifacts_v2__ = {
                  "Type is reported as stored. Text is body.text, or body.reply on records that "
                  "carry a reply and no text; a record carrying both has its reply in Other Body "
                  "Fields. A body that is not a JSON object is reported there as body=<value>, and a "
-                 "body.file that is not text as file=<value>. A record can have no type, sender, "
-                 "body or retracted and carry only a reaction; it is reported as stored with "
-                 "those columns blank. Media is the file named in "
+                 "body.file that is not text as file=<value>. A record can hold null for type, sender, "
+                 "body and retracted and carry only a reaction; it is reported as stored, with "
+                 "the sender as (null) and the other three columns blank. Media is the file named in "
                  "body.file, looked up by exact name in the same return's chat_report folder; "
                  "Media File keeps the name when no such file exists. Album Name is the name "
                  "printed in the message; albums_report.json carries no album name, so the "
@@ -88,7 +89,8 @@ __artifacts_v2__ = {
                  "same key the Messages artifact uses; the return carries no conversation or "
                  "counterparty id. Senders lists the distinct sender display names in the "
                  "conversation, in first-seen order, one per line; a null sender is listed as "
-                 "(null) and an empty one as (empty), and a name that reads like either is quoted "
+                 "(null), an empty one as (empty) and a message with no sender key as (no sender "
+                 "key), and a name that reads like one of them is quoted "
                  "and a sender that is not text is shown as JSON, as in Messages. Muted is isMuted as stored. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/chat_report/chat_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
@@ -109,7 +111,8 @@ __artifacts_v2__ = {
                  "Name compares the value with publicProfile.displayName in the same return, as "
                  "it stands in that file; two profiles can share a name and a profile can change "
                  "its name, so the comparison does not establish who sent a message. A null "
-                 "sender is listed as (null) and an empty one as (empty); they are separate rows. "
+                 "sender is listed as (null), an empty one as (empty) and messages with no sender "
+                 "key as (no sender key); they are separate rows. "
                  "Rows are counted by the stored value and its type. A display name that reads "
                  "like a placeholder, such as (null), is shown inside one more pair of double "
                  "quotes, and a sender that is not text is shown as JSON, as in Messages and "
@@ -143,7 +146,9 @@ __artifacts_v2__ = {
                  "A name used by a message need not be listed in mediaFiles. A file name in "
                  "mediaFiles or a message body that is not text is logged and not listed. When "
                  "chat_report.json is missing or cannot be read, the chat media files on disk "
-                 "are still listed, each with its own path as Source File. "
+                 "are still listed, each with its own path as Source File, and In mediaFiles and "
+                 "Messages Naming It are left blank, since neither can be known without the "
+                 "JSON; each is also blank when mediaFiles or conversations is not a list. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/chat_report/*', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
         "output_types": "standard",
@@ -505,13 +510,27 @@ def _input_name(context):
     return os.path.basename(str(directory).rstrip('\\/')) if directory else ''
 
 
+def _label_parts(root, data_folder):
+    '''The folder names a label may use: those below the extraction folder when the root is
+    inside it, so a label never shows where the examiner put the report.'''
+    parts = root.split('/')
+    base = data_folder.split('/') if data_folder else []
+    if base and len(parts) > len(base) and [p.lower() for p in parts[:len(base)]] == base:
+        return parts[len(base):]
+    norm = _norm(root).split('/')
+    if base and len(norm) > len(base) and norm[:len(base)] == base:
+        return parts[-(len(norm) - len(base)):]
+    return parts
+
+
 def _set_labels(context, roots):
     '''Labels each return root by its folder name, adding parent folders until the label is
     unique among the roots of this run, so two returns in folders of the same name (two
     productions for one account) never share a label or a conversation key. A return that is
     itself the input (a zip, tar or folder holding the *_report folders at its top) sits
     directly in the extraction folder and is labelled with the input's name; that label is
-    fixed first and the others are widened around it.'''
+    fixed first and the others are widened around it. Only folders below the extraction
+    folder are used; labels still equal after that get (2), (3) and so on, in path order.'''
     _LABELS.clear()
     roots = sorted(roots)
     data_folder = _norm(context.get_data_folder() or '')
@@ -519,19 +538,28 @@ def _set_labels(context, roots):
     fixed = {root: input_name for root in roots
              if data_folder and input_name and _norm(root) == data_folder}
     others = [root for root in roots if root not in fixed]
+    parts = {root: _label_parts(root, data_folder) for root in others}
     depth = {root: 1 for root in others}
     while True:
-        labels = {root: '/'.join(root.split('/')[-depth[root]:]) for root in others}
+        labels = {root: '/'.join(parts[root][-depth[root]:]) for root in others}
         taken = {}
         for root, label in list(fixed.items()) + list(labels.items()):
             taken.setdefault(label, []).append(root)
         clashes = [r for group in taken.values() if len(group) > 1 for r in group
-                   if r in depth and depth[r] < len(r.split('/'))]
+                   if r in depth and depth[r] < len(parts[r])]
         if not clashes:
             break
         for root in clashes:
             depth[root] += 1
     labels.update(fixed)
+    used = set(labels.values())
+    for label, group in sorted(taken.items()):
+        number = 2
+        for root in sorted(group, key=lambda r: (r not in fixed, r))[1:]:
+            while f'{label} ({number})' in used:
+                number += 1
+            labels[root] = f'{label} ({number})'
+            used.add(labels[root])
     _LABELS.update(labels)
 
 
@@ -564,10 +592,10 @@ def _roots(context):
         split = _split(file_found)
         if (split and split[1] in _MARKERS and split[2] == f'{split[1]}.json'
                 and os.path.isfile(str(file_found))):
-            data = _load(context, str(file_found), quiet=True)
+            data = _load(context, str(file_found), quiet=True, unread=_UNREAD)
             if isinstance(data, dict) and _MARKERS[split[1]] in data:
                 roots.add(split[0])
-            elif data is None:
+            elif data is _UNREAD:
                 rejected.setdefault(split[0], []).append((str(file_found), 'not read as JSON'))
             else:
                 rejected.setdefault(split[0], []).append(
@@ -594,14 +622,19 @@ def _report_json(context, report):
         yield root, found[root]
 
 
-def _load(context, path, quiet=False):
+_UNREAD = object()
+
+
+def _load(context, path, quiet=False, unread=None):
+    '''The decoded JSON of a file, or unread when it cannot be opened or decoded. Pass
+    unread=_UNREAD to tell a file that could not be read from one that holds null.'''
     try:
         with open(path, 'r', encoding='utf-8') as fh:
             return json.load(fh)
     except (OSError, ValueError) as ex:
         if not quiet:
             logfunc(f'{context.get_relative_path(path)}: not read as JSON ({type(ex).__name__})')
-        return None
+        return unread
 
 
 def _indexed(rel, value, label):
@@ -713,14 +746,27 @@ def _flatten(value, path, rows):
         rows.append((path, _stored(value)))
 
 
-_PLACEHOLDER = re.compile(r'^"*\((?:null|empty)\)"*$')
+_PLACEHOLDER = re.compile(r'^"*\((?:null|empty|no sender key)\)"*$')
+_NO_SENDER = object()
+
+
+def _sender_key(value):
+    '''A key that keeps sender values apart by stored value and type: a missing sender key,
+    null, text, numbers and true/false each differ, and lists and objects go by their JSON.'''
+    if value is _NO_SENDER:
+        return ('missing', None)
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return (type(value).__name__, value)
+    return (type(value).__name__, json.dumps(value, ensure_ascii=False, sort_keys=True))
 
 
 def _sender(value):
-    '''A sender as stored, with null and the empty string kept apart. A name that reads like
+    '''A sender as stored, with a missing sender key, null and the empty string kept apart. A name that reads like
     one of the placeholders, such as a display name of (null), is shown inside one more pair
     of double quotes, so it never looks like a null or empty sender. A sender that is not
     text (a number, true/false, a list or an object) is shown as JSON.'''
+    if value is _NO_SENDER:
+        return '(no sender key)'
     if value is None:
         return '(null)'
     if value == '':
@@ -767,7 +813,7 @@ def grindrMessages(context):
             for msg in _records(rel, conv.get('messages'), 'messages'):
                 raw_body = msg.get('body')
                 body = raw_body if isinstance(raw_body, dict) else {}
-                sender = msg.get('sender')
+                sender = msg.get('sender', _NO_SENDER)
                 if own is not None:
                     same = 'Yes' if sender == own else 'No'
                 else:
@@ -818,11 +864,11 @@ def grindrConversations(context):
             times = [t for t in (_utc(m.get('time'), context, rel, 'messages[].time')
                                  for m in messages) if t]
             senders = []
-            raw_seen = []
+            raw_seen = set()
             for msg in messages:
-                raw = msg.get('sender')
-                if (type(raw), raw) not in raw_seen:
-                    raw_seen.append((type(raw), raw))
+                raw = msg.get('sender', _NO_SENDER)
+                if _sender_key(raw) not in raw_seen:
+                    raw_seen.add(_sender_key(raw))
                     senders.append(_sender(raw))
             data_list.append((min(times) if times else '', max(times) if times else '',
                               _folder(root), f'{_folder(root)} #{conv_pos}',
@@ -850,9 +896,8 @@ def grindrSenderNames(context):
         for conv in _records(rel, data.get('conversations'), 'conversations'):
             seen = set()
             for msg in _records(rel, conv.get('messages'), 'messages'):
-                name = msg.get('sender')
-                key = (type(name).__name__, name if isinstance(name, (str, int, float, bool)) or name is None
-                       else json.dumps(name, ensure_ascii=False, sort_keys=True))
+                name = msg.get('sender', _NO_SENDER)
+                key = _sender_key(name)
                 entry = stats.setdefault(key, {'convs': 0, 'msgs': 0, 'times': [], 'raw': name})
                 entry['msgs'] += 1
                 stamp = _utc(msg.get('time'), context, rel, 'messages[].time')
@@ -918,6 +963,8 @@ def grindrChatMedia(context):
         on_disk = {name for (r, name), paths in index.items()
                    if r == root and any(_split(p)[1] == 'chat_report' for p in paths)}
         listed_names = {name for name, _ in listed}
+        know_listed = bool(rel) and isinstance(data.get('mediaFiles'), (list, type(None)))
+        know_named = bool(rel) and isinstance(data.get('conversations'), (list, type(None)))
         rows = listed + [(name, None) for name in sorted((set(named) | on_disk) - listed_names)]
         for name, stamp in rows:
             disk_paths = [p for p in index.get((root, name), []) if _split(p)[1] == 'chat_report']
@@ -926,8 +973,9 @@ def grindrChatMedia(context):
                 sources.append(str(disk_paths[0]))
             data_list.append((_utc(stamp, context, rel, 'mediaFiles[].timestampUTC'),
                               _folder(root), _media(index, root, name, 'chat_report'), name,
-                              'Yes' if name in listed_names else 'No',
-                              'Yes' if disk_paths else 'No', named.get(name, 0),
+                              ('Yes' if name in listed_names else 'No') if know_listed else '',
+                              'Yes' if disk_paths else 'No',
+                              named.get(name, 0) if know_named else '',
                               rel if from_json or not disk_paths
                               else context.get_relative_path(disk_paths[0])))
     data_headers = (('Media File Timestamp', 'datetime'), 'Return Folder', ('Media', 'media'),
@@ -1246,13 +1294,14 @@ def grindrReportInventory(context):
     data_list = []
     sources = []
     for root, report, path in _all_reports(context):
-        data = _load(context, path)
-        if data is None:
+        data = _load(context, path, unread=_UNREAD)
+        if data is _UNREAD:
             continue
         sources.append(path)
         rel = context.get_relative_path(path)
         if not isinstance(data, dict):
-            data_list.append((_folder(root), report, '(top level)', type(data).__name__, '',
+            data_list.append((_folder(root), report, '(top level)',
+                              'null' if data is None else type(data).__name__, '',
                               'not parsed', rel))
             continue
         for key, value in data.items():

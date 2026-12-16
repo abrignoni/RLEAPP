@@ -5,20 +5,20 @@
     "function_name": "grindrSenderNames",
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
-    "number_of_rows": 17,
-    "total_data_size_bytes": 1501,
+    "number_of_rows": 20,
+    "total_data_size_bytes": 1756,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrSenderNames.caseSYNTH001.zip",
-    "start_time": "2026-12-16T03:47:49.339534+00:00",
-    "end_time": "2026-12-16T03:47:49.368745+00:00",
-    "run_time_seconds": 0.0019359588623046875,
+    "start_time": "2026-12-16T04:11:50.334166+00:00",
+    "end_time": "2026-12-16T04:11:50.364366+00:00",
+    "run_time_seconds": 0.0022134780883789062,
     "last_commit": {
-      "hash": "0f06e5d15f124e4cb5b0c66b2b6239955ac964c5",
+      "hash": "a35a8acbece26fedad049e06445ae1d5be0558ef",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T17:26:36-07:00",
-      "message": "grindrReturn: log what is left out; notes state shapes, not observations"
+      "date": "2026-12-15T20:49:53-07:00",
+      "message": "grindrReturn: senders always text, list senders kept apart, inventory shape check"
     }
   },
   "headers": [
@@ -177,6 +177,36 @@
       1780308480,
       "100000004",
       "[\"SYNTH A, SYNTH B\"]",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308660,
+      1780308660,
+      "100000004",
+      "[1]",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308600,
+      1780308600,
+      "100000004",
+      "[true]",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308720,
+      1780308720,
+      "100000004",
+      "(no sender key)",
       "",
       1,
       1,

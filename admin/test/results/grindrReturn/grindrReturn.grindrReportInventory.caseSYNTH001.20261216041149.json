@@ -5,20 +5,20 @@
     "function_name": "grindrReportInventory",
     "case_number": "caseSYNTH001",
     "number_of_columns": 7,
-    "number_of_rows": 61,
-    "total_data_size_bytes": 7181,
+    "number_of_rows": 62,
+    "total_data_size_bytes": 7284,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrReportInventory.caseSYNTH001.zip",
-    "start_time": "2026-12-16T03:47:49.429141+00:00",
-    "end_time": "2026-12-16T03:47:49.472991+00:00",
-    "run_time_seconds": 0.003129720687866211,
+    "start_time": "2026-12-16T04:11:49.922528+00:00",
+    "end_time": "2026-12-16T04:11:49.972222+00:00",
+    "run_time_seconds": 0.005192279815673828,
     "last_commit": {
-      "hash": "0f06e5d15f124e4cb5b0c66b2b6239955ac964c5",
+      "hash": "a35a8acbece26fedad049e06445ae1d5be0558ef",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T17:26:36-07:00",
-      "message": "grindrReturn: log what is left out; notes state shapes, not observations"
+      "date": "2026-12-15T20:49:53-07:00",
+      "message": "grindrReturn: senders always text, list senders kept apart, inventory shape check"
     }
   },
   "headers": [
@@ -552,6 +552,15 @@
       1,
       "Profile Photos",
       "returns/100000004/media_report/media_report.json"
+    ],
+    [
+      "100000004",
+      "purchase_report",
+      "(top level)",
+      "null",
+      "",
+      "not parsed",
+      "returns/100000004/purchase_report/purchase_report.json"
     ],
     [
       "100000004",

@@ -6,19 +6,19 @@
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
     "number_of_rows": 6,
-    "total_data_size_bytes": 780,
+    "total_data_size_bytes": 807,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrConversations.caseSYNTH001.zip",
-    "start_time": "2026-12-16T03:47:49.502207+00:00",
-    "end_time": "2026-12-16T03:47:49.534451+00:00",
-    "run_time_seconds": 0.0014352798461914062,
+    "start_time": "2026-12-16T04:11:50.447517+00:00",
+    "end_time": "2026-12-16T04:11:50.475075+00:00",
+    "run_time_seconds": 0.00141143798828125,
     "last_commit": {
-      "hash": "0f06e5d15f124e4cb5b0c66b2b6239955ac964c5",
+      "hash": "a35a8acbece26fedad049e06445ae1d5be0558ef",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T17:26:36-07:00",
-      "message": "grindrReturn: log what is left out; notes state shapes, not observations"
+      "date": "2026-12-15T20:49:53-07:00",
+      "message": "grindrReturn: senders always text, list senders kept apart, inventory shape check"
     }
   },
   "headers": [
@@ -84,12 +84,12 @@
     ],
     [
       1780308060,
-      1780308540,
+      1780308720,
       "100000004",
       "100000004 #2",
       "false",
-      10,
-      "SYNTH Odd\n(null)\n\"(null)\"\n\"\"(null)\"\"\n5\n[\"SYNTH A, SYNTH B\"]\n[\"SYNTH A\", \"SYNTH B\"]",
+      13,
+      "SYNTH Odd\n(null)\n\"(null)\"\n\"\"(null)\"\"\n5\n[\"SYNTH A, SYNTH B\"]\n[\"SYNTH A\", \"SYNTH B\"]\n[true]\n[1]\n(no sender key)",
       "returns/100000004/chat_report/chat_report.json"
     ]
   ]

@@ -57,6 +57,22 @@ class GrindrLabelTest(unittest.TestCase):
         labels = self.labels(_context(data, zip_name='C:/in/100000010.zip'), ['//?/C:/out/data'])
         self.assertEqual(labels['//?/C:/out/data'], '100000010')
 
+    def test_widening_stops_at_the_extraction_folder(self):
+        data = 'C:/out/data'
+        roots = [f'{data}/Production', f'{data}/data/Production']
+        labels = self.labels(_context(data, directory='C:/in/case'), roots)
+        self.assertEqual(labels[f'{data}/Production'], 'Production')
+        self.assertEqual(labels[f'{data}/data/Production'], 'data/Production')
+
+    def test_label_that_cannot_widen_gets_a_number(self):
+        data = 'C:/out/data'
+        roots = [data, f'{data}/Production']
+        labels = self.labels(_context(data, zip_name='C:/in/Production.zip'), roots)
+        self.assertEqual(labels[data], 'Production')
+        self.assertEqual(labels[f'{data}/Production'], 'Production (2)')
+        for label in labels.values():
+            self.assertNotIn('out', label.split('/'))
+
     def test_labels_cleared_between_runs(self):
         data = 'C:/out/data'
         self.labels(_context(data, zip_name='C:/in/First.zip'), [data])
@@ -69,10 +85,12 @@ class GrindrSenderLabelTest(unittest.TestCase):
     all get different labels.'''
 
     def test_placeholder_names_never_collide(self):
-        values = [None, '', '(null)', '(empty)', '"(null)"', '""(null)""', '"(empty)"', 'SYNTH']
+        values = [None, '', '(null)', '(empty)', '"(null)"', '""(null)""', '"(empty)"',
+                  gr._NO_SENDER, '(no sender key)', 'SYNTH']  # pylint: disable=protected-access
         labels = [gr._sender(v) for v in values]  # pylint: disable=protected-access
         self.assertEqual(len(set(labels)), len(values), labels)
         self.assertEqual(labels[:3], ['(null)', '(empty)', '"(null)"'])
+        self.assertEqual(labels[7:9], ['(no sender key)', '"(no sender key)"'])
         self.assertEqual(labels[-1], 'SYNTH')
 
     def test_sender_that_is_not_text_is_json_text(self):
@@ -81,6 +99,11 @@ class GrindrSenderLabelTest(unittest.TestCase):
         self.assertTrue(all(isinstance(label, str) for label in labels), labels)
         self.assertEqual(labels[:3], ['5', '5.5', 'true'])
         self.assertEqual(len(set(labels)), len(values), labels)
+
+    def test_sender_keys_keep_values_and_types_apart(self):
+        values = [gr._NO_SENDER, None, '', 1, 1.0, True, '1', [True], [1], ['A, B'], ['A', 'B']]  # pylint: disable=protected-access
+        keys = [gr._sender_key(v) for v in values]  # pylint: disable=protected-access
+        self.assertEqual(len(set(keys)), len(values), keys)
 
 
 class GrindrTimeTest(unittest.TestCase):
