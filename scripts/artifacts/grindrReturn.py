@@ -30,7 +30,7 @@ __artifacts_v2__ = {
                  "sender that is not text (a number, true/false, a list or an object) is shown "
                  "as JSON, and a text sender that itself reads as JSON, such as 123 or true, is "
                  "shown as a JSON string in double quotes, so the number 123 and a display name "
-                 "of 123 differ. A null sender can appear in a conversation that also holds the profile name, another "
+                 "of 123 differ; so is a text sender holding a line break. A null sender can appear in a conversation that also holds the profile name, another "
                  "name, both or neither; the return does not say whose messages these are. "
                  "Sender = Profile Display Name compares the sender with "
                  "publicProfile.displayName in the same return's "
@@ -156,7 +156,9 @@ __artifacts_v2__ = {
                  "and logged. When two files in the folder have the same name in the evidence, "
                  "a name the JSON uses is not linked to either (logged), and files named nowhere "
                  "get one row each. A file name in "
-                 "mediaFiles or a message body that is not text is logged and not listed. When "
+                 "mediaFiles that is not text is listed as JSON with its timestamp, not matched "
+                 "to a file, and logged; one in a message body is logged and reported by "
+                 "Messages. When "
                  "chat_report.json is missing or cannot be read, the chat media files on disk "
                  "are still listed, each with its own path as Source File, and In mediaFiles and "
                  "Messages Naming It are left blank, since neither can be known without the "
@@ -277,9 +279,8 @@ __artifacts_v2__ = {
         "category": "Grindr",
         "notes": "Field is the JSON path below the section, with list positions in brackets "
                  "counted from 1. Values are reported exactly as stored, dates and enum names "
-                 "included; a list of plain text items is joined with ', ', any other list "
-                 "(numbers, true/false, or text holding a comma) is shown as JSON so its items "
-                 "stay apart, and an empty list or "
+                 "included; a list is shown as JSON, so its items stay apart and it never "
+                 "reads like text, and an empty list or "
                  "object is reported as []/{} so it is visible. A key that is empty or holds a "
                  "dot or a bracket is written in Field as [\"key\"], so it cannot read like a path. lastTestedDateUTC can "
                  "hold a '+' sign and a five-digit year (ISO 8601 expanded year) and is not "
@@ -384,8 +385,7 @@ __artifacts_v2__ = {
         "notes": "Field is the JSON path below brazeData, with list positions in brackets "
                  "counted from 1; a key that is empty or holds a dot or a bracket is written as "
                  "[\"key\"], so it cannot read like a path. Values are reported exactly as "
-                 "stored; a list of plain text items is joined with ', ' and any other list is "
-                 "shown as JSON. Braze is a third-party "
+                 "stored; a list is shown as JSON. Braze is a third-party "
                  "customer engagement service; the return does not say how these values were "
                  "collected. lastCoordinate and previousLastCoordinate are reported as the "
                  "stored list; the order of the values in it is not documented in the return. "
@@ -661,7 +661,7 @@ def _load(context, path, quiet=False, unread=None):
     try:
         with open(path, 'r', encoding='utf-8-sig') as fh:
             return json.load(fh)
-    except (OSError, ValueError) as ex:
+    except (OSError, ValueError, RecursionError) as ex:
         if not quiet:
             logfunc(f'{context.get_relative_path(path)}: not read as JSON ({type(ex).__name__})')
         return unread
@@ -763,18 +763,14 @@ def _utc(value, context, rel, field):
 
 def _stored(value):
     '''A value as stored, for a text column: None is blank, booleans and numbers as written
-    in JSON, a list of plain text items joined with commas, anything else as JSON. A list is
-    joined only when the joined text can be read back one way: every item is non-empty text
-    with no comma and no space at either end. Any other list is shown as JSON.'''
+    in JSON, text as is, and a list or an object as JSON, so a list never reads like text
+    and its items stay apart.'''
     if value is None:
         return ''
     if isinstance(value, bool):
         return 'true' if value else 'false'
     if isinstance(value, (int, float, str)):
         return value
-    if isinstance(value, list) and all(
-            isinstance(v, str) and v and ',' not in v and v == v.strip() for v in value):
-        return ', '.join(value) if value else '[]'
     return json.dumps(value, ensure_ascii=False)
 
 
@@ -825,7 +821,8 @@ def _sender(value):
     of double quotes, so it never looks like a null or empty sender. A sender that is not
     text (a number, true/false, a list or an object) is shown as JSON, and so is a text
     sender that itself reads as JSON (123, true, [1]): as a JSON string, in double quotes,
-    so the number 123 and a display name of 123 get different labels.'''
+    so the number 123 and a display name of 123 get different labels. A text sender holding
+    a line break is shown the same way, since Conversations lists senders one per line.'''
     if value is _NO_SENDER:
         return '(no sender key)'
     if value is None:
@@ -835,7 +832,9 @@ def _sender(value):
     if isinstance(value, str):
         if _PLACEHOLDER.match(value):
             return f'"{value}"'
-        return json.dumps(value, ensure_ascii=False) if _reads_as_json(value) else value
+        if _reads_as_json(value) or '\n' in value or '\r' in value:
+            return json.dumps(value, ensure_ascii=False)
+        return value
     return json.dumps(value, ensure_ascii=False)
 
 
@@ -1014,6 +1013,7 @@ def grindrChatMedia(context):
                     f'are listed without mediaFiles or message names')
         listed = []
         nameless = []
+        missing = 0
         bad_names = 0
         for entry in _records(rel, data.get('mediaFiles'), 'mediaFiles'):
             name = entry.get('file')
@@ -1021,8 +1021,10 @@ def grindrChatMedia(context):
                 listed.append((name, entry.get('timestampUTC')))
             elif name not in (None, ''):
                 bad_names += 1
+                nameless.append((entry.get('timestampUTC'), _name(name)))
             else:
-                nameless.append(entry.get('timestampUTC'))
+                missing += 1
+                nameless.append((entry.get('timestampUTC'), ''))
         named = {}
         for conv in _records(rel, data.get('conversations'), 'conversations'):
             for msg in _records(rel, conv.get('messages'), 'messages'):
@@ -1034,8 +1036,9 @@ def grindrChatMedia(context):
                     bad_names += 1
         if bad_names:
             logfunc(f'{rel}: {bad_names} file name{"" if bad_names == 1 else "s"} in mediaFiles '
-                    f'or message bodies {"is" if bad_names == 1 else "are"} not text; not listed '
-                    f'here (Messages reports a message\'s value in Other Body Fields)')
+                    f'or message bodies {"is" if bad_names == 1 else "are"} not text; not matched '
+                    f'to a file (a mediaFiles entry is listed with its value as JSON, and '
+                    f'Messages reports a message\'s value in Other Body Fields)')
         on_disk = {name for (r, name), paths in index.items()
                    if r == root and any(_split(p)[1] == 'chat_report' for p in paths)}
         listed_names = {name for name, _ in listed}
@@ -1044,12 +1047,12 @@ def grindrChatMedia(context):
         all_read = bool(rel) and isinstance(convs, list) and all(
             isinstance(c, dict) and isinstance(c.get('messages'), list)
             and all(isinstance(m, dict) for m in c['messages']) for c in convs)
-        if nameless:
-            logfunc(f'{rel}: {len(nameless)} mediaFiles entr{"y has" if len(nameless) == 1 else "ies have"} '
+        if missing:
+            logfunc(f'{rel}: {missing} mediaFiles entr{"y has" if missing == 1 else "ies have"} '
                     f'no file name; listed with a blank File Name')
-        for stamp in nameless:
+        for stamp, shown in nameless:
             data_list.append((_utc(stamp, context, rel, 'mediaFiles[].timestampUTC'),
-                              _folder(root), '', '', 'Yes', '', '', rel))
+                              _folder(root), '', shown, 'Yes', '', '', rel))
         rows = listed + [(name, None) for name in sorted((set(named) | on_disk) - listed_names)]
         shared = set()
         for name, stamp in rows:

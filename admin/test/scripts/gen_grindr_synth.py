@@ -324,6 +324,7 @@ def malformed_return(root):
                 {"time": "2026-06-01T10:12:00.000Z", "type": "Text", "body": {"text": "synthetic no sender key"},
                  "reactions": [], "retracted": False},
                 _msg("2026-06-01T10:13:00.000Z", "5", "Text", {"text": "synthetic text sender that reads as a number"}),
+                _msg("2026-06-01T10:13:30.000Z", "SYNTH Line\nBreak", "Text", {"text": "synthetic sender with a line break"}),
                 _msg("2026-06-01T10:14:00.000Z", "SYNTH Odd", "Location", {"lat": "-42.25", "lon": "-132.25"}),
             ]},
             {"isMuted": False, "messages": {"synth": "messages stored as an object"}},

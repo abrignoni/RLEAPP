@@ -122,6 +122,11 @@ class GrindrSenderLabelTest(unittest.TestCase):
         self.assertEqual(labels[:3], ['5', '"5"', '"\\"5\\""'])
         self.assertEqual(labels[-2], 'SYNTH')
 
+    def test_sender_with_a_line_break_stays_on_one_line(self):
+        labels = [gr._sender(v) for v in ('A\nB', 'A', 'B', 'A\r\nB', '"A\\nB"')]  # pylint: disable=protected-access
+        self.assertEqual(len(set(labels)), len(labels), labels)
+        self.assertTrue(all('\n' not in label and '\r' not in label for label in labels), labels)
+
     def test_sender_keys_keep_values_and_types_apart(self):
         values = [gr._NO_SENDER, None, '', 1, 1.0, True, '1', [True], [1], ['A, B'], ['A', 'B']]  # pylint: disable=protected-access
         keys = [gr._sender_key(v) for v in values]  # pylint: disable=protected-access
@@ -132,10 +137,11 @@ class GrindrStoredValueTest(unittest.TestCase):
     '''Stored lists and field paths must stay readable one way only.'''
 
     def test_lists_that_would_join_alike_stay_apart(self):
-        values = [['A', 'B'], ['A, B'], ['A,B'], [1, 2], ['1', '2'], [True], ['true'], [' A'], ['']]
+        values = [['A', 'B'], ['A, B'], ['A,B'], [1, 2], ['1', '2'], [True], ['true'], [' A'], [''],
+                  [], ['[]'], [1], ['[1]'], 'A']
         shown = [gr._stored(v) for v in values]  # pylint: disable=protected-access
         self.assertEqual(len(set(shown)), len(values), shown)
-        self.assertEqual(shown[0], 'A, B')
+        self.assertEqual(shown[0], '["A", "B"]')
         self.assertEqual(shown[5], '[true]')
 
     def test_keys_with_dots_or_brackets_do_not_read_like_paths(self):

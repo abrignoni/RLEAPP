@@ -5,20 +5,20 @@
     "function_name": "grindrSenderNames",
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
-    "number_of_rows": 21,
-    "total_data_size_bytes": 1836,
+    "number_of_rows": 22,
+    "total_data_size_bytes": 1932,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrSenderNames.caseSYNTH001.zip",
-    "start_time": "2026-12-16T05:21:32.100026+00:00",
-    "end_time": "2026-12-16T05:21:32.128977+00:00",
-    "run_time_seconds": 0.0021071434020996094,
+    "start_time": "2026-12-16T05:41:10.596989+00:00",
+    "end_time": "2026-12-16T05:41:10.625430+00:00",
+    "run_time_seconds": 0.002221822738647461,
     "last_commit": {
-      "hash": "4fd5bc48ed9a2d12fd9ddfc189a98405e4c4ffad",
+      "hash": "a23b3da6870692bde071ef9d897c2c80bf9fb330",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T22:18:19-07:00",
-      "message": "grindrReturn: nameless mediaFiles entries, same-named files, message coordinates in KML"
+      "date": "2026-12-15T22:21:48-07:00",
+      "message": "grindrReturn: lists and field paths read one way only; deep text sender does not stop a run"
     }
   },
   "headers": [
@@ -237,6 +237,16 @@
       1780308780,
       "100000004",
       "\"5\"",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308810,
+      1780308810,
+      "100000004",
+      "\"SYNTH Line\\nBreak\"",
       "",
       1,
       1,

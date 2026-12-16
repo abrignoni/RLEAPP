@@ -6,19 +6,19 @@
     "case_number": "caseSYNTH001",
     "number_of_columns": 5,
     "number_of_rows": 50,
-    "total_data_size_bytes": 6307,
+    "total_data_size_bytes": 6329,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrProfile.caseSYNTH001.zip",
-    "start_time": "2026-12-16T05:21:31.899028+00:00",
-    "end_time": "2026-12-16T05:21:31.934893+00:00",
-    "run_time_seconds": 0.0020599365234375,
+    "start_time": "2026-12-16T05:41:10.282209+00:00",
+    "end_time": "2026-12-16T05:41:10.313110+00:00",
+    "run_time_seconds": 0.0017840862274169922,
     "last_commit": {
-      "hash": "4fd5bc48ed9a2d12fd9ddfc189a98405e4c4ffad",
+      "hash": "a23b3da6870692bde071ef9d897c2c80bf9fb330",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T22:18:19-07:00",
-      "message": "grindrReturn: nameless mediaFiles entries, same-named files, message coordinates in KML"
+      "date": "2026-12-15T22:21:48-07:00",
+      "message": "grindrReturn: lists and field paths read one way only; deep text sender does not stop a run"
     }
   },
   "headers": [
@@ -194,35 +194,35 @@
       "100000001",
       "publicProfile",
       "tribes",
-      "SYNTHTRIBE",
+      "[\"SYNTHTRIBE\"]",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
       "100000001",
       "publicProfile",
       "tribesImInto",
-      "SYNTHA, SYNTHB",
+      "[\"SYNTHA\", \"SYNTHB\"]",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
       "100000001",
       "publicProfile",
       "lookingFor",
-      "SYNTH_LOOK",
+      "[\"SYNTH_LOOK\"]",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
       "100000001",
       "publicProfile",
       "meetAt",
-      "SYNTH_PLACE",
+      "[\"SYNTH_PLACE\"]",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
       "100000001",
       "publicProfile",
       "tags",
-      "synthtag",
+      "[\"synthtag\"]",
       "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
     ],
     [
