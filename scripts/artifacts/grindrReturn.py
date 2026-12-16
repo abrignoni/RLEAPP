@@ -646,7 +646,7 @@ def _load(context, path, quiet=False, unread=None):
     '''The decoded JSON of a file, or unread when it cannot be opened or decoded. Pass
     unread=_UNREAD to tell a file that could not be read from one that holds null.'''
     try:
-        with open(path, 'r', encoding='utf-8') as fh:
+        with open(path, 'r', encoding='utf-8-sig') as fh:
             return json.load(fh)
     except (OSError, ValueError) as ex:
         if not quiet:
@@ -674,16 +674,30 @@ def _records(rel, value, label):
     return [item for _, item in _indexed(rel, value, label)]
 
 
+def _evidence_name(context, path):
+    '''The file's name as it is in the evidence. Extraction can change a name (a character
+    Windows does not allow, or a second file of the same name), and the JSON names the
+    original, so media is matched on the name the seeker recorded, when it recorded one.'''
+    infos = getattr(context.get_seeker(), 'file_infos', None)
+    info = infos.get(str(path)) if isinstance(infos, dict) else None
+    source = getattr(info, 'source_path', None)
+    return _parts(source)[-1] if isinstance(source, str) and source else _parts(path)[-1]
+
+
 def _media_index(context):
     '''Maps (return root, file name) to the list of non-JSON files of that name found in the
-    return's *_report folders. Keyed on the root so two returns never share a file.'''
+    return's *_report folders. Keyed on the root so two returns never share a file, and on
+    the name the file has in the evidence, not the name it was extracted under.'''
     index = {}
     roots = _roots(context)
     for file_found in context.get_files_found():
         split = _split(file_found)
-        if not split or split[0] not in roots or split[2].lower().endswith('.json') or not os.path.isfile(str(file_found)):
+        if not split or split[0] not in roots or not os.path.isfile(str(file_found)):
             continue
-        index.setdefault((split[0], split[2]), []).append(file_found)
+        name = _evidence_name(context, file_found)
+        if name.lower().endswith('.json'):
+            continue
+        index.setdefault((split[0], name), []).append(file_found)
     return index
 
 

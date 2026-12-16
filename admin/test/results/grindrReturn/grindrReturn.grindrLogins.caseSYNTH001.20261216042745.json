@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrLogins.caseSYNTH001.zip",
-    "start_time": "2026-12-16T04:25:19.278322+00:00",
-    "end_time": "2026-12-16T04:25:19.304664+00:00",
-    "run_time_seconds": 0.0009465217590332031,
+    "start_time": "2026-12-16T04:27:45.537988+00:00",
+    "end_time": "2026-12-16T04:27:45.568725+00:00",
+    "run_time_seconds": 0.001398324966430664,
     "last_commit": {
-      "hash": "b42033f4b6607686d4a6321a12d5b39b5a0bde76",
+      "hash": "f8e83aa00f8236bc71fe98fe792a7f9ef6dde3e8",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T21:14:46-07:00",
-      "message": "grindrReturn: text senders that read as JSON, unread message lists, text coordinates"
+      "date": "2026-12-15T21:25:33-07:00",
+      "message": "grindrReturn: post position, coordinates not read, counts only against a read list"
     }
   },
   "headers": [

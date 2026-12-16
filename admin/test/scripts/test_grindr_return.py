@@ -80,6 +80,20 @@ class GrindrLabelTest(unittest.TestCase):
         self.assertEqual(labels[data], 'Second')
 
 
+class GrindrEvidenceNameTest(unittest.TestCase):
+    '''Media is matched on the name a file has in the evidence, not its extracted name.'''
+
+    def test_name_recorded_by_the_seeker_wins(self):
+        staged = 'C:/out/data/r/chat_report/synth_01.jpg'
+        infos = {staged: types.SimpleNamespace(source_path='r/chat_report/synth:01.jpg')}
+        context = types.SimpleNamespace(get_seeker=lambda: types.SimpleNamespace(file_infos=infos))
+        self.assertEqual(gr._evidence_name(context, staged), 'synth:01.jpg')  # pylint: disable=protected-access
+
+    def test_staged_name_when_nothing_is_recorded(self):
+        context = types.SimpleNamespace(get_seeker=types.SimpleNamespace)
+        self.assertEqual(gr._evidence_name(context, 'C:/out/data/r/chat_report/a.jpg'), 'a.jpg')  # pylint: disable=protected-access
+
+
 class GrindrSenderLabelTest(unittest.TestCase):
     '''A null sender, an empty sender and display names that read like the placeholders must
     all get different labels.'''

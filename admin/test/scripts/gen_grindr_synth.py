@@ -43,7 +43,8 @@ Covered:
     location entry and a Right Now post, and two Right Now posts with identical fields that
     their Post number keeps apart
   - a return (100000005) whose chat_report.json is not valid JSON but whose chat_report folder
-    holds a media file: the file must still be listed by Chat Media
+    holds a media file: the file must still be listed by Chat Media. Its only marker file
+    starts with a UTF-8 byte order mark, which must not keep the return from being read
   - a third decoy whose law_enforcement_profile_report.json is not valid JSON: logged, adds
     nothing
 
@@ -354,7 +355,9 @@ def malformed_return(root):
 
 
 def unreadable_chat_return(root):
-    _write(root, "law_enforcement_profile_report", {"publicProfile": {"displayName": "SYNTH Unread"}})
+    _write(root, "law_enforcement_profile_report", None, {
+        "law_enforcement_profile_report.json":
+            b'\xef\xbb\xbf{"publicProfile": {"displayName": "SYNTH Unread"}}'})
     _write(root, "chat_report", None, {"chat_report.json": b'{"conversations": [', "synthorphan.jpg": _jpeg((9, 200, 9))})
 
 
