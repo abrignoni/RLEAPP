@@ -1,0 +1,103 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Locations",
+    "function_name": "grindrLocations",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 9,
+    "number_of_rows": 6,
+    "total_data_size_bytes": 649,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrLocations.caseSYNTH001.zip",
+    "start_time": "2026-12-16T14:18:13.128700+00:00",
+    "end_time": "2026-12-16T14:18:13.156041+00:00",
+    "run_time_seconds": 0.0011260509490966797,
+    "last_commit": {
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
+    }
+  },
+  "headers": [
+    "Timestamp",
+    "Return Folder",
+    "Latitude",
+    "Longitude",
+    "City",
+    "State",
+    "Country",
+    "Coordinates Not Read (as stored)",
+    "Source File"
+  ],
+  "data": [
+    [
+      1767517200,
+      "returns/100000001",
+      -40.5,
+      -130.25,
+      "Synth City",
+      "ZZ",
+      "ZZZ",
+      "",
+      "returns/100000001/location_report/location_report.json"
+    ],
+    [
+      1767691800,
+      "returns/100000001",
+      -40.75,
+      -130.5,
+      "Synth Town",
+      "ZZ",
+      "ZZZ",
+      "",
+      "returns/100000001/location_report/location_report.json"
+    ],
+    [
+      1780272000,
+      "returns/100000004",
+      -42.0,
+      -132.0,
+      "Synth Odd",
+      "ZZ",
+      "ZZZ",
+      "",
+      "returns/100000004/location_report/location_report.json"
+    ],
+    [
+      "",
+      "returns/100000004",
+      -42.5,
+      -132.5,
+      "Synth Odd",
+      "ZZ",
+      "ZZZ",
+      "",
+      "returns/100000004/location_report/location_report.json"
+    ],
+    [
+      1780281000,
+      "returns/100000004",
+      "",
+      "",
+      "Synth Odd",
+      "ZZ",
+      "ZZZ",
+      "lat=100\nlon=200",
+      "returns/100000004/location_report/location_report.json"
+    ],
+    [
+      1780279200,
+      "returns/100000004",
+      "",
+      "",
+      "Synth Odd",
+      "ZZ",
+      "ZZZ",
+      "lat=\"-42.75\"\nlon=\"-132.75\"",
+      "returns/100000004/location_report/location_report.json"
+    ]
+  ]
+}

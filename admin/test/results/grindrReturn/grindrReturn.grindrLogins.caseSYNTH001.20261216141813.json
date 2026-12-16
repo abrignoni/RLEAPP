@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Login Activity",
+    "function_name": "grindrLogins",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 13,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 316,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrLogins.caseSYNTH001.zip",
+    "start_time": "2026-12-16T14:18:13.341865+00:00",
+    "end_time": "2026-12-16T14:18:13.371863+00:00",
+    "run_time_seconds": 0.0009510517120361328,
+    "last_commit": {
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
+    }
+  },
+  "headers": [
+    "Timestamp (as stored, no zone)",
+    "Return Folder",
+    "Result",
+    "IP Address",
+    "Client Source Port",
+    "Platform",
+    "Platform Version",
+    "App Version",
+    "User Agent",
+    "Device ID",
+    "Locale",
+    "User Roles",
+    "Source File"
+  ],
+  "data": [
+    [
+      "2026-01-04 08:59:00.123",
+      "returns/100000001",
+      "SynthResult",
+      "192.0.2.10",
+      50001,
+      "Android",
+      "99",
+      "99.1.0.123456",
+      "SynthAgent/1.0",
+      "synthdevice0001",
+      "en_ZZ",
+      "[]",
+      "returns/100000001/login_report/login_report.json"
+    ],
+    [
+      "2026-02-01 07:59:00.456",
+      "returns/100000001",
+      "SynthResult",
+      "198.51.100.20",
+      "",
+      "WEB",
+      "",
+      "9.9",
+      "SynthBrowser/2.0",
+      "web",
+      "en_ZZ",
+      "[]",
+      "returns/100000001/login_report/login_report.json"
+    ]
+  ]
+}

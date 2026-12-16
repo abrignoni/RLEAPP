@@ -1,0 +1,42 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Admin Comments",
+    "function_name": "grindrAdminComments",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 6,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 134,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrAdminComments.caseSYNTH001.zip",
+    "start_time": "2026-12-16T14:18:13.101150+00:00",
+    "end_time": "2026-12-16T14:18:13.128197+00:00",
+    "run_time_seconds": 0.0010066032409667969,
+    "last_commit": {
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
+    }
+  },
+  "headers": [
+    "Created (as stored, no zone)",
+    "Return Folder",
+    "Audit ID",
+    "Admin User ID",
+    "Comment",
+    "Source File"
+  ],
+  "data": [
+    [
+      "2026-03-11 00:00:00.000001",
+      "returns/100000001",
+      1,
+      2,
+      "synthetic admin comment",
+      "returns/100000001/admin_comments_report/admin_comments_report.json"
+    ]
+  ]
+}

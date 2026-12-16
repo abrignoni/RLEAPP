@@ -1,0 +1,44 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Saved Phrases",
+    "function_name": "grindrSavedPhrases",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 4,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 180,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrSavedPhrases.caseSYNTH001.zip",
+    "start_time": "2026-12-16T14:18:12.829646+00:00",
+    "end_time": "2026-12-16T14:18:12.866594+00:00",
+    "run_time_seconds": 0.001802682876586914,
+    "last_commit": {
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
+    }
+  },
+  "headers": [
+    "Return Folder",
+    "Position",
+    "Phrase",
+    "Source File"
+  ],
+  "data": [
+    [
+      "returns/100000001",
+      1,
+      "synthetic saved phrase one",
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      "returns/100000001",
+      2,
+      "synthetic saved phrase two",
+      "returns/100000001/chat_report/chat_report.json"
+    ]
+  ]
+}

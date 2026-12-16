@@ -1,0 +1,256 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Sender Names",
+    "function_name": "grindrSenderNames",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 8,
+    "number_of_rows": 22,
+    "total_data_size_bytes": 2076,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrSenderNames.caseSYNTH001.zip",
+    "start_time": "2026-12-16T14:18:13.195473+00:00",
+    "end_time": "2026-12-16T14:18:13.225607+00:00",
+    "run_time_seconds": 0.002312898635864258,
+    "last_commit": {
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
+    }
+  },
+  "headers": [
+    "First Message",
+    "Last Message",
+    "Return Folder",
+    "Sender (display name)",
+    "Sender = Profile Display Name",
+    "Conversations",
+    "Messages",
+    "Source File"
+  ],
+  "data": [
+    [
+      1775037600,
+      1775037720,
+      "a/100000003",
+      "SYNTH Twin X",
+      "Yes",
+      1,
+      2,
+      "a/100000003/chat_report/chat_report.json"
+    ],
+    [
+      1775037660,
+      1775037660,
+      "a/100000003",
+      "SYNTH Peer X",
+      "No",
+      1,
+      1,
+      "a/100000003/chat_report/chat_report.json"
+    ],
+    [
+      1775037660,
+      1775037660,
+      "b/100000003",
+      "SYNTH Peer Y",
+      "No",
+      1,
+      1,
+      "b/100000003/chat_report/chat_report.json"
+    ],
+    [
+      1775037600,
+      1775037600,
+      "b/100000003",
+      "SYNTH Twin Y",
+      "Yes",
+      1,
+      1,
+      "b/100000003/chat_report/chat_report.json"
+    ],
+    [
+      1767607200,
+      1773144420,
+      "returns/100000001",
+      "SYNTH Owner",
+      "Yes",
+      3,
+      12,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1767607560,
+      1769933040,
+      "returns/100000001",
+      "(null)",
+      "No",
+      2,
+      2,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1767607260,
+      1767607380,
+      "returns/100000001",
+      "SYNTH Peer A",
+      "No",
+      1,
+      2,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1769932800,
+      1769932980,
+      "returns/100000001",
+      "SYNTH Peer B",
+      "No",
+      1,
+      2,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1773144060,
+      1773144180,
+      "returns/100000001",
+      "SYNTH Peer C",
+      "No",
+      1,
+      2,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1769933100,
+      1769933100,
+      "returns/100000001",
+      "(empty)",
+      "No",
+      1,
+      1,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1780308180,
+      1780311600,
+      "returns/100000004",
+      "SYNTH Odd",
+      "",
+      2,
+      6,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308060,
+      1780308060,
+      "returns/100000004",
+      "(null)",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308420,
+      1780308420,
+      "returns/100000004",
+      "5",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308540,
+      1780308540,
+      "returns/100000004",
+      "[\"SYNTH A\", \"SYNTH B\"]",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308480,
+      1780308480,
+      "returns/100000004",
+      "[\"SYNTH A, SYNTH B\"]",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308660,
+      1780308660,
+      "returns/100000004",
+      "[1]",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308600,
+      1780308600,
+      "returns/100000004",
+      "[true]",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308720,
+      1780308720,
+      "returns/100000004",
+      "(no sender key)",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308300,
+      1780308300,
+      "returns/100000004",
+      "\"\"(null)\"\"",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308120,
+      1780308120,
+      "returns/100000004",
+      "\"(null)\"",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308780,
+      1780308780,
+      "returns/100000004",
+      "\"5\"",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780308810,
+      1780308810,
+      "returns/100000004",
+      "\"SYNTH Line\\nBreak\"",
+      "",
+      1,
+      1,
+      "returns/100000004/chat_report/chat_report.json"
+    ]
+  ]
+}

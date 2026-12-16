@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Profile Photos",
+    "function_name": "grindrProfilePhotos",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 7,
+    "number_of_rows": 3,
+    "total_data_size_bytes": 314,
+    "media_checkins": 2,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrProfilePhotos.caseSYNTH001.zip",
+    "start_time": "2026-12-16T14:18:13.255031+00:00",
+    "end_time": "2026-12-16T14:18:13.284583+00:00",
+    "run_time_seconds": 0.0015766620635986328,
+    "last_commit": {
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
+    }
+  },
+  "headers": [
+    "Return Folder",
+    "Position",
+    "Media",
+    "File Name",
+    "Has Face (as stored)",
+    "Timestamp (as stored)",
+    "Source File"
+  ],
+  "data": [
+    [
+      "returns/100000001",
+      1,
+      "mock_hash_for_synthprof0001.jpg",
+      "synthprof0001.jpg",
+      "true",
+      "",
+      "returns/100000001/media_report/media_report.json"
+    ],
+    [
+      "returns/100000001",
+      "",
+      "mock_hash_for_synthprof0002.jpg",
+      "synthprof0002.jpg",
+      "false",
+      "",
+      "returns/100000001/media_report/media_report.json"
+    ],
+    [
+      "returns/100000004",
+      1,
+      "",
+      "{\"synth\": 1}",
+      "",
+      "",
+      "returns/100000004/media_report/media_report.json"
+    ]
+  ]
+}

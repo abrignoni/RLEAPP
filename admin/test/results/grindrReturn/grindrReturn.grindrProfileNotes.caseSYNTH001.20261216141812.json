@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Profile Notes",
+    "function_name": "grindrProfileNotes",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 6,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 254,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrProfileNotes.caseSYNTH001.zip",
+    "start_time": "2026-12-16T14:18:12.951660+00:00",
+    "end_time": "2026-12-16T14:18:12.984899+00:00",
+    "run_time_seconds": 0.0018420219421386719,
+    "last_commit": {
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
+    }
+  },
+  "headers": [
+    "Return Folder",
+    "Counterparty Profile ID",
+    "Name",
+    "Phone Number",
+    "Note",
+    "Source File"
+  ],
+  "data": [
+    [
+      "returns/100000001",
+      900000004,
+      "SYNTH Noted",
+      "(555) 010-0001",
+      "synthetic note text",
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "returns/100000001",
+      900000006,
+      "",
+      "",
+      "synthetic note two",
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
+    ]
+  ]
+}

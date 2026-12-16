@@ -1,0 +1,59 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Purchases",
+    "function_name": "grindrPurchases",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 9,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 257,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrPurchases.caseSYNTH001.zip",
+    "start_time": "2026-12-16T14:18:13.070952+00:00",
+    "end_time": "2026-12-16T14:18:13.100662+00:00",
+    "run_time_seconds": 0.0009191036224365234,
+    "last_commit": {
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
+    }
+  },
+  "headers": [
+    "Time",
+    "Expires",
+    "Return Folder",
+    "Record",
+    "Product",
+    "Type",
+    "Auto Renew Enabled",
+    "Purchase Platform",
+    "Source File"
+  ],
+  "data": [
+    [
+      1767225600,
+      1769904000,
+      "returns/100000001",
+      "subscriptions",
+      "SYNTHPLAN",
+      "",
+      "false",
+      "",
+      "returns/100000001/purchase_report/purchase_report.json"
+    ],
+    [
+      1767225600,
+      "",
+      "returns/100000001",
+      "subscriptionTransactions",
+      "SYNTHPLAN",
+      "SYNTH_PURCHASE",
+      "",
+      "SYNTH_STORE",
+      "returns/100000001/purchase_report/purchase_report.json"
+    ]
+  ]
+}

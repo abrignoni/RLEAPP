@@ -1,0 +1,116 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Conversations",
+    "function_name": "grindrConversations",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 8,
+    "number_of_rows": 8,
+    "total_data_size_bytes": 1122,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrConversations.caseSYNTH001.zip",
+    "start_time": "2026-12-16T14:18:13.312552+00:00",
+    "end_time": "2026-12-16T14:18:13.341270+00:00",
+    "run_time_seconds": 0.0021715164184570312,
+    "last_commit": {
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
+    }
+  },
+  "headers": [
+    "First Message",
+    "Last Message",
+    "Return Folder",
+    "Conversation",
+    "Muted",
+    "Messages",
+    "Senders",
+    "Source File"
+  ],
+  "data": [
+    [
+      1775037600,
+      1775037720,
+      "a/100000003",
+      "a/100000003 #1",
+      "false",
+      3,
+      "SYNTH Twin X\nSYNTH Peer X",
+      "a/100000003/chat_report/chat_report.json"
+    ],
+    [
+      1775037600,
+      1775037660,
+      "b/100000003",
+      "b/100000003 #1",
+      "false",
+      2,
+      "SYNTH Twin Y\nSYNTH Peer Y",
+      "b/100000003/chat_report/chat_report.json"
+    ],
+    [
+      1767607200,
+      1767607560,
+      "returns/100000001",
+      "returns/100000001 #1",
+      "false",
+      7,
+      "SYNTH Owner\nSYNTH Peer A\n(null)",
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1769932800,
+      1769933100,
+      "returns/100000001",
+      "returns/100000001 #2",
+      "true",
+      6,
+      "SYNTH Peer B\nSYNTH Owner\n(null)\n(empty)",
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1773144000,
+      1773144420,
+      "returns/100000001",
+      "returns/100000001 #3",
+      "false",
+      8,
+      "SYNTH Owner\nSYNTH Peer C",
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1780308060,
+      1780308840,
+      "returns/100000004",
+      "returns/100000004 #2",
+      "false",
+      "16 of 17 read",
+      "SYNTH Odd\n(null)\n\"(null)\"\n\"\"(null)\"\"\n5\n[\"SYNTH A, SYNTH B\"]\n[\"SYNTH A\", \"SYNTH B\"]\n[true]\n[1]\n(no sender key)\n\"5\"\n\"SYNTH Line\\nBreak\"",
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      "",
+      "",
+      "returns/100000004",
+      "returns/100000004 #3",
+      "false",
+      "",
+      "",
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780311600,
+      1780311600,
+      "returns/100000004",
+      "returns/100000004 #4",
+      "false",
+      "1 of 2 read",
+      "SYNTH Odd",
+      "returns/100000004/chat_report/chat_report.json"
+    ]
+  ]
+}

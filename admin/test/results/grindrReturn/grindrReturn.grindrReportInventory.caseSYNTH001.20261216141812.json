@@ -1,0 +1,656 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Report Inventory",
+    "function_name": "grindrReportInventory",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 7,
+    "number_of_rows": 69,
+    "total_data_size_bytes": 8645,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrReportInventory.caseSYNTH001.zip",
+    "start_time": "2026-12-16T14:18:12.867159+00:00",
+    "end_time": "2026-12-16T14:18:12.916253+00:00",
+    "run_time_seconds": 0.004512310028076172,
+    "last_commit": {
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
+    }
+  },
+  "headers": [
+    "Return Folder",
+    "Report",
+    "Key",
+    "Kind",
+    "Entries",
+    "Parsed By",
+    "Source File"
+  ],
+  "data": [
+    [
+      "a/100000003",
+      "chat_report",
+      "conversations",
+      "list",
+      1,
+      "Messages, Conversations, Sender Names",
+      "a/100000003/chat_report/chat_report.json"
+    ],
+    [
+      "a/100000003",
+      "chat_report",
+      "mediaFiles",
+      "list",
+      1,
+      "Chat Media",
+      "a/100000003/chat_report/chat_report.json"
+    ],
+    [
+      "a/100000003",
+      "chat_report",
+      "prefsPhrases",
+      "list",
+      0,
+      "Saved Phrases",
+      "a/100000003/chat_report/chat_report.json"
+    ],
+    [
+      "a/100000003",
+      "law_enforcement_profile_report",
+      "publicProfile",
+      "object",
+      1,
+      "Profile",
+      "a/100000003/law_enforcement_profile_report/law_enforcement_profile_report.json"
+    ],
+    [
+      "b/100000003",
+      "chat_report",
+      "conversations",
+      "list",
+      1,
+      "Messages, Conversations, Sender Names",
+      "b/100000003/chat_report/chat_report.json"
+    ],
+    [
+      "b/100000003",
+      "chat_report",
+      "mediaFiles",
+      "list",
+      1,
+      "Chat Media",
+      "b/100000003/chat_report/chat_report.json"
+    ],
+    [
+      "b/100000003",
+      "chat_report",
+      "prefsPhrases",
+      "list",
+      0,
+      "Saved Phrases",
+      "b/100000003/chat_report/chat_report.json"
+    ],
+    [
+      "b/100000003",
+      "law_enforcement_profile_report",
+      "publicProfile",
+      "object",
+      1,
+      "Profile",
+      "b/100000003/law_enforcement_profile_report/law_enforcement_profile_report.json"
+    ],
+    [
+      "returns/100000001",
+      "admin_comments_report",
+      "adminComments",
+      "list",
+      1,
+      "Admin Comments",
+      "returns/100000001/admin_comments_report/admin_comments_report.json"
+    ],
+    [
+      "returns/100000001",
+      "albums_report",
+      "albums",
+      "list",
+      2,
+      "Albums",
+      "returns/100000001/albums_report/albums_report.json"
+    ],
+    [
+      "returns/100000001",
+      "blocks_and_faves_report",
+      "profilesBlocked",
+      "list",
+      2,
+      "Blocks and Favorites",
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "returns/100000001",
+      "blocks_and_faves_report",
+      "blockedByProfiles",
+      "list",
+      1,
+      "Blocks and Favorites",
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "returns/100000001",
+      "blocks_and_faves_report",
+      "profilesFaved",
+      "list",
+      1,
+      "Blocks and Favorites",
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "returns/100000001",
+      "blocks_and_faves_report",
+      "favedByProfiles",
+      "list",
+      1,
+      "Blocks and Favorites",
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "returns/100000001",
+      "blocks_and_faves_report",
+      "notes",
+      "list",
+      2,
+      "Profile Notes",
+      "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "returns/100000001",
+      "braze_report",
+      "brazeData",
+      "object",
+      14,
+      "Braze Data",
+      "returns/100000001/braze_report/braze_report.json"
+    ],
+    [
+      "returns/100000001",
+      "chat_report",
+      "conversations",
+      "list",
+      3,
+      "Messages, Conversations, Sender Names",
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      "returns/100000001",
+      "chat_report",
+      "mediaFiles",
+      "list",
+      6,
+      "Chat Media",
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      "returns/100000001",
+      "chat_report",
+      "prefsPhrases",
+      "list",
+      2,
+      "Saved Phrases",
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      "returns/100000001",
+      "http_report",
+      "latestIpAddresses",
+      "list",
+      1,
+      "Other Records",
+      "returns/100000001/http_report/http_report.json"
+    ],
+    [
+      "returns/100000001",
+      "law_enforcement_profile_report",
+      "publicProfile",
+      "object",
+      29,
+      "Profile",
+      "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
+    ],
+    [
+      "returns/100000001",
+      "law_enforcement_profile_report",
+      "testStatus",
+      "object",
+      4,
+      "Profile",
+      "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
+    ],
+    [
+      "returns/100000001",
+      "law_enforcement_profile_report",
+      "insights",
+      "object",
+      6,
+      "Profile",
+      "returns/100000001/law_enforcement_profile_report/law_enforcement_profile_report.json"
+    ],
+    [
+      "returns/100000001",
+      "location_report",
+      "locations",
+      "list",
+      2,
+      "Locations",
+      "returns/100000001/location_report/location_report.json"
+    ],
+    [
+      "returns/100000001",
+      "login_report",
+      "loginActivity",
+      "list",
+      2,
+      "Login Activity",
+      "returns/100000001/login_report/login_report.json"
+    ],
+    [
+      "returns/100000001",
+      "media_report",
+      "profilePhotos",
+      "list",
+      2,
+      "Profile Photos",
+      "returns/100000001/media_report/media_report.json"
+    ],
+    [
+      "returns/100000001",
+      "moderation_report",
+      "flagsReceived",
+      "list",
+      1,
+      "Other Records",
+      "returns/100000001/moderation_report/moderation_report.json"
+    ],
+    [
+      "returns/100000001",
+      "moderation_report",
+      "flagsGiven",
+      "list",
+      0,
+      "Other Records",
+      "returns/100000001/moderation_report/moderation_report.json"
+    ],
+    [
+      "returns/100000001",
+      "moderation_report",
+      "synthUnknownList",
+      "list",
+      1,
+      "Other Records",
+      "returns/100000001/moderation_report/moderation_report.json"
+    ],
+    [
+      "returns/100000001",
+      "purchase_report",
+      "subscriptions",
+      "list",
+      1,
+      "Purchases",
+      "returns/100000001/purchase_report/purchase_report.json"
+    ],
+    [
+      "returns/100000001",
+      "purchase_report",
+      "subscriptionTransactions",
+      "list",
+      1,
+      "Purchases",
+      "returns/100000001/purchase_report/purchase_report.json"
+    ],
+    [
+      "returns/100000001",
+      "purchase_report",
+      "consumableInventory",
+      "list",
+      1,
+      "Other Records",
+      "returns/100000001/purchase_report/purchase_report.json"
+    ],
+    [
+      "returns/100000001",
+      "purchase_report",
+      "consumableTransactions",
+      "list",
+      0,
+      "Other Records",
+      "returns/100000001/purchase_report/purchase_report.json"
+    ],
+    [
+      "returns/100000001",
+      "purchase_report",
+      "consumableInventoryV2",
+      "list",
+      0,
+      "Other Records",
+      "returns/100000001/purchase_report/purchase_report.json"
+    ],
+    [
+      "returns/100000001",
+      "purchase_report",
+      "consumableTransactionsV2",
+      "list",
+      0,
+      "Other Records",
+      "returns/100000001/purchase_report/purchase_report.json"
+    ],
+    [
+      "returns/100000001",
+      "right_now_report",
+      "posts",
+      "list",
+      2,
+      "Right Now Posts",
+      "returns/100000001/right_now_report/right_now_report.json"
+    ],
+    [
+      "returns/100000001",
+      "right_now_report",
+      "requests",
+      "list",
+      1,
+      "Other Records",
+      "returns/100000001/right_now_report/right_now_report.json"
+    ],
+    [
+      "returns/100000002",
+      "blocks_and_faves_report",
+      "profilesBlocked",
+      "list",
+      0,
+      "Blocks and Favorites",
+      "returns/100000002/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "returns/100000002",
+      "blocks_and_faves_report",
+      "blockedByProfiles",
+      "list",
+      0,
+      "Blocks and Favorites",
+      "returns/100000002/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "returns/100000002",
+      "blocks_and_faves_report",
+      "profilesFaved",
+      "list",
+      0,
+      "Blocks and Favorites",
+      "returns/100000002/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "returns/100000002",
+      "blocks_and_faves_report",
+      "favedByProfiles",
+      "list",
+      0,
+      "Blocks and Favorites",
+      "returns/100000002/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "returns/100000002",
+      "blocks_and_faves_report",
+      "notes",
+      "list",
+      0,
+      "Profile Notes",
+      "returns/100000002/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "returns/100000002",
+      "braze_report",
+      "brazeData",
+      "null",
+      "",
+      "Braze Data",
+      "returns/100000002/braze_report/braze_report.json"
+    ],
+    [
+      "returns/100000002",
+      "chat_report",
+      "conversations",
+      "list",
+      0,
+      "Messages, Conversations, Sender Names",
+      "returns/100000002/chat_report/chat_report.json"
+    ],
+    [
+      "returns/100000002",
+      "chat_report",
+      "mediaFiles",
+      "list",
+      0,
+      "Chat Media",
+      "returns/100000002/chat_report/chat_report.json"
+    ],
+    [
+      "returns/100000002",
+      "chat_report",
+      "prefsPhrases",
+      "list",
+      0,
+      "Saved Phrases",
+      "returns/100000002/chat_report/chat_report.json"
+    ],
+    [
+      "returns/100000002",
+      "law_enforcement_profile_report",
+      "publicProfile",
+      "object",
+      1,
+      "Profile",
+      "returns/100000002/law_enforcement_profile_report/law_enforcement_profile_report.json"
+    ],
+    [
+      "returns/100000002",
+      "law_enforcement_profile_report",
+      "testStatus",
+      "object",
+      0,
+      "Profile",
+      "returns/100000002/law_enforcement_profile_report/law_enforcement_profile_report.json"
+    ],
+    [
+      "returns/100000002",
+      "law_enforcement_profile_report",
+      "insights",
+      "object",
+      0,
+      "Profile",
+      "returns/100000002/law_enforcement_profile_report/law_enforcement_profile_report.json"
+    ],
+    [
+      "returns/100000002",
+      "location_report",
+      "locations",
+      "list",
+      0,
+      "Locations",
+      "returns/100000002/location_report/location_report.json"
+    ],
+    [
+      "returns/100000004",
+      "admin_comments_report",
+      "adminComments",
+      "object",
+      1,
+      "not parsed (not a list)",
+      "returns/100000004/admin_comments_report/admin_comments_report.json"
+    ],
+    [
+      "returns/100000004",
+      "albums_report",
+      "albums",
+      "list",
+      1,
+      "Albums",
+      "returns/100000004/albums_report/albums_report.json"
+    ],
+    [
+      "returns/100000004",
+      "blocks_and_faves_report",
+      "(top level)",
+      "list",
+      2,
+      "not parsed",
+      "returns/100000004/blocks_and_faves_report/blocks_and_faves_report.json"
+    ],
+    [
+      "returns/100000004",
+      "chat_report",
+      "conversations",
+      "list",
+      4,
+      "Messages, Conversations, Sender Names",
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      "returns/100000004",
+      "chat_report",
+      "mediaFiles",
+      "list",
+      4,
+      "Chat Media",
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      "returns/100000004",
+      "chat_report",
+      "prefsPhrases",
+      "list",
+      0,
+      "Saved Phrases",
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      "returns/100000004",
+      "law_enforcement_profile_report",
+      "publicProfile",
+      "object",
+      0,
+      "Profile",
+      "returns/100000004/law_enforcement_profile_report/law_enforcement_profile_report.json"
+    ],
+    [
+      "returns/100000004",
+      "location_report",
+      "locations",
+      "list",
+      5,
+      "Locations",
+      "returns/100000004/location_report/location_report.json"
+    ],
+    [
+      "returns/100000004",
+      "login_report",
+      "loginActivity",
+      "null",
+      "",
+      "not parsed (not a list)",
+      "returns/100000004/login_report/login_report.json"
+    ],
+    [
+      "returns/100000004",
+      "media_report",
+      "profilePhotos",
+      "list",
+      1,
+      "Profile Photos",
+      "returns/100000004/media_report/media_report.json"
+    ],
+    [
+      "returns/100000004",
+      "purchase_report",
+      "(top level)",
+      "null",
+      "",
+      "not parsed",
+      "returns/100000004/purchase_report/purchase_report.json"
+    ],
+    [
+      "returns/100000004",
+      "right_now_report",
+      "posts",
+      "list",
+      3,
+      "Right Now Posts",
+      "returns/100000004/right_now_report/right_now_report.json"
+    ],
+    [
+      "returns/100000004",
+      "right_now_report",
+      "requests",
+      "list",
+      0,
+      "Other Records",
+      "returns/100000004/right_now_report/right_now_report.json"
+    ],
+    [
+      "returns/100000004",
+      "synth_empty_report",
+      "(top level)",
+      "object",
+      0,
+      "not parsed",
+      "returns/100000004/synth_empty_report/synth_empty_report.json"
+    ],
+    [
+      "returns/100000004",
+      "synth_number_report",
+      "synthNumbers",
+      "list",
+      3,
+      "Other Records",
+      "returns/100000004/synth_number_report/synth_number_report.json"
+    ],
+    [
+      "returns/100000004",
+      "synth_repeat_report",
+      "synthList",
+      "list",
+      2,
+      "Other Records",
+      "returns/100000004/synth_repeat_report/synth_repeat_report.json"
+    ],
+    [
+      "returns/100000004",
+      "synth_repeat_report",
+      "synthList",
+      "repeated key",
+      1,
+      "not parsed (earlier value of a repeated key)",
+      "returns/100000004/synth_repeat_report/synth_repeat_report.json"
+    ],
+    [
+      "returns/100000005",
+      "chat_report",
+      "(top level)",
+      "not read as JSON",
+      "",
+      "not parsed (file could not be read)",
+      "returns/100000005/chat_report/chat_report.json"
+    ],
+    [
+      "returns/100000005",
+      "law_enforcement_profile_report",
+      "publicProfile",
+      "object",
+      1,
+      "Profile",
+      "returns/100000005/law_enforcement_profile_report/law_enforcement_profile_report.json"
+    ]
+  ]
+}

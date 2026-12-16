@@ -1,0 +1,114 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Other Records",
+    "function_name": "grindrOtherRecords",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 6,
+    "number_of_rows": 10,
+    "total_data_size_bytes": 1238,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrOtherRecords.caseSYNTH001.zip",
+    "start_time": "2026-12-16T14:18:13.156575+00:00",
+    "end_time": "2026-12-16T14:18:13.194740+00:00",
+    "run_time_seconds": 0.003160238265991211,
+    "last_commit": {
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
+    }
+  },
+  "headers": [
+    "Return Folder",
+    "Report",
+    "Key",
+    "Position",
+    "Record (as stored)",
+    "Source File"
+  ],
+  "data": [
+    [
+      "returns/100000001",
+      "http_report",
+      "latestIpAddresses",
+      1,
+      "{\"synthIp\": \"203.0.113.5\"}",
+      "returns/100000001/http_report/http_report.json"
+    ],
+    [
+      "returns/100000001",
+      "moderation_report",
+      "flagsReceived",
+      1,
+      "{\"synthFlag\": \"received\"}",
+      "returns/100000001/moderation_report/moderation_report.json"
+    ],
+    [
+      "returns/100000001",
+      "moderation_report",
+      "synthUnknownList",
+      1,
+      "{\"synthKey\": 1}",
+      "returns/100000001/moderation_report/moderation_report.json"
+    ],
+    [
+      "returns/100000001",
+      "purchase_report",
+      "consumableInventory",
+      1,
+      "{\"synthItem\": \"boost\", \"quantity\": 1}",
+      "returns/100000001/purchase_report/purchase_report.json"
+    ],
+    [
+      "returns/100000001",
+      "right_now_report",
+      "requests",
+      1,
+      "{\"synthRequest\": 1}",
+      "returns/100000001/right_now_report/right_now_report.json"
+    ],
+    [
+      "returns/100000004",
+      "synth_number_report",
+      "synthNumbers",
+      1,
+      "9007199254740992.0",
+      "returns/100000004/synth_number_report/synth_number_report.json"
+    ],
+    [
+      "returns/100000004",
+      "synth_number_report",
+      "synthNumbers",
+      2,
+      "12345678901234567890",
+      "returns/100000004/synth_number_report/synth_number_report.json"
+    ],
+    [
+      "returns/100000004",
+      "synth_number_report",
+      "synthNumbers",
+      3,
+      "1.5",
+      "returns/100000004/synth_number_report/synth_number_report.json"
+    ],
+    [
+      "returns/100000004",
+      "synth_repeat_report",
+      "synthList",
+      1,
+      "\"second\"",
+      "returns/100000004/synth_repeat_report/synth_repeat_report.json"
+    ],
+    [
+      "returns/100000004",
+      "synth_repeat_report",
+      "synthList",
+      2,
+      "\"third\"",
+      "returns/100000004/synth_repeat_report/synth_repeat_report.json"
+    ]
+  ]
+}

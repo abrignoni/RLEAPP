@@ -1,0 +1,216 @@
+{
+  "metadata": {
+    "module_name": "grindrReturn",
+    "artifact_name": "Grindr Return - Chat Media",
+    "function_name": "grindrChatMedia",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 8,
+    "number_of_rows": 18,
+    "total_data_size_bytes": 1947,
+    "media_checkins": 13,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrChatMedia.caseSYNTH001.zip",
+    "start_time": "2026-12-16T14:18:13.398265+00:00",
+    "end_time": "2026-12-16T14:18:13.431090+00:00",
+    "run_time_seconds": 0.002446413040161133,
+    "last_commit": {
+      "hash": "289b53b52279e1b73ba4f604f6c7dcc6f31f7980",
+      "author_name": "OneSixForensics",
+      "author_email": "kyle@onesixforensics.com",
+      "date": "2026-12-16T00:54:59-07:00",
+      "message": "grindrReturn: the marker file that is read decides the return; rounded numbers are logged"
+    }
+  },
+  "headers": [
+    "Media File Timestamp",
+    "Return Folder",
+    "Media",
+    "File Name",
+    "In mediaFiles",
+    "On Disk",
+    "Messages Naming It",
+    "Source File"
+  ],
+  "data": [
+    [
+      1775037660,
+      "a/100000003",
+      "mock_hash_for_synthtwin.jpg",
+      "synthtwin.jpg",
+      "Yes",
+      "Yes",
+      1,
+      "a/100000003/chat_report/chat_report.json"
+    ],
+    [
+      "",
+      "a/100000003",
+      "",
+      "synthonlyb.jpg",
+      "No",
+      "No",
+      1,
+      "a/100000003/chat_report/chat_report.json"
+    ],
+    [
+      1775037660,
+      "b/100000003",
+      "mock_hash_for_synthtwin.jpg",
+      "synthtwin.jpg",
+      "Yes",
+      "Yes",
+      1,
+      "b/100000003/chat_report/chat_report.json"
+    ],
+    [
+      "",
+      "b/100000003",
+      "mock_hash_for_synthonlyb.jpg",
+      "synthonlyb.jpg",
+      "No",
+      "Yes",
+      0,
+      "b/100000003/chat_report/synthonlyb.jpg"
+    ],
+    [
+      1767607320,
+      "returns/100000001",
+      "mock_hash_for_synthimg0001.jpg",
+      "synthimg0001.jpg",
+      "Yes",
+      "Yes",
+      2,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1767607440,
+      "returns/100000001",
+      "mock_hash_for_synthimg0001.jpg",
+      "synthimg0001.jpg",
+      "Yes",
+      "Yes",
+      2,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1767607380,
+      "returns/100000001",
+      "mock_hash_for_synthimg0002.webp",
+      "synthimg0002.webp",
+      "Yes",
+      "Yes",
+      1,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1773144000,
+      "returns/100000001",
+      "mock_hash_for_synthexp0001.jpg",
+      "synthexp0001.jpg",
+      "Yes",
+      "Yes",
+      1,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1773144060,
+      "returns/100000001",
+      "mock_hash_for_synthvid0001.mp4",
+      "synthvid0001.mp4",
+      "Yes",
+      "Yes",
+      1,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      1773144180,
+      "returns/100000001",
+      "mock_hash_for_synthaud0001.aac",
+      "synthaud0001.aac",
+      "Yes",
+      "Yes",
+      1,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      "",
+      "returns/100000001",
+      "mock_hash_for_synthattachment.json",
+      "synthattachment.json",
+      "No",
+      "Yes",
+      0,
+      "returns/100000001/chat_report/synthattachment.json"
+    ],
+    [
+      "",
+      "returns/100000001",
+      "mock_hash_for_synthgay0001.png",
+      "synthgay0001.png",
+      "No",
+      "Yes",
+      1,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      "",
+      "returns/100000001",
+      "",
+      "synthmissing.jpg",
+      "No",
+      "No",
+      1,
+      "returns/100000001/chat_report/chat_report.json"
+    ],
+    [
+      "",
+      "returns/100000001",
+      "mock_hash_for_synthorphan0001.jpg",
+      "synthorphan0001.jpg",
+      "No",
+      "Yes",
+      0,
+      "returns/100000001/chat_report/synthorphan0001.jpg"
+    ],
+    [
+      1780272000,
+      "returns/100000004",
+      "",
+      "7",
+      "Yes",
+      "",
+      "",
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780272002,
+      "returns/100000004",
+      "",
+      "",
+      "Yes",
+      "",
+      "",
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      1780272001,
+      "returns/100000004",
+      "",
+      "synthunnamed.jpg",
+      "Yes",
+      "No",
+      "",
+      "returns/100000004/chat_report/chat_report.json"
+    ],
+    [
+      "",
+      "returns/100000005",
+      "mock_hash_for_synthorphan.jpg",
+      "synthorphan.jpg",
+      "",
+      "Yes",
+      "",
+      "returns/100000005/chat_report/synthorphan.jpg"
+    ]
+  ]
+}
