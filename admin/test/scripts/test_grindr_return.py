@@ -100,6 +100,14 @@ class GrindrSenderLabelTest(unittest.TestCase):
         self.assertEqual(labels[:3], ['5', '5.5', 'true'])
         self.assertEqual(len(set(labels)), len(values), labels)
 
+    def test_text_that_reads_as_json_differs_from_the_json_value(self):
+        values = [5, '5', '"5"', True, 'true', None, 'null', [1], '[1]', {'n': 1}, '{"n": 1}',
+                  '"(null)"', '(null)', 'SYNTH', '"SYNTH"']
+        labels = [gr._sender(v) for v in values]  # pylint: disable=protected-access
+        self.assertEqual(len(set(labels)), len(values), labels)
+        self.assertEqual(labels[:3], ['5', '"5"', '"\\"5\\""'])
+        self.assertEqual(labels[-2], 'SYNTH')
+
     def test_sender_keys_keep_values_and_types_apart(self):
         values = [gr._NO_SENDER, None, '', 1, 1.0, True, '1', [True], [1], ['A, B'], ['A', 'B']]  # pylint: disable=protected-access
         keys = [gr._sender_key(v) for v in values]  # pylint: disable=protected-access

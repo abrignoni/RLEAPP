@@ -5,20 +5,20 @@
     "function_name": "grindrChatMedia",
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
-    "number_of_rows": 14,
-    "total_data_size_bytes": 1493,
+    "number_of_rows": 15,
+    "total_data_size_bytes": 1579,
     "media_checkins": 12,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrChatMedia.caseSYNTH001.zip",
-    "start_time": "2026-12-16T04:11:50.046009+00:00",
-    "end_time": "2026-12-16T04:11:50.083720+00:00",
-    "run_time_seconds": 0.002734661102294922,
+    "start_time": "2026-12-16T04:14:36.676792+00:00",
+    "end_time": "2026-12-16T04:14:36.717072+00:00",
+    "run_time_seconds": 0.0042858123779296875,
     "last_commit": {
-      "hash": "a35a8acbece26fedad049e06445ae1d5be0558ef",
+      "hash": "c29a5a865539235d517676457a3ea8605eaec12f",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T20:49:53-07:00",
-      "message": "grindrReturn: senders always text, list senders kept apart, inventory shape check"
+      "date": "2026-12-15T21:12:07-07:00",
+      "message": "grindrReturn: labels stay inside the extraction folder; missing sender key; unknowns blank"
     }
   },
   "headers": [
@@ -161,6 +161,16 @@
       "Yes",
       0,
       "returns/100000001/chat_report/synthorphan0001.jpg"
+    ],
+    [
+      1780272001,
+      "100000004",
+      "",
+      "synthunnamed.jpg",
+      "Yes",
+      "No",
+      "",
+      "returns/100000004/chat_report/chat_report.json"
     ],
     [
       "",

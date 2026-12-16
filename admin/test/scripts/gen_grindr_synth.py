@@ -33,7 +33,8 @@ Covered:
     that is a plain string, a body carrying both text and reply, a sender whose display name is
     literally "(null)" and one literally '"(null)"' beside a null sender, a number sender, list
     senders ["A, B"] and ["A", "B"], and [true] and [1], that must stay apart, a message with
-    no sender key, a location entry that
+    no sender key, a text sender "5" beside the number 5, text coordinates in a Location
+    message, a conversation whose messages value is not a list, a location entry that
     is not an object, a location time in another format, and file names that are not text in
     mediaFiles, a message body, a profile photo, an album image and a Right Now media item,
     adminComments stored as an object, which the inventory must show as not parsed, and a
@@ -317,9 +318,17 @@ def malformed_return(root):
                 _msg("2026-06-01T10:11:00.000Z", [1], "Text", {"text": "synthetic one list sender"}),
                 {"time": "2026-06-01T10:12:00.000Z", "type": "Text", "body": {"text": "synthetic no sender key"},
                  "reactions": [], "retracted": False},
+                _msg("2026-06-01T10:13:00.000Z", "5", "Text", {"text": "synthetic text sender that reads as a number"}),
+                _msg("2026-06-01T10:14:00.000Z", "SYNTH Odd", "Location", {"lat": "-42.25", "lon": "-132.25"}),
+            ]},
+            {"isMuted": False, "messages": {"synth": "messages stored as an object"}},
+            {"isMuted": False, "messages": [
+                _msg("2026-06-01T11:00:00.000Z", "SYNTH Odd", "Text", {"text": "synthetic later conversation"}),
             ]},
         ],
-        "mediaFiles": [{"file": 7, "timestampUTC": "2026-06-01T00:00:00.000Z"}], "prefsPhrases": []})
+        "mediaFiles": [{"file": 7, "timestampUTC": "2026-06-01T00:00:00.000Z"},
+                       {"file": "synthunnamed.jpg", "timestampUTC": "2026-06-01T00:00:01.000Z"}],
+        "prefsPhrases": []})
     _write(root, "location_report", {"locations": [
         "not a location object",
         {"location": {"lat": -42.0, "lon": -132.0, "city": "Synth Odd", "state": "ZZ", "country": "ZZZ"},

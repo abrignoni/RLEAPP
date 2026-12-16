@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrReportInventory.caseSYNTH001.zip",
-    "start_time": "2026-12-16T04:11:49.922528+00:00",
-    "end_time": "2026-12-16T04:11:49.972222+00:00",
-    "run_time_seconds": 0.005192279815673828,
+    "start_time": "2026-12-16T04:14:36.329783+00:00",
+    "end_time": "2026-12-16T04:14:36.365226+00:00",
+    "run_time_seconds": 0.0024971961975097656,
     "last_commit": {
-      "hash": "a35a8acbece26fedad049e06445ae1d5be0558ef",
+      "hash": "c29a5a865539235d517676457a3ea8605eaec12f",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T20:49:53-07:00",
-      "message": "grindrReturn: senders always text, list senders kept apart, inventory shape check"
+      "date": "2026-12-15T21:12:07-07:00",
+      "message": "grindrReturn: labels stay inside the extraction folder; missing sender key; unknowns blank"
     }
   },
   "headers": [
@@ -504,7 +504,7 @@
       "chat_report",
       "conversations",
       "list",
-      2,
+      4,
       "Messages, Conversations, Sender Names",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -513,7 +513,7 @@
       "chat_report",
       "mediaFiles",
       "list",
-      1,
+      2,
       "Chat Media",
       "returns/100000004/chat_report/chat_report.json"
     ],
