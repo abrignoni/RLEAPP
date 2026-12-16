@@ -6,19 +6,19 @@
     "case_number": "caseSYNTH001",
     "number_of_columns": 16,
     "number_of_rows": 43,
-    "total_data_size_bytes": 5526,
+    "total_data_size_bytes": 5608,
     "media_checkins": 9,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrMessages.caseSYNTH001.zip",
-    "start_time": "2026-12-16T05:55:02.340033+00:00",
-    "end_time": "2026-12-16T05:55:02.375706+00:00",
-    "run_time_seconds": 0.003506183624267578,
+    "start_time": "2026-12-16T06:09:04.443159+00:00",
+    "end_time": "2026-12-16T06:09:04.484322+00:00",
+    "run_time_seconds": 0.0039408206939697266,
     "last_commit": {
-      "hash": "9a8bac0fa2f134e7a3d6e818234bb5ecb07d5301",
+      "hash": "7e7dab134e922902471a71d63b3b1db3ecdcf3ad",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T22:45:03-07:00",
-      "message": "grindrReturn: Other Body Fields values as JSON; note how a Right Now KML point is timed"
+      "date": "2026-12-15T22:55:16-07:00",
+      "message": "grindrReturn: In mediaFiles is No only when every mediaFiles entry was read"
     }
   },
   "headers": [
@@ -54,7 +54,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "a/100000003/chat_report/chat_report.json"
     ],
@@ -72,7 +72,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "a/100000003/chat_report/chat_report.json"
     ],
@@ -90,7 +90,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "a/100000003/chat_report/chat_report.json"
     ],
@@ -108,7 +108,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "b/100000003/chat_report/chat_report.json"
     ],
@@ -126,7 +126,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "b/100000003/chat_report/chat_report.json"
     ],
@@ -144,7 +144,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -180,7 +180,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -198,7 +198,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -216,7 +216,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -234,7 +234,7 @@
       -40.5,
       -130.25,
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -270,7 +270,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -288,7 +288,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -306,7 +306,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -324,7 +324,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -342,7 +342,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -360,7 +360,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -378,7 +378,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -396,7 +396,7 @@
       "",
       "",
       "isLooping=false\nmaxViews=2",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -414,7 +414,7 @@
       "",
       "",
       "url=\"https://media.example.com/synth.gif\"",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -432,7 +432,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -450,7 +450,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -468,7 +468,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -486,7 +486,7 @@
       "",
       "",
       "stickerId=\"synth-7\"",
-      "",
+      "[]",
       "false",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -504,7 +504,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "true",
       "returns/100000001/chat_report/chat_report.json"
     ],
@@ -522,7 +522,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -540,7 +540,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -558,7 +558,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -576,7 +576,7 @@
       "",
       "",
       "body=\"plain string body\"",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -594,7 +594,7 @@
       "",
       "",
       "reply=\"synthetic reply\"",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -612,7 +612,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -630,7 +630,7 @@
       "",
       "",
       "file=[\"synthlist.jpg\"]",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -648,7 +648,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -666,7 +666,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -684,7 +684,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -702,7 +702,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -720,7 +720,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -738,7 +738,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -756,7 +756,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -774,7 +774,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -792,7 +792,7 @@
       "",
       "",
       "lat=\"-42.25\"\nlon=\"-132.25\"",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ],
@@ -810,7 +810,7 @@
       "",
       "",
       "",
-      "",
+      "[]",
       "false",
       "returns/100000004/chat_report/chat_report.json"
     ]

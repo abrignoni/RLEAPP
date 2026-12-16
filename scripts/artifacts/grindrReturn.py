@@ -61,7 +61,9 @@ __artifacts_v2__ = {
                  "or not a valid date, is left blank and logged (the first such value per file "
                  "and field, in every Grindr artifact that reads times). A conversation or message entry that is not a JSON "
                  "object is logged and left out, and conversation positions still count it. "
-                 "Retracted is reported as stored. "
+                 "Retracted is reported as stored. Reactions is the stored list as JSON: an "
+                 "empty list is shown as [], and the column is blank only when the message has "
+                 "no reactions value or holds null. "
                  "Mute state is per conversation and is in the Conversations artifact. "
                  "Return Folder is the name of the folder holding the return's *_report "
                  "folders, or the input's name (a zip or tar without its extension, or the "
@@ -446,7 +448,8 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-15",
         "requirements": "none",
         "category": "Grindr",
-        "notes": "Entries is the length of a list, the number of keys of an object, and blank "
+        "notes": "A report that is not a JSON object, or is an object with no keys, gets one "
+                 "(top level) row. Entries is the length of a list, the number of keys of an object, and blank "
                  "for null or a plain value. A count of 0 records that the list was present and "
                  "empty in the return, not that the account had no such activity. Parsed By "
                  "names the artifact that reports the key, or Other Records for a list no other "
@@ -625,7 +628,8 @@ def _roots(context):
     rejected = {}
     for file_found in context.get_files_found():
         split = _split(file_found)
-        if (split and split[1] in _MARKERS and split[2] == f'{split[1]}.json'
+        if (split and split[1] in _MARKERS
+                and _evidence_name(context, file_found) == f'{split[1]}.json'
                 and os.path.isfile(str(file_found))):
             data = _load(context, str(file_found), quiet=True, unread=_UNREAD)
             if isinstance(data, dict) and _MARKERS[split[1]] in data:
@@ -646,15 +650,18 @@ def _roots(context):
 
 
 def _report_json(context, report):
-    '''Yields (root, path) for each <report>/<report>.json of a return, sorted by root.'''
-    found = {}
-    roots = _roots(context)
-    for file_found in context.get_files_found():
-        split = _split(file_found)
-        if split and split[0] in roots and split[1] == report and split[2] == f'{report}.json' and os.path.isfile(str(file_found)):
-            found.setdefault(split[0], str(file_found))
-    for root in sorted(found):
-        yield root, found[root]
+    '''Yields (root, path) for each <report>/<report>.json of a return, sorted by root. The
+    name is the file's name in the evidence. When a folder holds more than one file of that
+    name, the first by path is read and the rest are logged; Report Inventory lists them.'''
+    for root, folder, path, first in _all_reports(context):
+        if folder != report:
+            continue
+        if first:
+            yield root, path
+        else:
+            _log_once(context, ('second report', path),
+                      f'{context.get_relative_path(path)}: a second {report}.json in the same '
+                      f'folder; not read (listed in Report Inventory)')
 
 
 _UNREAD = object()
@@ -840,7 +847,7 @@ def _sender(value):
         if _reads_as_json(value) or '\n' in value or '\r' in value:
             return json.dumps(value, ensure_ascii=False)
         return value
-    return json.dumps(value, ensure_ascii=False)
+    return json.dumps(value, ensure_ascii=False, sort_keys=True)
 
 
 def _name(value):
@@ -919,7 +926,7 @@ def grindrMessages(context):
                     _media(index, root, file_name, 'chat_report'), same, _folder(root),
                     _stored(msg.get('type')), _stored(body.get('albumName')), file_name,
                     _num(body.get('lat')), _num(body.get('lon')), '\n'.join(other),
-                    _stored(msg.get('reactions') or None), _stored(msg.get('retracted')), rel))
+                    _stored(msg.get('reactions')), _stored(msg.get('retracted')), rel))
         if unknown:
             logfunc(f'{rel}: message body fields reported in Other Body Fields: '
                     f'{", ".join(sorted(unknown))}')
@@ -1393,22 +1400,28 @@ def grindrAdminComments(context):
 
 
 def _all_reports(context):
-    '''Yields (root, report folder, path) for every <x>_report/<x>_report.json, sorted.'''
+    '''Yields (root, report folder, path, first) for every <x>_report/<x>_report.json, sorted.
+    The name is the file's name in the evidence; first is False for a second file of that
+    name in one folder.'''
     found = set()
     roots = _roots(context)
     for file_found in context.get_files_found():
         split = _split(file_found)
-        if split and split[0] in roots and split[2] == f'{split[1]}.json' and os.path.isfile(str(file_found)):
+        if (split and split[0] in roots and os.path.isfile(str(file_found))
+                and _evidence_name(context, file_found) == f'{split[1]}.json'):
             found.add((split[0], split[1], str(file_found)))
-    yield from sorted(found)
+    seen = set()
+    for root, folder, path in sorted(found):
+        yield root, folder, path, (root, folder) not in seen
+        seen.add((root, folder))
 
 
 @artifact_processor
 def grindrOtherRecords(context):
     data_list = []
     sources = []
-    for root, report, path in _all_reports(context):
-        data = _load(context, path)
+    for root, report, path, first in _all_reports(context):
+        data = _load(context, path) if first else None
         if not isinstance(data, dict):
             continue
         rel = context.get_relative_path(path)
@@ -1429,17 +1442,19 @@ def grindrOtherRecords(context):
 def grindrReportInventory(context):
     data_list = []
     sources = []
-    for root, report, path in _all_reports(context):
+    for root, report, path, first in _all_reports(context):
         data = _load(context, path, unread=_UNREAD)
         if data is _UNREAD:
             continue
         sources.append(path)
         rel = context.get_relative_path(path)
-        if not isinstance(data, dict):
-            data_list.append((_folder(root), report, '(top level)',
-                              'null' if data is None else type(data).__name__,
-                              len(data) if isinstance(data, list) else '',
-                              'not parsed', rel))
+        if not isinstance(data, dict) or not data or not first:
+            if isinstance(data, (list, dict)):
+                kind, count = ('list' if isinstance(data, list) else 'object'), len(data)
+            else:
+                kind, count = 'null' if data is None else type(data).__name__, ''
+            data_list.append((_folder(root), report, '(top level)', kind, count,
+                              'not parsed' if first else 'not parsed (second file of this name)', rel))
             continue
         for key, value in data.items():
             if isinstance(value, list):

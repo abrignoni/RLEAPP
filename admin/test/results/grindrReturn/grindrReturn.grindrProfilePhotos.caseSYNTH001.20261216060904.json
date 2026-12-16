@@ -10,15 +10,15 @@
     "media_checkins": 2,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrProfilePhotos.caseSYNTH001.zip",
-    "start_time": "2026-12-16T05:55:02.209645+00:00",
-    "end_time": "2026-12-16T05:55:02.235276+00:00",
-    "run_time_seconds": 0.0015368461608886719,
+    "start_time": "2026-12-16T06:09:04.187121+00:00",
+    "end_time": "2026-12-16T06:09:04.222283+00:00",
+    "run_time_seconds": 0.0031881332397460938,
     "last_commit": {
-      "hash": "9a8bac0fa2f134e7a3d6e818234bb5ecb07d5301",
+      "hash": "7e7dab134e922902471a71d63b3b1db3ecdcf3ad",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T22:45:03-07:00",
-      "message": "grindrReturn: Other Body Fields values as JSON; note how a Right Now KML point is timed"
+      "date": "2026-12-15T22:55:16-07:00",
+      "message": "grindrReturn: In mediaFiles is No only when every mediaFiles entry was read"
     }
   },
   "headers": [

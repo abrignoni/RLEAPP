@@ -39,7 +39,8 @@ Covered:
     mediaFiles, a message body, a profile photo, an album image and a Right Now media item,
     adminComments stored as an object, which the inventory must show as not parsed, and a
     purchase_report.json holding only null and a blocks_and_faves_report.json that is a
-    top-level list, both of which the inventory must still list, text coordinates in a
+    top-level list, both of which the inventory must still list, as it must a report
+    holding only {}, text coordinates in a
     location entry and a Right Now post, and two Right Now posts with identical fields that
     their Post number keeps apart
   - a return (100000005) whose chat_report.json is not valid JSON but whose chat_report folder
@@ -355,6 +356,7 @@ def malformed_return(root):
            {"blocks_and_faves_report.json": b'["synthetic top-level list", "second entry"]'})
     _write(root, "admin_comments_report", {"adminComments": {"synth": "an object, not a list"}})
     _write(root, "login_report", {"loginActivity": None})
+    _write(root, "synth_empty_report", {})
     _write(root, "purchase_report", None, {"purchase_report.json": b'null'})
 
 

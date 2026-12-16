@@ -5,20 +5,20 @@
     "function_name": "grindrReportInventory",
     "case_number": "caseSYNTH001",
     "number_of_columns": 7,
-    "number_of_rows": 64,
-    "total_data_size_bytes": 7521,
+    "number_of_rows": 65,
+    "total_data_size_bytes": 7636,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrReportInventory.caseSYNTH001.zip",
-    "start_time": "2026-12-16T05:55:02.297800+00:00",
-    "end_time": "2026-12-16T05:55:02.338846+00:00",
-    "run_time_seconds": 0.0029480457305908203,
+    "start_time": "2026-12-16T06:09:04.568491+00:00",
+    "end_time": "2026-12-16T06:09:04.608496+00:00",
+    "run_time_seconds": 0.0030815601348876953,
     "last_commit": {
-      "hash": "9a8bac0fa2f134e7a3d6e818234bb5ecb07d5301",
+      "hash": "7e7dab134e922902471a71d63b3b1db3ecdcf3ad",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T22:45:03-07:00",
-      "message": "grindrReturn: Other Body Fields values as JSON; note how a Right Now KML point is timed"
+      "date": "2026-12-15T22:55:16-07:00",
+      "message": "grindrReturn: In mediaFiles is No only when every mediaFiles entry was read"
     }
   },
   "headers": [
@@ -597,6 +597,15 @@
       0,
       "Other Records",
       "returns/100000004/right_now_report/right_now_report.json"
+    ],
+    [
+      "100000004",
+      "synth_empty_report",
+      "(top level)",
+      "object",
+      0,
+      "not parsed",
+      "returns/100000004/synth_empty_report/synth_empty_report.json"
     ],
     [
       "100000005",
