@@ -5,13 +5,13 @@
         "make_data": {
             "input_data_path": "grindr-synthetic.zip",
             "os": "Windows-11-10.0.26300-SP0",
-            "timestamp": "2026-12-15T22:44:47.137291",
+            "timestamp": "2026-12-15T22:55:01.779469",
             "last_commit": {
-                "hash": "5900ae7983231bddafee4b768cad4cdcea15b2e4",
+                "hash": "9a8bac0fa2f134e7a3d6e818234bb5ecb07d5301",
                 "author_name": "OneSixForensics",
                 "author_email": "kyle@onesixforensics.com",
-                "date": "2026-12-15T22:41:23-07:00",
-                "message": "grindrReturn: lists always as JSON, senders stay on one line, every mediaFiles entry listed"
+                "date": "2026-12-15T22:45:03-07:00",
+                "message": "grindrReturn: Other Body Fields values as JSON; note how a Right Now KML point is timed"
             }
         },
         "artifacts": {

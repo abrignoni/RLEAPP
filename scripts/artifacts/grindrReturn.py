@@ -163,8 +163,9 @@ __artifacts_v2__ = {
                  "chat_report.json is missing or cannot be read, the chat media files on disk "
                  "are still listed, each with its own path as Source File, and In mediaFiles and "
                  "Messages Naming It are left blank, since neither can be known without the "
-                 "JSON. In mediaFiles is also blank when mediaFiles is absent, null or not a "
-                 "list; No is given only against a list that was read. When conversations is "
+                 "JSON. In mediaFiles is blank, not No, when mediaFiles is absent, null or not a "
+                 "list, or holds an entry that is not a JSON object; No is given only against a "
+                 "list whose entries were all read, and Yes whenever the name was read from it. When conversations is "
                  "absent or some "
                  "conversation or message entries could not be read, Messages Naming It "
                  "counts the messages that were read and is blank, not 0, for a name none of "
@@ -1054,7 +1055,8 @@ def grindrChatMedia(context):
         on_disk = {name for (r, name), paths in index.items()
                    if r == root and any(_split(p)[1] == 'chat_report' for p in paths)}
         listed_names = {name for name, _ in listed}
-        know_listed = bool(rel) and isinstance(data.get('mediaFiles'), list)
+        know_listed = bool(rel) and isinstance(data.get('mediaFiles'), list) and all(
+            isinstance(entry, dict) for entry in data['mediaFiles'])
         convs = data.get('conversations')
         all_read = bool(rel) and isinstance(convs, list) and all(
             isinstance(c, dict) and isinstance(c.get('messages'), list)
@@ -1083,7 +1085,7 @@ def grindrChatMedia(context):
                 sources.append(str(disk_paths[0]))
             data_list.append((_utc(stamp, context, rel, 'mediaFiles[].timestampUTC'),
                               _folder(root), _media(index, root, name, 'chat_report'), name,
-                              ('Yes' if name in listed_names else 'No') if know_listed else '',
+                              'Yes' if name in listed_names else 'No' if know_listed else '',
                               'Yes' if disk_paths else 'No',
                               named.get(name, 0) if all_read or name in named else '',
                               rel if from_json or not disk_paths

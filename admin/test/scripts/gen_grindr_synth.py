@@ -334,7 +334,7 @@ def malformed_return(root):
         ],
         "mediaFiles": [{"file": 7, "timestampUTC": "2026-06-01T00:00:00.000Z"},
                        {"file": "synthunnamed.jpg", "timestampUTC": "2026-06-01T00:00:01.000Z"},
-                       {"timestampUTC": "2026-06-01T00:00:02.000Z"}],
+                       {"timestampUTC": "2026-06-01T00:00:02.000Z"}, "synthstring.jpg"],
         "prefsPhrases": []})
     _write(root, "location_report", {"locations": [
         "not a location object",
