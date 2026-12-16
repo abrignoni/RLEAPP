@@ -449,7 +449,9 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Grindr",
         "notes": "A report that is not a JSON object, or is an object with no keys, gets one "
-                 "(top level) row. Entries is the length of a list, the number of keys of an object, and blank "
+                 "(top level) row, and so does a report file that could not be read as JSON, "
+                 "with Kind saying so, so a file that was supplied but unreadable is not taken "
+                 "for one that is absent. Entries is the length of a list, the number of keys of an object, and blank "
                  "for null or a plain value. A count of 0 records that the list was present and "
                  "empty in the return, not that the account had no such activity. Parsed By "
                  "names the artifact that reports the key, or Other Records for a list no other "
@@ -1444,10 +1446,12 @@ def grindrReportInventory(context):
     sources = []
     for root, report, path, first in _all_reports(context):
         data = _load(context, path, unread=_UNREAD)
-        if data is _UNREAD:
-            continue
         sources.append(path)
         rel = context.get_relative_path(path)
+        if data is _UNREAD:
+            data_list.append((_folder(root), report, '(top level)', 'not read as JSON', '',
+                              'not parsed (file could not be read)', rel))
+            continue
         if not isinstance(data, dict) or not data or not first:
             if isinstance(data, (list, dict)):
                 kind, count = ('list' if isinstance(data, list) else 'object'), len(data)

@@ -10,15 +10,15 @@
     "media_checkins": 3,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrAlbums.caseSYNTH001.zip",
-    "start_time": "2026-12-16T06:09:04.696046+00:00",
-    "end_time": "2026-12-16T06:09:04.725519+00:00",
-    "run_time_seconds": 0.001829385757446289,
+    "start_time": "2026-12-16T06:13:31.491504+00:00",
+    "end_time": "2026-12-16T06:13:31.520994+00:00",
+    "run_time_seconds": 0.002057313919067383,
     "last_commit": {
-      "hash": "7e7dab134e922902471a71d63b3b1db3ecdcf3ad",
+      "hash": "fb7b6019bc42ba02bbd9bcd332a7e92f0c624eac",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T22:55:16-07:00",
-      "message": "grindrReturn: In mediaFiles is No only when every mediaFiles entry was read"
+      "date": "2026-12-15T23:09:21-07:00",
+      "message": "grindrReturn: empty reactions kept, sender objects labelled by sorted keys, reports found by evidence name"
     }
   },
   "headers": [
