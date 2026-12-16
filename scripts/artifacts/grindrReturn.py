@@ -172,7 +172,9 @@ __artifacts_v2__ = {
                  "Messages Naming It are left blank, since neither can be known without the "
                  "JSON. In mediaFiles is blank, not No, when mediaFiles is absent, null or not a "
                  "list, or holds an entry that is not a JSON object; No is given only against a "
-                 "list whose entries were all read, and Yes whenever the name was read from it. When conversations is "
+                 "list whose entries were all read, and Yes whenever the name was read from it. A key "
+                 "name repeated anywhere in chat_report.json counts as entries not read, for "
+                 "this column and the next, since only the last value of a repeated key is read. When conversations is "
                  "absent or some "
                  "conversation or message entries could not be read, Messages Naming It "
                  "is a lower bound from the messages that were read, shown as at least N, and "
@@ -1131,10 +1133,12 @@ def grindrChatMedia(context):
         on_disk = {name for (r, name), paths in index.items()
                    if r == root and any(_split(p)[1] == 'chat_report' for p in paths)}
         listed_names = {name for name, _ in listed}
-        know_listed = bool(rel) and isinstance(data.get('mediaFiles'), list) and all(
+        # A repeated key means values the file holds were not read, so nothing is complete.
+        whole = bool(rel) and not _REPEATED_KEYS.get(str(path))
+        know_listed = whole and isinstance(data.get('mediaFiles'), list) and all(
             isinstance(entry, dict) for entry in data['mediaFiles'])
         convs = data.get('conversations')
-        all_read = bool(rel) and isinstance(convs, list) and all(
+        all_read = whole and isinstance(convs, list) and all(
             isinstance(c, dict) and isinstance(c.get('messages'), list)
             and all(isinstance(m, dict) for m in c['messages']) for c in convs)
         if missing:

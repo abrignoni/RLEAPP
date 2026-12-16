@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrOtherRecords.caseSYNTH001.zip",
-    "start_time": "2026-12-16T07:31:23.848279+00:00",
-    "end_time": "2026-12-16T07:31:23.905542+00:00",
-    "run_time_seconds": 0.0053310394287109375,
+    "start_time": "2026-12-16T07:35:21.144783+00:00",
+    "end_time": "2026-12-16T07:35:21.199641+00:00",
+    "run_time_seconds": 0.005845546722412109,
     "last_commit": {
-      "hash": "4120b83ac8f6844d3a35dff85f9ddefb8b6298fa",
+      "hash": "b9bbc3bbb19a0170d8cab9b8996d6ae709852097",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T23:28:35-07:00",
-      "message": "grindrReturn: partial counts say so; an oversized integer coordinate is not typed"
+      "date": "2026-12-16T00:31:44-07:00",
+      "message": "grindrReturn: repeated keys reported, Kind column for Profile and Braze, sender comparison only where both values exist"
     }
   },
   "headers": [
