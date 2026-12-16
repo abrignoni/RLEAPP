@@ -31,9 +31,11 @@ Covered:
   - a malformed return (100000004): publicProfile with no displayName, a time on a date that
     does not exist, a conversation entry and a message entry that are not JSON objects, a body
     that is a plain string, a body carrying both text and reply, a sender whose display name is
-    literally "(null)" and one literally '"(null)"' beside a null sender, a location entry that
+    literally "(null)" and one literally '"(null)"' beside a null sender, a number sender, list
+    senders ["A, B"] and ["A", "B"] that must stay apart, a location entry that
     is not an object, a location time in another format, and file names that are not text in
-    mediaFiles, a message body, a profile photo, an album image and a Right Now media item
+    mediaFiles, a message body, a profile photo, an album image and a Right Now media item,
+    and adminComments stored as an object, which the inventory must show as not parsed
   - a return (100000005) whose chat_report.json is not valid JSON but whose chat_report folder
     holds a media file: the file must still be listed by Chat Media
   - a third decoy whose law_enforcement_profile_report.json is not valid JSON: logged, adds
@@ -306,6 +308,9 @@ def malformed_return(root):
                      {"albumName": "synth", "text": "synthetic text", "reply": "synthetic reply"}),
                 _msg("2026-06-01T10:05:00.000Z", '"(null)"', "Text", {"text": "synthetic quoted null name"}),
                 _msg("2026-06-01T10:06:00.000Z", "SYNTH Odd", "Image", {"file": ["synthlist.jpg"]}),
+                _msg("2026-06-01T10:07:00.000Z", 5, "Text", {"text": "synthetic number sender"}),
+                _msg("2026-06-01T10:08:00.000Z", ["SYNTH A, SYNTH B"], "Text", {"text": "synthetic one-name list sender"}),
+                _msg("2026-06-01T10:09:00.000Z", ["SYNTH A", "SYNTH B"], "Text", {"text": "synthetic two-name list sender"}),
             ]},
         ],
         "mediaFiles": [{"file": 7, "timestampUTC": "2026-06-01T00:00:00.000Z"}], "prefsPhrases": []})
@@ -320,6 +325,7 @@ def malformed_return(root):
         {"filename": ["synthalbum.jpg"], "timestampUTC": "2026-06-01T00:00:00.000Z"}], "albumVideos": []}]})
     _write(root, "right_now_report", {"posts": [
         {"posted": "2026-06-01T00:00:00.000Z", "media": [{"mediaName": 5}]}], "requests": []})
+    _write(root, "admin_comments_report", {"adminComments": {"synth": "an object, not a list"}})
 
 
 def unreadable_chat_return(root):

@@ -25,8 +25,9 @@ __artifacts_v2__ = {
                  "Sender (display name) is reported as stored; a display name is not unique "
                  "and can change. A sender stored as null is shown as (null) and an empty "
                  "sender as (empty); the two are kept apart, and a display name that reads like "
-                 "either, such as (null), is shown inside one more pair of double quotes. A null "
-                 "sender can appear in a conversation that also holds the profile name, another "
+                 "either, such as (null), is shown inside one more pair of double quotes. A "
+                 "sender that is not text (a number, true/false, a list or an object) is shown "
+                 "as JSON. A null sender can appear in a conversation that also holds the profile name, another "
                  "name, both or neither; the return does not say whose messages these are. "
                  "Sender = Profile Display Name compares the sender with "
                  "publicProfile.displayName in the same return's "
@@ -88,7 +89,7 @@ __artifacts_v2__ = {
                  "counterparty id. Senders lists the distinct sender display names in the "
                  "conversation, in first-seen order, one per line; a null sender is listed as "
                  "(null) and an empty one as (empty), and a name that reads like either is quoted "
-                 "as in Messages. Muted is isMuted as stored. "
+                 "and a sender that is not text is shown as JSON, as in Messages. Muted is isMuted as stored. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/chat_report/chat_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
         "output_types": "standard",
@@ -111,7 +112,8 @@ __artifacts_v2__ = {
                  "sender is listed as (null) and an empty one as (empty); they are separate rows. "
                  "Rows are counted by the stored value and its type. A display name that reads "
                  "like a placeholder, such as (null), is shown inside one more pair of double "
-                 "quotes, as in Messages and Conversations. The profile report used for the "
+                 "quotes, and a sender that is not text is shown as JSON, as in Messages and "
+                 "Conversations. The profile report used for the "
                  "comparison is listed as a source. "
                  "Rows are ordered by conversation count, then message count. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
@@ -408,7 +410,8 @@ __artifacts_v2__ = {
                  "for null or a plain value. A count of 0 records that the list was present and "
                  "empty in the return, not that the account had no such activity. Parsed By "
                  "names the artifact that reports the key, or Other Records for a list no other "
-                 "artifact parses. Only folders whose name ends in _report and holds a JSON file "
+                 "artifact parses; a key that its artifact reads only as a list, but that holds "
+                 "something else, is shown as not parsed (not a list). Only folders whose name ends in _report and holds a JSON file "
                  "of the same name are read, and only in a folder that also holds "
                  "law_enforcement_profile_report/law_enforcement_profile_report.json holding a "
                  "publicProfile key or braze_report/braze_report.json holding a brazeData key "
@@ -459,6 +462,11 @@ _PARSED_BY = {
     ('braze_report', 'brazeData'): 'Braze Data',
     ('admin_comments_report', 'adminComments'): 'Admin Comments',
 }
+# Keys whose artifact reports any value. Every other key in _PARSED_BY is read only as a list.
+_ANY_SHAPE = {('law_enforcement_profile_report', 'publicProfile'),
+              ('law_enforcement_profile_report', 'testStatus'),
+              ('law_enforcement_profile_report', 'insights'),
+              ('braze_report', 'brazeData')}
 
 
 # ---------------------------------------------------------------------------
@@ -711,14 +719,15 @@ _PLACEHOLDER = re.compile(r'^"*\((?:null|empty)\)"*$')
 def _sender(value):
     '''A sender as stored, with null and the empty string kept apart. A name that reads like
     one of the placeholders, such as a display name of (null), is shown inside one more pair
-    of double quotes, so it never looks like a null or empty sender.'''
+    of double quotes, so it never looks like a null or empty sender. A sender that is not
+    text (a number, true/false, a list or an object) is shown as JSON.'''
     if value is None:
         return '(null)'
     if value == '':
         return '(empty)'
-    if isinstance(value, str) and _PLACEHOLDER.match(value):
-        return f'"{value}"'
-    return _stored(value)
+    if isinstance(value, str):
+        return f'"{value}"' if _PLACEHOLDER.match(value) else value
+    return json.dumps(value, ensure_ascii=False)
 
 
 def _name(value):
@@ -842,7 +851,8 @@ def grindrSenderNames(context):
             seen = set()
             for msg in _records(rel, conv.get('messages'), 'messages'):
                 name = msg.get('sender')
-                key = (type(name).__name__, name if isinstance(name, (str, int, float, bool)) or name is None else _stored(name))
+                key = (type(name).__name__, name if isinstance(name, (str, int, float, bool)) or name is None
+                       else json.dumps(name, ensure_ascii=False, sort_keys=True))
                 entry = stats.setdefault(key, {'convs': 0, 'msgs': 0, 'times': [], 'raw': name})
                 entry['msgs'] += 1
                 stamp = _utc(msg.get('time'), context, rel, 'messages[].time')
@@ -912,7 +922,7 @@ def grindrChatMedia(context):
         for name, stamp in rows:
             disk_paths = [p for p in index.get((root, name), []) if _split(p)[1] == 'chat_report']
             from_json = name in listed_names or name in named
-            if not from_json and disk_paths and not rel:
+            if not from_json and disk_paths:
                 sources.append(str(disk_paths[0]))
             data_list.append((_utc(stamp, context, rel, 'mediaFiles[].timestampUTC'),
                               _folder(root), _media(index, root, name, 'chat_report'), name,
@@ -1254,6 +1264,8 @@ def grindrReportInventory(context):
                 kind, count = 'null' if value is None else type(value).__name__, ''
             if (report, key) in _PARSED_BY:
                 parsed = _PARSED_BY[(report, key)]
+                if (report, key) not in _ANY_SHAPE and value is not None and not isinstance(value, list):
+                    parsed = 'not parsed (not a list)'
             elif isinstance(value, list):
                 parsed = 'Other Records'
             else:

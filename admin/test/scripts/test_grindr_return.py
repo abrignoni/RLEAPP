@@ -64,10 +64,6 @@ class GrindrLabelTest(unittest.TestCase):
         self.assertEqual(labels[data], 'Second')
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class GrindrSenderLabelTest(unittest.TestCase):
     '''A null sender, an empty sender and display names that read like the placeholders must
     all get different labels.'''
@@ -78,6 +74,13 @@ class GrindrSenderLabelTest(unittest.TestCase):
         self.assertEqual(len(set(labels)), len(values), labels)
         self.assertEqual(labels[:3], ['(null)', '(empty)', '"(null)"'])
         self.assertEqual(labels[-1], 'SYNTH')
+
+    def test_sender_that_is_not_text_is_json_text(self):
+        values = [5, 5.5, True, ['SYNTH A, SYNTH B'], ['SYNTH A', 'SYNTH B'], {'n': 1}]
+        labels = [gr._sender(v) for v in values]  # pylint: disable=protected-access
+        self.assertTrue(all(isinstance(label, str) for label in labels), labels)
+        self.assertEqual(labels[:3], ['5', '5.5', 'true'])
+        self.assertEqual(len(set(labels)), len(values), labels)
 
 
 class GrindrTimeTest(unittest.TestCase):
@@ -111,3 +114,7 @@ class GrindrTimeTest(unittest.TestCase):
         self.context.get_report_folder = lambda: 'C:/out/report-2'
         self.utc('2026/01/02 03:04:05')
         self.assertEqual(len(self.logged), 3, 'a new run logs again')
+
+
+if __name__ == '__main__':
+    unittest.main()

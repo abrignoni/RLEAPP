@@ -6,15 +6,15 @@
     "case_number": "caseSYNTH001",
     "number_of_columns": 8,
     "number_of_rows": 6,
-    "total_data_size_bytes": 733,
+    "total_data_size_bytes": 780,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrConversations.caseSYNTH001.zip",
-    "start_time": "2026-12-16T00:30:04.978436+00:00",
-    "end_time": "2026-12-16T00:30:05.011815+00:00",
-    "run_time_seconds": 0.0015871524810791016,
+    "start_time": "2026-12-16T03:47:49.502207+00:00",
+    "end_time": "2026-12-16T03:47:49.534451+00:00",
+    "run_time_seconds": 0.0014352798461914062,
     "last_commit": {
-      "hash": "830200aebf42d50d54c8583241baea8ceb9c26aa",
+      "hash": "0f06e5d15f124e4cb5b0c66b2b6239955ac964c5",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
       "date": "2026-12-15T17:26:36-07:00",
@@ -84,12 +84,12 @@
     ],
     [
       1780308060,
-      1780308360,
+      1780308540,
       "100000004",
       "100000004 #2",
       "false",
-      7,
-      "SYNTH Odd\n(null)\n\"(null)\"\n\"\"(null)\"\"",
+      10,
+      "SYNTH Odd\n(null)\n\"(null)\"\n\"\"(null)\"\"\n5\n[\"SYNTH A, SYNTH B\"]\n[\"SYNTH A\", \"SYNTH B\"]",
       "returns/100000004/chat_report/chat_report.json"
     ]
   ]

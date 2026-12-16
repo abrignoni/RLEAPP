@@ -5,16 +5,16 @@
     "function_name": "grindrReportInventory",
     "case_number": "caseSYNTH001",
     "number_of_columns": 7,
-    "number_of_rows": 60,
-    "total_data_size_bytes": 7042,
+    "number_of_rows": 61,
+    "total_data_size_bytes": 7181,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrReportInventory.caseSYNTH001.zip",
-    "start_time": "2026-12-16T00:30:05.319892+00:00",
-    "end_time": "2026-12-16T00:30:05.367747+00:00",
-    "run_time_seconds": 0.0036470890045166016,
+    "start_time": "2026-12-16T03:47:49.429141+00:00",
+    "end_time": "2026-12-16T03:47:49.472991+00:00",
+    "run_time_seconds": 0.003129720687866211,
     "last_commit": {
-      "hash": "830200aebf42d50d54c8583241baea8ceb9c26aa",
+      "hash": "0f06e5d15f124e4cb5b0c66b2b6239955ac964c5",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
       "date": "2026-12-15T17:26:36-07:00",
@@ -480,6 +480,15 @@
       0,
       "Locations",
       "returns/100000002/location_report/location_report.json"
+    ],
+    [
+      "100000004",
+      "admin_comments_report",
+      "adminComments",
+      "object",
+      1,
+      "not parsed (not a list)",
+      "returns/100000004/admin_comments_report/admin_comments_report.json"
     ],
     [
       "100000004",
