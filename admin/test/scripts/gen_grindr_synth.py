@@ -343,6 +343,8 @@ def malformed_return(root):
          "timestampUTC": "2026-06-01T00:00:00.000Z"},
         {"location": {"lat": -42.5, "lon": -132.5, "city": "Synth Odd", "state": "ZZ", "country": "ZZZ"},
          "timestampUTC": "2026/06/01 01:00:00"},
+        {"location": {"lat": 100, "lon": 200, "city": "Synth Odd", "state": "ZZ", "country": "ZZZ"},
+         "timestampUTC": "2026-06-01T02:30:00.000Z"},
         {"location": {"lat": "-42.75", "lon": "-132.75", "city": "Synth Odd", "state": "ZZ", "country": "ZZZ"},
          "timestampUTC": "2026-06-01T02:00:00.000Z"}]})
     _write(root, "media_report", {"profilePhotos": [{"file": {"synth": 1}, "position": 1}]})

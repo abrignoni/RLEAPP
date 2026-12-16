@@ -6,19 +6,19 @@
     "case_number": "caseSYNTH001",
     "number_of_columns": 5,
     "number_of_rows": 5,
-    "total_data_size_bytes": 548,
+    "total_data_size_bytes": 561,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrBlocksFaves.caseSYNTH001.zip",
-    "start_time": "2026-12-16T06:13:31.620318+00:00",
-    "end_time": "2026-12-16T06:13:31.647776+00:00",
-    "run_time_seconds": 0.0014891624450683594,
+    "start_time": "2026-12-16T06:23:16.665934+00:00",
+    "end_time": "2026-12-16T06:23:16.692746+00:00",
+    "run_time_seconds": 0.0012404918670654297,
     "last_commit": {
-      "hash": "fb7b6019bc42ba02bbd9bcd332a7e92f0c624eac",
+      "hash": "6e47ca11aa3951d8420cb7c02a0f7e541d899935",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T23:09:21-07:00",
-      "message": "grindrReturn: empty reactions kept, sender objects labelled by sorted keys, reports found by evidence name"
+      "date": "2026-12-15T23:13:34-07:00",
+      "message": "grindrReturn: Report Inventory lists a report file that could not be read"
     }
   },
   "headers": [
@@ -40,14 +40,14 @@
       "100000001",
       "profilesBlocked",
       900000002,
-      "",
+      "(empty)",
       "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [
       "100000001",
       "blockedByProfiles",
       900000003,
-      "",
+      "(null)",
       "returns/100000001/blocks_and_faves_report/blocks_and_faves_report.json"
     ],
     [

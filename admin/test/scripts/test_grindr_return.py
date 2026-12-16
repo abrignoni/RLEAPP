@@ -153,6 +153,16 @@ class GrindrStoredValueTest(unittest.TestCase):
         self.assertIn('custom.name', fields)
         self.assertIn('["custom.name"]', fields)
 
+    def test_coordinate_must_be_finite_and_in_range(self):
+        coord = gr._coord  # pylint: disable=protected-access
+        self.assertEqual(coord('lat', 90), 90)
+        self.assertEqual(coord('lon', -180.0), -180.0)
+        self.assertEqual(coord('lat', 0), 0)
+        for key, value in (('lat', 100), ('lon', 200), ('lat', float('nan')),
+                           ('lon', float('inf')), ('lat', True), ('lat', '43.5'), ('lon', None)):
+            self.assertEqual(coord(key, value), '', (key, value))
+        self.assertEqual(gr._unread_coords({'lat': 100, 'lon': 20}), 'lat=100')  # pylint: disable=protected-access
+
     def test_other_body_field_lines_cannot_read_like_two_fields(self):
         one = gr._field_line('note', 'hello\nstatus=deleted')  # pylint: disable=protected-access
         self.assertNotIn('\n', one)

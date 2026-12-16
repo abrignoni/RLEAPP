@@ -44,7 +44,8 @@ __artifacts_v2__ = {
                  "carry a reply and no text; a record carrying both has its reply in Other Body "
                  "Fields. A body that is not a JSON object is reported there as body=<value>, and a "
                  "body.file that is not text as file=<value>. A lat or lon that is not a "
-                 "number is left out of Latitude and Longitude and reported there as stored, "
+                 "number, is not finite, or lies outside -90 to 90 for a latitude or -180 to "
+                 "180 for a longitude, is left out of Latitude and Longitude and reported there as stored, "
                  "for example lat=\"43.5\". Latitude and Longitude are the coordinates a "
                  "message carries, which is what was sent; the return does not say they are "
                  "where the sender or the account was. They are also written to the KML export, "
@@ -207,7 +208,8 @@ __artifacts_v2__ = {
         "notes": "Timestamp is timestampUTC, read as UTC. City, State and Country are reported "
                  "as stored. The provider does not say how a location is obtained or how "
                  "precise it is; a record places the account's reported location, not a person "
-                 "or device, at the coordinates. A lat or lon that is not a number, or a "
+                 "or device, at the coordinates. A lat or lon that is not a number, is not finite, or lies outside -90 to 90 "
+                 "for a latitude or -180 to 180 for a longitude, or a "
                  "location that is not a JSON object, is left out of Latitude and Longitude, "
                  "shown in Coordinates Not Read (as stored), for example lat=\"43.5\", and "
                  "logged; that column is blank for every entry read normally. "
@@ -248,7 +250,9 @@ __artifacts_v2__ = {
         "notes": "List (as stored) is the key of the list the entry came from: profilesBlocked, "
                  "blockedByProfiles, profilesFaved or favedByProfiles. The provider does not "
                  "define the lists further, and they carry no timestamps. Display Name is as "
-                 "stored and can be empty or null. The notes list of the same file is in the "
+                 "stored, with the same labels as the Sender column of Messages: a JSON null is "
+                 "shown as (null), empty text as (empty), and the cell is blank only when the "
+                 "entry has no displayName key. The notes list of the same file is in the "
                  "Profile Notes artifact. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
         "paths": ('*/blocks_and_faves_report/blocks_and_faves_report.json', '*/law_enforcement_profile_report/law_enforcement_profile_report.json', '*/braze_report/braze_report.json'),
@@ -365,7 +369,8 @@ __artifacts_v2__ = {
                  "then Created, then Updated), so check the row before relying on that time. "
                  "Post is the post's position in the posts list of that file (1 = first), not an "
                  "id from the provider; rows with the same Return Folder and Post belong to one "
-                 "post. A lat or lon that is not a number is left out of Latitude and Longitude, "
+                 "post. A lat or lon that is not a number, is not finite, or lies outside -90 to 90 for a "
+                 "latitude or -180 to 180 for a longitude, is left out of Latitude and Longitude, "
                  "shown in Coordinates Not Read (as stored) and logged. "
                  "Times are read as UTC from their Z suffix. Status, Share Location, Payment "
                  "Source and the media moderation fields are reported as stored. Media is "
@@ -473,6 +478,7 @@ __artifacts_v2__ = {
 }
 
 import json
+import math
 import os
 import re
 from datetime import datetime, timezone
@@ -860,8 +866,15 @@ def _name(value):
     return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
 
 
-def _num(value):
-    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else ''
+_COORD_LIMIT = {'lat': 90, 'lon': 180}
+
+
+def _coord(key, value):
+    '''A lat or lon value when it is a finite number inside the range for that coordinate
+    (-90 to 90 for lat, -180 to 180 for lon), else blank. A bool is not a number here.'''
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return ''
+    return value if math.isfinite(value) and abs(value) <= _COORD_LIMIT[key] else ''
 
 
 def _field_line(key, value):
@@ -873,10 +886,10 @@ def _field_line(key, value):
 
 
 def _unread_coords(holder):
-    '''lat and lon of a JSON object that are present but not numbers, as stored, one per
-    line (lat="43.5"), so a coordinate left out of Latitude or Longitude is still shown.'''
+    '''lat and lon of a JSON object that are present but not usable coordinates, as stored,
+    one per line (lat="43.5"), so a coordinate left out of Latitude or Longitude is still shown.'''
     return '\n'.join(f'{key}={json.dumps(holder[key], ensure_ascii=False)}' for key in ('lat', 'lon')
-                     if holder.get(key) is not None and _num(holder[key]) == '')
+                     if holder.get(key) is not None and _coord(key, holder[key]) == '')
 
 
 # ---------------------------------------------------------------------------
@@ -919,7 +932,7 @@ def grindrMessages(context):
                     if (key not in _KNOWN_BODY_KEYS
                             or (key == 'reply' and body.get('text') is not None)
                             or (key == 'file' and value is not None and not isinstance(value, str))
-                            or (key in ('lat', 'lon') and value is not None and _num(value) == '')):
+                            or (key in ('lat', 'lon') and value is not None and _coord(key, value) == '')):
                         unknown.add(key)
                         other.append(_field_line(key, value))
                 data_list.append((
@@ -927,7 +940,7 @@ def grindrMessages(context):
                     conv_key, _stored(text),
                     _media(index, root, file_name, 'chat_report'), same, _folder(root),
                     _stored(msg.get('type')), _stored(body.get('albumName')), file_name,
-                    _num(body.get('lat')), _num(body.get('lon')), '\n'.join(other),
+                    _coord('lat', body.get('lat')), _coord('lon', body.get('lon')), '\n'.join(other),
                     _stored(msg.get('reactions')), _stored(msg.get('retracted')), rel))
         if unknown:
             logfunc(f'{rel}: message body fields reported in Other Body Fields: '
@@ -1148,8 +1161,8 @@ def grindrLocations(context):
                 not_read = f'location={json.dumps(raw_loc, ensure_ascii=False)}'
             unread += bool(not_read)
             data_list.append((_utc(rec.get('timestampUTC'), context, rel, 'locations[].timestampUTC'),
-                              _folder(root), _num(loc.get('lat')),
-                              _num(loc.get('lon')), _stored(loc.get('city')),
+                              _folder(root), _coord('lat', loc.get('lat')),
+                              _coord('lon', loc.get('lon')), _stored(loc.get('city')),
                               _stored(loc.get('state')), _stored(loc.get('country')),
                               not_read, rel))
         if unread:
@@ -1198,7 +1211,7 @@ def grindrBlocksFaves(context):
         for key in ('profilesBlocked', 'blockedByProfiles', 'profilesFaved', 'favedByProfiles'):
             for rec in _records(rel, data.get(key), key):
                 data_list.append((_folder(root), key, _stored(rec.get('profileId')),
-                                  _stored(rec.get('displayName')), rel))
+                                  _sender(rec['displayName']) if 'displayName' in rec else '', rel))
     data_headers = ('Return Folder', 'List (as stored)', 'Profile ID', 'Display Name', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
 
@@ -1336,7 +1349,7 @@ def grindrRightNow(context):
                     _folder(root), post_pos,
                     _stored(post.get('postStatus')), _stored(post.get('hosting')),
                     _stored(post.get('shareLocation')), _stored(post.get('locationRadius')),
-                    _num(post.get('lat')), _num(post.get('lon')), _stored(post.get('isDiscreet')),
+                    _coord('lat', post.get('lat')), _coord('lon', post.get('lon')), _stored(post.get('isDiscreet')),
                     _stored(post.get('paymentSource')),
                     json.dumps(post.get('texts'), ensure_ascii=False) if post.get('texts') is not None else '',
                     json.dumps(post.get('shareFields'), ensure_ascii=False) if post.get('shareFields') is not None else '')
@@ -1350,7 +1363,7 @@ def grindrRightNow(context):
                                          not_read, rel))
         if unread:
             logfunc(f'{rel}: {unread} post{" has" if unread == 1 else "s have"} a lat or lon '
-                    f'that is not a number; shown in Coordinates Not Read (as stored)')
+                    f'that is not a usable coordinate; shown in Coordinates Not Read (as stored)')
     data_headers = (('Posted', 'datetime'), ('Expiration', 'datetime'), ('Created', 'datetime'),
                     ('Updated', 'datetime'), 'Return Folder', 'Post', 'Post Status', 'Hosting',
                     'Share Location', 'Location Radius', ('Latitude', 'latitude'),
@@ -1427,14 +1440,15 @@ def grindrOtherRecords(context):
         if not isinstance(data, dict):
             continue
         rel = context.get_relative_path(path)
-        before = len(data_list)
+        read = False
         for key, value in data.items():
             if (report, key) in _PARSED_BY or not isinstance(value, list):
                 continue
+            read = True
             for pos, entry in enumerate(value, 1):
                 data_list.append((_folder(root), report, key, pos,
                                   json.dumps(entry, ensure_ascii=False), rel))
-        if len(data_list) > before:
+        if read:
             sources.append(path)
     data_headers = ('Return Folder', 'Report', 'Key', 'Position', 'Record (as stored)', 'Source File')
     return data_headers, data_list, '\n'.join(sources)

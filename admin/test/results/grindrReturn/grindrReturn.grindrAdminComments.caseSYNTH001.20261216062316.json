@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrAdminComments.caseSYNTH001.zip",
-    "start_time": "2026-12-16T06:13:31.809687+00:00",
-    "end_time": "2026-12-16T06:13:31.835872+00:00",
-    "run_time_seconds": 0.0014154911041259766,
+    "start_time": "2026-12-16T06:23:16.982479+00:00",
+    "end_time": "2026-12-16T06:23:17.008977+00:00",
+    "run_time_seconds": 0.0011429786682128906,
     "last_commit": {
-      "hash": "fb7b6019bc42ba02bbd9bcd332a7e92f0c624eac",
+      "hash": "6e47ca11aa3951d8420cb7c02a0f7e541d899935",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-15T23:09:21-07:00",
-      "message": "grindrReturn: empty reactions kept, sender objects labelled by sorted keys, reports found by evidence name"
+      "date": "2026-12-15T23:13:34-07:00",
+      "message": "grindrReturn: Report Inventory lists a report file that could not be read"
     }
   },
   "headers": [
