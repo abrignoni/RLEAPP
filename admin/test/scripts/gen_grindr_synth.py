@@ -362,6 +362,8 @@ def malformed_return(root):
     _write(root, "synth_empty_report", {})
     _write(root, "synth_repeat_report", None,
            {"synth_repeat_report.json": b'{"synthList": ["first"], "synthList": ["second", "third"]}'})
+    _write(root, "synth_number_report", None,
+           {"synth_number_report.json": b'{"synthNumbers": [9007199254740993.0, 12345678901234567890, 1.50]}'})
     _write(root, "purchase_report", None, {"purchase_report.json": b'null'})
 
 

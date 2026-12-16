@@ -298,7 +298,9 @@ __artifacts_v2__ = {
                  "object is reported as []/{} so it is visible. Kind is the JSON kind of the "
                  "stored value (text, number, true/false, null, list or object), so the text "
                  "false and the value false, or the text [] and an empty list, are told apart; "
-                 "a null value has a blank Value and Kind null. A key that is empty or holds a "
+                 "a null value has a blank Value and Kind null. A number with a fraction is shown as the "
+                 "nearest value a double-precision number can hold, which differs from the "
+                 "stored digits only past about 17 significant digits; such a number is logged. A key that is empty or holds a "
                  "dot or a bracket is written in Field as [\"key\"], so it cannot read like a path. lastTestedDateUTC can "
                  "hold a '+' sign and a five-digit year (ISO 8601 expanded year) and is not "
                  "converted. "
@@ -447,7 +449,10 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Grindr",
         "notes": "The layout of these lists is not known, so nothing here is interpreted: "
-                 "Record is the entry exactly as stored, serialised as JSON. An empty "
+                 "Record is the entry as stored, serialised as JSON. A number with a fraction "
+                 "is shown as the nearest value a double-precision number can hold, which "
+                 "differs from the stored digits only past about 17 significant digits; such a "
+                 "number is logged, and whole numbers are kept exactly. An empty "
                  "artifact does not mean the account had no such records; the Report Inventory "
                  "artifact shows each list and its count. "
                  "Source File names which file a row was read from, and Return Folder keeps two returns in one run apart.",
@@ -495,6 +500,7 @@ import json
 import os
 import re
 from datetime import datetime, timezone
+from decimal import Decimal
 
 from scripts.ilapfuncs import artifact_processor, check_in_media, logfunc
 
@@ -647,19 +653,24 @@ def _roots(context):
     same way adds nothing.'''
     roots = set()
     rejected = {}
+    markers = {}
     for file_found in context.get_files_found():
         split = _split(file_found)
         if (split and split[1] in _MARKERS
                 and _evidence_name(context, file_found) == f'{split[1]}.json'
                 and os.path.isfile(str(file_found))):
-            data = _load(context, str(file_found), quiet=True, unread=_UNREAD)
-            if isinstance(data, dict) and _MARKERS[split[1]] in data:
-                roots.add(split[0])
-            elif data is _UNREAD:
-                rejected.setdefault(split[0], []).append((str(file_found), 'not read as JSON'))
-            else:
-                rejected.setdefault(split[0], []).append(
-                    (str(file_found), f'has no {_MARKERS[split[1]]} key'))
+            markers.setdefault((split[0], split[1]), []).append(str(file_found))
+    for (root, folder), paths in markers.items():
+        # Of several files of the marker's name in one folder, the one the artifacts read
+        # (the first by path, as in _all_reports) is the one that decides.
+        path = min(paths)
+        data = _load(context, path, quiet=True, unread=_UNREAD)
+        if isinstance(data, dict) and _MARKERS[folder] in data:
+            roots.add(root)
+        elif data is _UNREAD:
+            rejected.setdefault(root, []).append((path, 'not read as JSON'))
+        else:
+            rejected.setdefault(root, []).append((path, f'has no {_MARKERS[folder]} key'))
     for root, problems in rejected.items():
         if root not in roots:
             for path, problem in problems:
@@ -702,10 +713,26 @@ def _load(context, path, quiet=False, unread=None):
             found[key] = value
         return found
 
+    rounded = []
+
+    def fraction(text):
+        number = float(text)
+        try:
+            if Decimal(text) != Decimal(repr(number)):
+                rounded.append(text)
+        except ArithmeticError:
+            rounded.append(text)
+        return number
+
     try:
         with open(path, 'r', encoding='utf-8-sig') as fh:
-            data = json.load(fh, object_pairs_hook=pairs)
+            data = json.load(fh, object_pairs_hook=pairs, parse_float=fraction)
         _REPEATED_KEYS[str(path)] = repeated
+        if rounded and not quiet:
+            _log_once(context, ('rounded numbers', str(path)),
+                      f'{context.get_relative_path(path)}: {len(rounded)} number'
+                      f'{" has" if len(rounded) == 1 else "s have"} more digits than a '
+                      f'double-precision number holds; shown as the nearest value it can hold')
         if repeated and not quiet:
             _log_once(context, ('repeated keys', str(path)),
                       f'{context.get_relative_path(path)}: {len(repeated)} key name'

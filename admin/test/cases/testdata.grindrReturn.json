@@ -5,13 +5,13 @@
         "make_data": {
             "input_data_path": "grindr-synthetic.zip",
             "os": "Windows-11-10.0.26300-SP0",
-            "timestamp": "2026-12-16T00:35:20.321519",
+            "timestamp": "2026-12-16T00:54:43.168079",
             "last_commit": {
-                "hash": "b9bbc3bbb19a0170d8cab9b8996d6ae709852097",
+                "hash": "70904e762596998fd8ef8e3f852b5f3b124aba7e",
                 "author_name": "OneSixForensics",
                 "author_email": "kyle@onesixforensics.com",
-                "date": "2026-12-16T00:31:44-07:00",
-                "message": "grindrReturn: repeated keys reported, Kind column for Profile and Braze, sender comparison only where both values exist"
+                "date": "2026-12-16T00:35:24-07:00",
+                "message": "grindrReturn: a repeated key in chat_report.json leaves the Chat Media counts open"
             }
         },
         "artifacts": {
@@ -211,7 +211,7 @@
                     "*/law_enforcement_profile_report/law_enforcement_profile_report.json",
                     "*/braze_report/braze_report.json"
                 ],
-                "file_count": 42,
+                "file_count": 43,
                 "expected_output": {
                     "headers": [],
                     "data": []
@@ -223,7 +223,7 @@
                     "*/law_enforcement_profile_report/law_enforcement_profile_report.json",
                     "*/braze_report/braze_report.json"
                 ],
-                "file_count": 42,
+                "file_count": 43,
                 "expected_output": {
                     "headers": [],
                     "data": []

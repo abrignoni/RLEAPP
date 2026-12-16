@@ -5,20 +5,20 @@
     "function_name": "grindrReportInventory",
     "case_number": "caseSYNTH001",
     "number_of_columns": 7,
-    "number_of_rows": 68,
-    "total_data_size_bytes": 8037,
+    "number_of_rows": 69,
+    "total_data_size_bytes": 8157,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrReportInventory.caseSYNTH001.zip",
-    "start_time": "2026-12-16T07:35:20.747735+00:00",
-    "end_time": "2026-12-16T07:35:20.788950+00:00",
-    "run_time_seconds": 0.004879951477050781,
+    "start_time": "2026-12-16T07:54:43.602204+00:00",
+    "end_time": "2026-12-16T07:54:43.638874+00:00",
+    "run_time_seconds": 0.003725767135620117,
     "last_commit": {
-      "hash": "b9bbc3bbb19a0170d8cab9b8996d6ae709852097",
+      "hash": "70904e762596998fd8ef8e3f852b5f3b124aba7e",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-16T00:31:44-07:00",
-      "message": "grindrReturn: repeated keys reported, Kind column for Profile and Braze, sender comparison only where both values exist"
+      "date": "2026-12-16T00:35:24-07:00",
+      "message": "grindrReturn: a repeated key in chat_report.json leaves the Chat Media counts open"
     }
   },
   "headers": [
@@ -606,6 +606,15 @@
       0,
       "not parsed",
       "returns/100000004/synth_empty_report/synth_empty_report.json"
+    ],
+    [
+      "100000004",
+      "synth_number_report",
+      "synthNumbers",
+      "list",
+      3,
+      "Other Records",
+      "returns/100000004/synth_number_report/synth_number_report.json"
     ],
     [
       "100000004",

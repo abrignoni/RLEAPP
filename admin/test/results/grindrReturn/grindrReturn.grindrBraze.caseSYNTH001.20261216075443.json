@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/grindrReturn/testdata.grindrReturn.grindrBraze.caseSYNTH001.zip",
-    "start_time": "2026-12-16T07:35:20.719554+00:00",
-    "end_time": "2026-12-16T07:35:20.746891+00:00",
-    "run_time_seconds": 0.0013735294342041016,
+    "start_time": "2026-12-16T07:54:43.945974+00:00",
+    "end_time": "2026-12-16T07:54:43.971154+00:00",
+    "run_time_seconds": 0.0012874603271484375,
     "last_commit": {
-      "hash": "b9bbc3bbb19a0170d8cab9b8996d6ae709852097",
+      "hash": "70904e762596998fd8ef8e3f852b5f3b124aba7e",
       "author_name": "OneSixForensics",
       "author_email": "kyle@onesixforensics.com",
-      "date": "2026-12-16T00:31:44-07:00",
-      "message": "grindrReturn: repeated keys reported, Kind column for Profile and Braze, sender comparison only where both values exist"
+      "date": "2026-12-16T00:35:24-07:00",
+      "message": "grindrReturn: a repeated key in chat_report.json leaves the Chat Media counts open"
     }
   },
   "headers": [
