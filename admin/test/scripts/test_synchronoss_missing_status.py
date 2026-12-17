@@ -58,12 +58,12 @@ def write_fixture(root):
             rows.append(('2025-12-01 12:00:00', 'mms', direction, '+12025550101',
                          '<one>;two', '', token, ident))
             for name in token.split(';'):
-                expected[direction].append(('2025-12-01 12:00:00', direction,
+                expected[direction].append((None, '2025-12-01 12:00:00', direction,
                                             '+12025550101', '&lt;one&gt;<br>two',
                                             selected, name, status, ident, csv_rel))
         rows.append(('2025-12-01 12:00:00', 'mms', direction, '', '', '',
                      'smil.png;null.png;text0.png;a.smi;b.sml;c.txt;0', 'ignored'))
-        expected[direction].append(('2025-12-02 12:00:00', direction, '+12025550101',
+        expected[direction].append((None, '2025-12-02 12:00:00', direction, '+12025550101',
                                     '&lt;one&gt;<br>two', f'{base}/2025-12-02/second.png',
                                     'second.png', 'linked', 'second', second_rel))
     rows.append(('2025-12-01 12:00:00', 'sms', 'in', '', '', '', 'same.png', 'sms'))
@@ -103,11 +103,11 @@ class MissingStatus(unittest.TestCase):
                     with patch.object(synchronoss, 'check_in_media',
                                       side_effect=register_for(calls)):
                         headers, rows, source = getattr(synchronoss, name).__wrapped__(context)
-                    self.assertEqual(len(headers), 9)
+                    self.assertEqual(len(headers), 10)
                     self.assertEqual(rows, expected[direction])
-                    self.assertEqual(calls, [r[4] for r in expected[direction] if r[4]])
+                    self.assertEqual(calls, [r[5] for r in expected[direction] if r[5]])
                     self.assertEqual(source, 'return/fixture/messages/20251202.csv')
-                    self.assertEqual(sum(r[6] == MISSING for r in rows), 4)
+                    self.assertEqual(sum(r[7] == MISSING for r in rows), 4)
 
     def test_existing_registration_failure_status_unchanged(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -119,7 +119,7 @@ class MissingStatus(unittest.TestCase):
             with patch.object(synchronoss, 'check_in_media', return_value=None):
                 _headers, rows, _source = synchronoss.synchronoss_mms_received.__wrapped__(context)
             self.assertEqual(len(rows), len(expected['in']))
-            self.assertEqual([r[6] for r in rows if r[5] in ('same.png', 'unique.png', 'second.png')],
+            self.assertEqual([r[7] for r in rows if r[6] in ('same.png', 'unique.png', 'second.png')],
                              ['matched on disk but media registration failed; review'] * 3)
 
 

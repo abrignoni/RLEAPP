@@ -6,12 +6,12 @@ __artifacts_v2__ = {
                        "created an entry is not established here.",
         "author": "@Jadoo4QFan, @AlexisBrignoni, Codex",
         "creation_date": "2025-07-23",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Google",
-        "notes": "Mixed time columns use text storage and are not typed as date columns. Published values that are ISO 8601 strings with a Z or an offset are converted "
-                 "to timezone-aware UTC; unparseable values are kept verbatim as text. A value "
-                 "with no Z or offset is retained as stored text.",
+        "notes": "Published values that are ISO 8601 strings with a Z, an offset or a UTC suffix are converted "
+                 "to UTC; the matching (as stored) column holds the text as stored. A value with "
+                 "no zone, or one that does not parse, leaves the time column blank.",
         "paths": ('*/Search Contributions/Streaming video providers.json',),
         "output_types": "standard",
         "artifact_icon": "device-tv",
@@ -21,12 +21,12 @@ __artifacts_v2__ = {
         "description": "Entries of Reviews.json in the Search Contributions folder of a Google Takeout: search query, star rating, comment, published and updated times.",
         "author": "@Jadoo4QFan, @AlexisBrignoni, Codex",
         "creation_date": "2025-07-23",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Google",
-        "notes": "Mixed time columns use text storage and are not typed as date columns. Published and Updated values that are ISO 8601 strings with a Z or an offset are "
-                 "converted to timezone-aware UTC; unparseable values are kept verbatim as text. A "
-                 "value with no Z or offset is retained as stored text.",
+        "notes": "Published and Updated values that are ISO 8601 strings with a Z, an offset or a UTC suffix are "
+                 "converted to UTC; the matching (as stored) column holds the text as stored. A "
+                 "value with no zone, or one that does not parse, leaves the time column blank.",
         "paths": ('*/Search Contributions/Reviews.json',),
         "output_types": "standard",
         "artifact_icon": "star",
@@ -36,12 +36,12 @@ __artifacts_v2__ = {
         "description": "Entries of Watched.json in the Search Contributions folder of a Google Takeout: search query and published time. What action created an entry is not established here.",
         "author": "@Jadoo4QFan, @AlexisBrignoni, Codex",
         "creation_date": "2025-07-23",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Google",
-        "notes": "Mixed time columns use text storage and are not typed as date columns. Published values that are ISO 8601 strings with a Z or an offset are converted "
-                 "to timezone-aware UTC; unparseable values are kept verbatim as text. A value "
-                 "with no Z or offset is retained as stored text.",
+        "notes": "Published values that are ISO 8601 strings with a Z, an offset or a UTC suffix are converted "
+                 "to UTC; the matching (as stored) column holds the text as stored. A value with "
+                 "no zone, or one that does not parse, leaves the time column blank.",
         "paths": ('*/Search Contributions/Watched.json',),
         "output_types": "standard",
         "artifact_icon": "eye",
@@ -51,12 +51,12 @@ __artifacts_v2__ = {
         "description": "Entries of Thumbs.json in the Search Contributions folder of a Google Takeout: search query, thumbs rating, published and updated times.",
         "author": "@Jadoo4QFan, @AlexisBrignoni, Codex",
         "creation_date": "2025-07-23",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Google",
-        "notes": "Mixed time columns use text storage and are not typed as date columns. Published and Updated values that are ISO 8601 strings with a Z or an offset are "
-                 "converted to timezone-aware UTC; unparseable values are kept verbatim as text. A "
-                 "value with no Z or offset is retained as stored text.",
+        "notes": "Published and Updated values that are ISO 8601 strings with a Z, an offset or a UTC suffix are "
+                 "converted to UTC; the matching (as stored) column holds the text as stored. A "
+                 "value with no zone, or one that does not parse, leaves the time column blank.",
         "paths": ('*/Search Contributions/Thumbs.json',),
         "output_types": "standard",
         "artifact_icon": "thumb-up",
@@ -71,15 +71,21 @@ from scripts.ilapfuncs import artifact_processor, logfunc
 
 
 def _iso_to_utc(value):
-    # Takeout Search Contributions timestamps are ISO 8601 UTC strings
-    # (e.g. "2023-05-01T12:34:56.789Z"). Anything unparseable stays as text.
+    """Return (UTC datetime or None, stored text) for an ISO 8601 value.
+
+    The datetime is set only when the text states Z, an offset or a UTC suffix; zone-less or
+    unparseable text leaves it None and appears only in the stored column."""
     if not value:
-        return value
+        return None, '' if value is None else value
+    stored = value if isinstance(value, str) else str(value)
+    text = stored.strip()
+    if text.endswith(' UTC'):
+        text = text[:-4].rstrip() + '+00:00'
     try:
-        dt = datetime.fromisoformat(value.strip().replace('Z', '+00:00'))
-        return value if dt.tzinfo is None else dt.astimezone(timezone.utc)
-    except (ValueError, AttributeError):
-        return value
+        dt = datetime.fromisoformat(text.replace('Z', '+00:00'))
+    except ValueError:
+        return None, stored
+    return (None if dt.tzinfo is None else dt.astimezone(timezone.utc)), stored
 
 
 def _load_items(context, target_name):
@@ -113,9 +119,9 @@ def takeoutSearchContributionsStreaming(context):
     for item in items:
         provider_name = item.get('Provider Name', '')
         published = _iso_to_utc(item.get('Published', ''))
-        data_list.append((published, provider_name))
+        data_list.append((*published, provider_name))
 
-    data_headers = ('Published Timestamp', 'Provider Name')
+    data_headers = (('Published Timestamp', 'datetime'), 'Published Timestamp (as stored)', 'Provider Name')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 
@@ -129,9 +135,10 @@ def takeoutSearchContributionsReviews(context):
         comment = item.get('Review Comment', '')
         rating = item.get('Review Star Rating', '')
         query = item.get('Search Query', '')
-        data_list.append((published, updated, query, rating, comment))
+        data_list.append((*published, *updated, query, rating, comment))
 
-    data_headers = ('Published Timestamp', 'Updated Timestamp',
+    data_headers = (('Published Timestamp', 'datetime'), 'Published Timestamp (as stored)',
+                    ('Updated Timestamp', 'datetime'), 'Updated Timestamp (as stored)',
                     'Search Query', 'Star Rating', 'Comment')
     return data_headers, data_list, context.get_relative_path(source_path)
 
@@ -143,9 +150,9 @@ def takeoutSearchContributionsWatched(context):
     for item in items:
         published = _iso_to_utc(item.get('Published', ''))
         query = item.get('Search Query', '')
-        data_list.append((published, query))
+        data_list.append((*published, query))
 
-    data_headers = ('Published Timestamp', 'Search Query')
+    data_headers = (('Published Timestamp', 'datetime'), 'Published Timestamp (as stored)', 'Search Query')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 
@@ -158,8 +165,9 @@ def takeoutSearchContributionsThumbs(context):
         updated = _iso_to_utc(item.get('Updated', ''))
         query = item.get('Search Query', '')
         rating = item.get('Thumbs Rating', '')
-        data_list.append((published, updated, query, rating))
+        data_list.append((*published, *updated, query, rating))
 
-    data_headers = ('Published Timestamp', 'Updated Timestamp',
+    data_headers = (('Published Timestamp', 'datetime'), 'Published Timestamp (as stored)',
+                    ('Updated Timestamp', 'datetime'), 'Updated Timestamp (as stored)',
                     'Search Query', 'Thumbs Rating')
     return data_headers, data_list, context.get_relative_path(source_path)

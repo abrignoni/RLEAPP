@@ -23,15 +23,15 @@ __artifacts_v2__ = {
                        "chat/unfiltered_threads; values are reported as delivered.",
         "author": "@AlexisBrignoni, Claude, Codex",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Roblox",
-        "notes": "Timestamp is stored as text and is not typed as a date column. DS is typed as a date. In the reviewed sample rows arrive grouped by conversation with a fully "
+        "notes": "Timestamp holds a UTC value only where ts states Z or an offset; Timestamp (as stored) holds ts as delivered. DS is typed as a date. In the reviewed sample rows arrive grouped by conversation with a fully "
                  "empty separator row between groups; empty rows are skipped. Two row "
                  "layouts were observed in the reviewed sample: rows that populate every column, "
                  "and rows that carry only ts, text, conversation_id, user_id and request_user_id. "
                  "The module reports the user_id and name the provider recorded on each row. ts is "
-                 "read as ISO 8601 text; a value that states no offset is retained as text because its "
+                 "read as ISO 8601 text; a value that states no offset leaves Timestamp blank because its "
                  "zone is not established here. Fields mapped from a private "
                  "sample.",
         "paths": ('*/Chat records of the Roblox user*.csv',),
@@ -206,10 +206,10 @@ __artifacts_v2__ = {
                        "other payload is listed by path.",
         "author": "@AlexisBrignoni, Claude, Codex",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Roblox",
-        "notes": "Mixed time columns use text storage and are not typed as date columns. The dump was observed delivered twice, once with bare hash-and-label "
+        "notes": "Each time column holds a UTC value only where the text states Z or an offset; the matching (as stored) column holds the value as delivered. The dump was observed delivered twice, once with bare hash-and-label "
                  "names (hash-IMAGE, hash-MODEL, hash-PLACE, hash-ANIMATION) and once with "
                  "extensions (.png, .rbxm, .rbxl); duplicate metadata rows are collapsed. "
                  "Two metadata header layouts were observed for the same records in one "
@@ -235,10 +235,10 @@ __artifacts_v2__ = {
                        "file per ticket, named by ticket id).",
         "author": "@AlexisBrignoni, Claude, Codex",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Roblox",
-        "notes": "Mixed time columns use text storage and are not typed as date columns. Field names id, status, type, subject, recipient, tags, via, created_at and "
+        "notes": "Each time column holds a UTC value only where the text states Z or an offset; the matching (as stored) column holds the value as delivered. Field names id, status, type, subject, recipient, tags, via, created_at and "
                  "updated_at match the published Zendesk Tickets API ticket object "
                  "(https://developer.zendesk.com/api-reference/ticketing/tickets/tickets/, read "
                  "2026-10-03). That published object lists requester as write only and has no "
@@ -259,10 +259,10 @@ __artifacts_v2__ = {
                        "the export carries.",
         "author": "@AlexisBrignoni, Claude, Codex",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Roblox",
-        "notes": "Mixed time columns use text storage and are not typed as date columns. Field names id, type, public, via, created_at, plain_body and metadata match the "
+        "notes": "Each time column holds a UTC value only where the text states Z or an offset; the matching (as stored) column holds the value as delivered. Field names id, type, public, via, created_at, plain_body and metadata match the "
                  "published Zendesk Ticket Comments API comment object "
                  "(https://developer.zendesk.com/api-reference/ticketing/tickets/ticket_comments/, "
                  "read 2026-10-03). The embedded author object is not part of that published "
@@ -322,14 +322,18 @@ def _raise_csv_field_limit():
 
 
 def _iso_ts(value):
-    """Convert only explicitly zoned ISO values; preserve zone-less text."""
+    """Return (UTC datetime or None, stored text) for an ISO 8601 value.
+
+    The datetime is set only when the text states Z or an offset; zone-less or
+    unparseable text leaves it None and appears only in the stored column."""
     if not value:
-        return None
+        return None, ''
+    stored = value if isinstance(value, str) else str(value)
     try:
-        dt = datetime.fromisoformat(value.strip().replace('Z', '+00:00'))
+        dt = datetime.fromisoformat(stored.strip().replace('Z', '+00:00'))
     except ValueError:
-        return value
-    return value if dt.tzinfo is None else dt.astimezone(timezone.utc)
+        return None, stored
+    return (None if dt.tzinfo is None else dt.astimezone(timezone.utc)), stored
 
 
 def _mdy_ts(value):
@@ -442,12 +446,12 @@ def robloxReturnChat(context):
                  filtered_o13, filtered_u13, rewritten, request_user_id) = (
                     row[i] if 0 <= i < n else '' for i in columns)
                 data_list.append((
-                    _iso_ts(ts), _i(ds), _i(conversation_id), _i(convo_type),
+                    *_iso_ts(ts), _i(ds), _i(conversation_id), _i(convo_type),
                     _i(user_id), _i(name), text, _i(filtered_o13), _i(filtered_u13),
                     _i(rewritten), _i(request_user_id),
                 ))
 
-    data_headers = ('Timestamp', ('DS', 'date'), 'Conversation ID',
+    data_headers = (('Timestamp', 'datetime'), 'Timestamp (as stored)', ('DS', 'date'), 'Conversation ID',
                     'Convo Type', 'User ID', 'Name', 'Text', 'Is Filtered O13',
                     'Is Filtered U13', 'Is Rewritten', 'Request User ID')
     return data_headers, data_list, context.get_relative_path(source_path)
@@ -732,8 +736,8 @@ def robloxReturnAssets(context):
     for (asset_kind, asset_id, content_hash, created), record in merged.items():
         delivered_path, media_item = _delivered(content_hash)
         data_list.append((
-            _iso_ts(created),
-            _iso_ts(record.get('updatedutc', '')),
+            *_iso_ts(created),
+            *_iso_ts(record.get('updatedutc', '')),
             asset_kind,
             asset_id,
             record.get('name', ''),
@@ -758,11 +762,12 @@ def robloxReturnAssets(context):
         if not source_path:
             source_path = delivered_path
         data_list.append((
-            None, None, '', '', '', '', '', '', '', '', '', '', '', content_hash,
+            None, '', None, '', '', '', '', '', '', '', '', '', '', '', '', content_hash,
             media_item, context.get_relative_path(delivered_path),
         ))
 
-    data_headers = ('Created', 'Updated',
+    data_headers = (('Created', 'datetime'), 'Created (as stored)',
+                    ('Updated', 'datetime'), 'Updated (as stored)',
                     'Asset Kind (from metadata filename)', 'Asset ID', 'Name',
                     'Description', 'Creator ID', 'Asset Type ID (as stored)',
                     'Current Version ID', 'Asset Hash ID (as stored)', 'Asset Genres',
@@ -802,8 +807,8 @@ def robloxReturnSupportTickets(context):
         requester = ticket.get('requester') or {}
         via = ticket.get('via') or {}
         data_list.append((
-            _iso_ts(ticket.get('created_at', '')),
-            _iso_ts(ticket.get('updated_at', '')),
+            *_iso_ts(ticket.get('created_at', '')),
+            *_iso_ts(ticket.get('updated_at', '')),
             ticket.get('id', ''),
             ticket.get('status', ''),
             ticket.get('type', ''),
@@ -812,17 +817,20 @@ def robloxReturnSupportTickets(context):
             requester.get('id', ''),
             requester.get('name', ''),
             requester.get('email', ''),
-            _iso_ts(requester.get('created_at', '')),
+            *_iso_ts(requester.get('created_at', '')),
             ticket.get('recipient', ''),
             len(ticket.get('comments') or []),
             ', '.join(ticket.get('tags') or []),
         ))
 
-    data_headers = ('Created', 'Updated', 'Ticket ID',
+    data_headers = (('Created', 'datetime'), 'Created (as stored)',
+                    ('Updated', 'datetime'), 'Updated (as stored)', 'Ticket ID',
                     'Status', 'Type', 'Via Channel', 'Subject', 'Requester ID',
-                    'Requester Name', 'Requester Email', 'Requester Created',
+                    'Requester Name', 'Requester Email',
+                    ('Requester Created', 'datetime'), 'Requester Created (as stored)',
                     'Recipient', 'Comment Count', 'Tags')
-    order = [0, 1, 10] + [i for i in range(len(data_headers)) if i not in [0, 1, 10]]
+    time_columns = [0, 1, 2, 3, 12, 13]
+    order = time_columns + [i for i in range(len(data_headers)) if i not in time_columns]
     data_headers = tuple(data_headers[i] for i in order)
     data_list = [tuple(row[i] for i in order) for row in data_list]
     return data_headers, data_list, context.get_relative_path(source_path)
@@ -845,7 +853,7 @@ def robloxReturnSupportTicketComments(context):
             via = comment.get('via') or {}
             system = ((comment.get('metadata') or {}).get('system')) or {}
             data_list.append((
-                _iso_ts(comment.get('created_at', '')),
+                *_iso_ts(comment.get('created_at', '')),
                 ticket.get('id', ''),
                 comment.get('id', ''),
                 comment.get('type', ''),
@@ -861,7 +869,7 @@ def robloxReturnSupportTicketComments(context):
                 comment.get('plain_body', ''),
             ))
 
-    data_headers = ('Created', 'Ticket ID', 'Comment ID', 'Comment Type',
+    data_headers = (('Created', 'datetime'), 'Created (as stored)', 'Ticket ID', 'Comment ID', 'Comment Type',
                     'Author ID', 'Author Name', 'Author Email', 'Public', 'Via Channel',
                     'IP Address', 'Location', 'Latitude', 'Longitude', 'Body')
     return data_headers, data_list, context.get_relative_path(source_path)

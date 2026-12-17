@@ -99,7 +99,7 @@ class TestTwitterAccountSkipsXai(unittest.TestCase):
             with patch.object(twitter, 'logfunc') as log:
                 _, rows, source = twitter.twitterAccount.__wrapped__(Context(root, [tw, xai]))
                 _, xai_rows, xai_source = twitter.twitterAccount.__wrapped__(Context(root, [xai]))
-        self.assertEqual([(r[1], r[2], r[4]) for r in rows], [('123456789', 'a@example.test', 'constructed')])
+        self.assertEqual([(r[2], r[3], r[5]) for r in rows], [('123456789', 'a@example.test', 'constructed')])
         self.assertEqual(source, '123456789-account.txt')
         self.assertEqual((xai_rows, xai_source), ([], ''))
         self.assertTrue(any('xAI account file' in c.args[0] for c in log.call_args_list))

@@ -4,12 +4,13 @@ __artifacts_v2__ = {
         "description": "Account and Device Data for Google Location History (Settings.json).",
         "author": "@MetadataForensics by @SQL_McGee, @AlexisBrignoni, Codex",
         "creation_date": "2024-03-21",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Google",
-        "notes": "Mixed time columns use text storage and are not typed as date columns. createdTime is reported by its stored field name; its event meaning is "
-                 "not established. Missing fields are blank. Zone-less timestamps remain text. "
-                 "Device OS Version and iPhone Model use the lookup tables in this module. "
+        "notes": "Each time column holds a UTC value only where the stored text states Z, an "
+                 "offset or UTC; the matching (as stored) column holds the text as stored. createdTime and modifiedTime are reported by their stored field names; their event meaning is "
+                 "not established. Missing fields are blank. A zone-less or unparseable timestamp leaves its time column blank. "
+                 "Device OS Version and Device Model use the lookup tables in this module. "
                  "Device Information is also parsed by https://github.com/MetadataForensics/"
                  "Google-Location-History-Data-Parser.",
         "paths": ('*/Location History*/Settings.json',),
@@ -66,13 +67,41 @@ iphone_models = {
 
 
 def _iso_to_utc(value):
+    """Return (UTC datetime or None, stored text) for an ISO 8601 value.
+
+    The datetime is set only when the text states Z, an offset or a UTC suffix; zone-less or
+    unparseable text leaves it None and appears only in the stored column."""
     if not value:
-        return value
+        return None, '' if value is None else value
+    stored = value if isinstance(value, str) else str(value)
+    text = stored.strip()
+    if text.endswith(' UTC'):
+        text = text[:-4].rstrip() + '+00:00'
     try:
-        dt = datetime.fromisoformat(value.replace('Z', '+00:00'))
-        return value if dt.tzinfo is None else dt.astimezone(timezone.utc)
-    except (ValueError, AttributeError):
-        return value
+        dt = datetime.fromisoformat(text.replace('Z', '+00:00'))
+    except ValueError:
+        return None, stored
+    return (None if dt.tzinfo is None else dt.astimezone(timezone.utc)), stored
+
+
+def _expand(headers, rows, time_indexes, order):
+    """Reorder columns and split each time column into a datetime column and its stored text."""
+    out_headers = []
+    for i in order:
+        if i in time_indexes:
+            out_headers.extend(((headers[i], 'datetime'), f'{headers[i]} (as stored)'))
+        else:
+            out_headers.append(headers[i])
+    out_rows = []
+    for row in rows:
+        out = []
+        for i in order:
+            if i in time_indexes:
+                out.extend(row[i])
+            else:
+                out.append(row[i])
+        out_rows.append(tuple(out))
+    return tuple(out_headers), out_rows
 
 
 @artifact_processor
@@ -133,17 +162,17 @@ def takeoutLocationHistorySettings(context):
                 has_reported, has_set_retention))
 
     data_headers = (
-        'createdTime', 'Location History Modified Time',
+        'createdTime', 'modifiedTime',
         'History Enabled', 'History/Timeline Deletion Time', 'Device Tag',
         'Device Reporting Enabled', 'Device Country Code', 'Device Pretty Name',
         'Device Platform Type', 'Device Creation Time',
-        'Device Latest Location History Setting Change', 'Device OS Version',
+        'Device Latest Location Reporting Setting Change', 'Device OS Version',
         'Device Model', 'Has Saved Timeline Data',
         'ObservedPlace Visits for 30% of the last 7 Days',
         'Google Account Latest Location History Setting Change',
         'Google Account Retention Window (in Days)', 'Encrypted Backups Controls',
         'Has Reported Locations', 'Has Set Retention')
-    order = [9, 0, 1, 3, 10, 15] + [i for i in range(len(data_headers)) if i not in [0, 1, 3, 9, 10, 15]]
-    data_headers = tuple(data_headers[i] for i in order)
-    data_list = [tuple(row[i] for i in order) for row in data_list]
+    time_indexes = [9, 0, 1, 3, 10, 15]
+    order = time_indexes + [i for i in range(len(data_headers)) if i not in time_indexes]
+    data_headers, data_list = _expand(data_headers, data_list, set(time_indexes), order)
     return data_headers, data_list, context.get_relative_path(source_path)
