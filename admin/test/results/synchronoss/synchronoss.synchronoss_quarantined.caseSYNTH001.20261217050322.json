@@ -4,25 +4,26 @@
     "artifact_name": "Synchronoss - Quarantined Media (CyberTip)",
     "function_name": "synchronoss_quarantined",
     "case_number": "caseSYNTH001",
-    "number_of_columns": 12,
+    "number_of_columns": 13,
     "number_of_rows": 4,
-    "total_data_size_bytes": 2606,
+    "total_data_size_bytes": 2622,
     "media_checkins": 4,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/synchronoss/testdata.synchronoss.synchronoss_quarantined.caseSYNTH001.zip",
-    "start_time": "2026-10-04T20:44:36.629259+00:00",
-    "end_time": "2026-10-04T20:44:36.681305+00:00",
-    "run_time_seconds": 0.009758949279785156,
+    "start_time": "2026-12-17T05:03:22.987312+00:00",
+    "end_time": "2026-12-17T05:03:23.031185+00:00",
+    "run_time_seconds": 0.01086115837097168,
     "last_commit": {
-      "hash": "6166d12ac78ec38163a14e23f3cb23e23368d7a8",
+      "hash": "d6065d8e2daf6d59dbdc5c5ca4212e10dc101cfe",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-10-04T02:02:02-04:00",
-      "message": "Correct artifact descriptions and notes against the code and sources"
+      "date": "2026-12-08T07:49:21-05:00",
+      "message": "Read the Synchronoss MMS date folder below the mms folder"
     }
   },
   "headers": [
     "Matched Log Timestamp",
+    "Matched Log Timestamp (as stored)",
     "User IP",
     "Device",
     "Media",
@@ -37,6 +38,7 @@
   ],
   "data": [
     [
+      null,
       "2026-01-04 08:15:00",
       "174.21.5.9",
       "SAMSUNG/SM-F966U",
@@ -51,6 +53,7 @@
       "SYNTH001LCIDHASH-770d2225305340cea852d92626230d0b-quarantined/SYNTH001LCIDHASH-770d2225305340cea852d92626230d0b-quarantined/770d2225305340cea852d92626230d0b_9f045cd488940c8d9570ed6e522a738c093022030e77bb1b1f80bcfb5e444ec8.zip_file_1"
     ],
     [
+      null,
       "2026-01-04 09:20:00",
       "174.21.5.9",
       "SAMSUNG/SM-F966U",
@@ -65,6 +68,7 @@
       "SYNTH001LCIDHASH-770d2225305340cea852d92626230d0b-quarantined/SYNTH001LCIDHASH-770d2225305340cea852d92626230d0b-quarantined/770d2225305340cea852d92626230d0b_c707582f09f9b4e261889285cf51ff85883a564a9513debd849cbaa02bbf8286.zip_file_2"
     ],
     [
+      null,
       "",
       "",
       "",
@@ -79,6 +83,7 @@
       "SYNTH001LCIDHASH-770d2225305340cea852d92626230d0b-quarantined/SYNTH001LCIDHASH-770d2225305340cea852d92626230d0b-quarantined/770d2225305340cea852d92626230d0b_2157e8b4aae77f6bf80cc8fc9ec02a2b204a6ce9030fe52d074e831ab1729a5c.zip_file_3"
     ],
     [
+      null,
       "",
       "",
       "",

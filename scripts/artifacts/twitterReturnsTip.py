@@ -10,12 +10,12 @@ __artifacts_v2__ = {
         ),
         'author': '@AlexisBrignoni, Codex',
         'creation_date': '2022-06-12',
-        'last_update_date': '2026-10-09',
+        'last_update_date': '2026-12-17',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
-            'Time columns preserve mixed values as text and are not typed '
-            'as date columns.'
+            'Each time column holds a UTC value only where the printed time states Z or '
+            'an offset; the matching (as stored) column holds the time as printed.'
         ),
         'paths': ('**/*-direct-messages.txt',),
         'output_types': 'standard',
@@ -39,12 +39,12 @@ __artifacts_v2__ = {
         'description': 'Account Suspension from a Twitter law enforcement return.',
         'author': '@AlexisBrignoni, Codex',
         'creation_date': '2022-06-12',
-        'last_update_date': '2026-10-09',
+        'last_update_date': '2026-12-17',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
-            'Time columns preserve mixed values as text and are not typed '
-            'as date columns.'
+            'Each time column holds a UTC value only where the printed time states Z or '
+            'an offset; the matching (as stored) column holds the time as printed.'
         ),
         'paths': ('**/*-account-suspension.txt',),
         'output_types': 'standard',
@@ -59,12 +59,12 @@ __artifacts_v2__ = {
         ),
         'author': '@AlexisBrignoni, Codex',
         'creation_date': '2022-06-12',
-        'last_update_date': '2026-10-24',
+        'last_update_date': '2026-12-17',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
-            'Time columns preserve mixed values as text and are not typed '
-            'as date columns.'
+            'Each time column holds a UTC value only where the printed time states Z or '
+            'an offset; the matching (as stored) column holds the time as printed.'
         ),
         'paths': ('**/*-account.txt',),
         'output_types': 'standard',
@@ -101,12 +101,12 @@ __artifacts_v2__ = {
         'description': 'Device Token from a Twitter law enforcement return.',
         'author': '@AlexisBrignoni, Codex',
         'creation_date': '2022-06-12',
-        'last_update_date': '2026-10-09',
+        'last_update_date': '2026-12-17',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
-            'Time columns preserve mixed values as text and are not typed '
-            'as date columns.'
+            'Each time column holds a UTC value only where the printed time states Z or '
+            'an offset; the matching (as stored) column holds the time as printed.'
         ),
         'paths': ('**/*-device-token.txt',),
         'output_types': 'standard',
@@ -143,12 +143,12 @@ __artifacts_v2__ = {
         'description': 'IP Audit from a Twitter law enforcement return.',
         'author': '@AlexisBrignoni, Codex',
         'creation_date': '2022-06-12',
-        'last_update_date': '2026-10-09',
+        'last_update_date': '2026-12-17',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
-            'Time columns preserve mixed values as text and are not typed '
-            'as date columns.'
+            'Each time column holds a UTC value only where the printed time states Z or '
+            'an offset; the matching (as stored) column holds the time as printed.'
         ),
         'paths': ('**/*-ip-audit.txt',),
         'output_types': 'standard',
@@ -196,12 +196,12 @@ __artifacts_v2__ = {
         ),
         'author': '@AlexisBrignoni, Codex',
         'creation_date': '2022-06-12',
-        'last_update_date': '2026-10-09',
+        'last_update_date': '2026-12-17',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
-            'Time columns preserve mixed values as text and are not typed '
-            'as date columns.'
+            'Each time column holds a UTC value only where the printed time states Z or '
+            'an offset; the matching (as stored) column holds the time as printed.'
         ),
         'paths': ('**/*-tweet.txt',),
         'output_types': 'standard',
@@ -226,16 +226,21 @@ def timestamps(line):
 
 
 def _to_utc(value):
+    """Return (UTC datetime or None, stored text) for one time value.
+
+    The datetime is set only when the value states Z or an offset; a zone-less
+    or unparseable value leaves it None and appears only as stored text."""
     if value in (None, ''):
-        return ''
+        return None, ''
     if isinstance(value, datetime):
-        return value.astimezone(timezone.utc) if value.tzinfo else value.isoformat(sep=' ')
+        stored = value.isoformat(sep=' ')
+        return (value.astimezone(timezone.utc) if value.tzinfo else None), stored
     text = str(value).strip()
     try:
         dt = datetime.fromisoformat(text.replace('Z', '+00:00'))
-        return value if dt.tzinfo is None else dt.astimezone(timezone.utc)
     except ValueError:
-        return value
+        return None, str(value)
+    return (None if dt.tzinfo is None else dt.astimezone(timezone.utc)), str(value)
 
 
 def _value(line):
@@ -315,8 +320,8 @@ def twitterAccountSuspension(context):
                 if '"timeStamp"' in line:
                     timestamp = timestamps(line)
                 elif '"action"' in line:
-                    data_list.append((_to_utc(timestamp), _value(line)))
-    data_headers = ('Timestamp', 'Action')
+                    data_list.append((*_to_utc(timestamp), _value(line)))
+    data_headers = (('Timestamp', 'datetime'), 'Timestamp (as stored)', 'Action')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 
@@ -348,8 +353,8 @@ def twitterAccount(context):
                 usern = _value(line)
             elif '"accountDisplayName"' in line:
                 accdn = _value(line)
-        data_list.append((_to_utc(timestamp), accountid, email, cvia, usern, accdn))
-    data_headers = ('Created At', 'Account ID', 'Email', 'Created Via', 'Username',
+        data_list.append((*_to_utc(timestamp), accountid, email, cvia, usern, accdn))
+    data_headers = (('Created At', 'datetime'), 'Created At (as stored)', 'Account ID', 'Email', 'Created Via', 'Username',
                     'Account Display Name')
     return data_headers, data_list, context.get_relative_path(source_path)
 
@@ -398,9 +403,10 @@ def twitterDeviceToken(context):
                 elif '"clientApplicationName"' in line:
                     clientappname = _value(line)
                 elif '"createdAt"' in line:
-                    data_list.append((_to_utc(timestamps(line)), _to_utc(lastseen), clientappid,
+                    data_list.append((*_to_utc(timestamps(line)), *_to_utc(lastseen), clientappid,
                                       clientappname, token))
-    data_headers = ('Created At', 'Last Seen At',
+    data_headers = (('Created At', 'datetime'), 'Created At (as stored)',
+                    ('Last Seen At', 'datetime'), 'Last Seen At (as stored)',
                     'Client Application ID', 'Client Application Name', 'Token')
     return data_headers, data_list, context.get_relative_path(source_path)
 
@@ -421,8 +427,8 @@ def twitterIpAudit(context):
                 elif '"createdAt"' in line:
                     timestampt = timestamps(line)
                 elif '"loginIp"' in line:
-                    data_list.append((_to_utc(timestampt), _value(line), accid))
-    data_headers = ('Created At', 'Login IP', 'Account ID')
+                    data_list.append((*_to_utc(timestampt), _value(line), accid))
+    data_headers = (('Created At', 'datetime'), 'Created At (as stored)', 'Login IP', 'Account ID')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 
@@ -535,12 +541,13 @@ def twitterDirectMessages(context):
                         extraline = next(f)
                         if extraline != '':
                             display = _value(extraline)
-                    data_list.append((_to_utc(timestamp), _to_utc(rtimestamp), convoid, sid, rid, text, thumb, mediaurl,
+                    data_list.append((*_to_utc(timestamp), *_to_utc(rtimestamp), convoid, sid, rid, text, thumb, mediaurl,
                                       url, expanded, display, rsenderid,
                                       reactkey, reventid, idc))
                     timestamp = sid = rid = text = mediaurl = url = expanded = display = ''
                     rtimestamp = rsenderid = reactkey = reventid = idc = thumb = ''
-    data_headers = ('Created At', 'Reaction Timestamp', 'Conversation ID', 'Sender ID', 'Recipient ID',
+    data_headers = (('Created At', 'datetime'), 'Created At (as stored)',
+                    ('Reaction Timestamp', 'datetime'), 'Reaction Timestamp (as stored)', 'Conversation ID', 'Sender ID', 'Recipient ID',
                     'Text', ('Media', 'media'), 'Media URL', 'URL', 'Expanded URL', 'Display URL',
                     'Reaction Sender ID', 'Reaction',
                     'Reaction Event ID', 'ID')
@@ -565,14 +572,14 @@ def twitterTweet(context):
                     if msgbase == 0:
                         msgbase = 1
                     else:
-                        data_list.append((_to_utc(_tweet_date(createdat)), fulltext, media_refs,
+                        data_list.append((_tweet_date(createdat), createdat, fulltext, media_refs,
                                           video_ref))
                         media_seen = set()
                         fulltext = ''
                         media_refs, video_ref = [], ''
                 elif "-----END PGP SIGNATURE-----" in line:
                     if createdat != '':
-                        data_list.append((_to_utc(_tweet_date(createdat)), fulltext, media_refs,
+                        data_list.append((_tweet_date(createdat), createdat, fulltext, media_refs,
                                           video_ref))
                 elif '"created_at" : ' in line:
                     createdat = _value(line)
@@ -591,7 +598,7 @@ def twitterTweet(context):
                     next(f)
                     videomedia = next(f).split('/')[-1].split('?')[0].replace('"', '').strip()
                     video_ref = check_in_media(videomedia, videomedia)
-    data_headers = ('Timestamp', 'Full Text', ('Media', 'media'), ('Video', 'media'))
+    data_headers = (('Timestamp', 'datetime'), 'Timestamp (as stored)', 'Full Text', ('Media', 'media'), ('Video', 'media'))
     return data_headers, data_list, context.get_relative_path(source_path)
 
 
@@ -599,4 +606,4 @@ def _tweet_date(createdat):
     try:
         return datetime.strptime(createdat.replace("'", '').strip(), '%a %b %d %H:%M:%S %z %Y').astimezone(timezone.utc)
     except ValueError:
-        return createdat
+        return None

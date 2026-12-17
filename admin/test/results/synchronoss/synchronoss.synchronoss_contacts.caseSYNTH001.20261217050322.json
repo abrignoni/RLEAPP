@@ -4,26 +4,28 @@
     "artifact_name": "Synchronoss - Contacts",
     "function_name": "synchronoss_contacts",
     "case_number": "caseSYNTH001",
-    "number_of_columns": 11,
+    "number_of_columns": 13,
     "number_of_rows": 4,
-    "total_data_size_bytes": 374,
+    "total_data_size_bytes": 406,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/synchronoss/testdata.synchronoss.synchronoss_contacts.caseSYNTH001.zip",
-    "start_time": "2026-10-04T20:44:34.769532+00:00",
-    "end_time": "2026-10-04T20:44:34.798111+00:00",
-    "run_time_seconds": 0.0002589225769042969,
+    "start_time": "2026-12-17T05:03:22.600445+00:00",
+    "end_time": "2026-12-17T05:03:22.935872+00:00",
+    "run_time_seconds": 0.000209808349609375,
     "last_commit": {
-      "hash": "6166d12ac78ec38163a14e23f3cb23e23368d7a8",
+      "hash": "d6065d8e2daf6d59dbdc5c5ca4212e10dc101cfe",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-10-04T02:02:02-04:00",
-      "message": "Correct artifact descriptions and notes against the code and sources"
+      "date": "2026-12-08T07:49:21-05:00",
+      "message": "Read the Synchronoss MMS date folder below the mms folder"
     }
   },
   "headers": [
     "Created",
+    "Created (as stored)",
     "Deleted",
+    "Deleted (as stored)",
     "First Name",
     "Last Name",
     "Phone Number",
@@ -36,7 +38,9 @@
   ],
   "data": [
     [
+      null,
       "Sat Jun  2 23:19:50 2018",
+      null,
       "",
       "Alice",
       "Active",
@@ -49,7 +53,9 @@
       "contacts_20251201.txt"
     ],
     [
+      null,
       "Sat Jun  2 23:19:50 2018",
+      null,
       "",
       "Alice",
       "Active",
@@ -62,7 +68,9 @@
       "contacts_20251201.txt"
     ],
     [
+      null,
       "Sun Jan  6 10:00:00 2019",
+      null,
       "Wed May 22 12:59:18 2019",
       "Bob",
       "Deleted",
@@ -75,7 +83,9 @@
       "contacts_20251201.txt"
     ],
     [
+      null,
       "Mon Mar  4 08:00:00 2019",
+      null,
       "",
       "Carol",
       "NoPhone",

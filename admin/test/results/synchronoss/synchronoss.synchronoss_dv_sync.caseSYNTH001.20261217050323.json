@@ -4,25 +4,26 @@
     "artifact_name": "Synchronoss - DV Access Log Rows Without Checksum",
     "function_name": "synchronoss_dv_sync",
     "case_number": "caseSYNTH001",
-    "number_of_columns": 7,
+    "number_of_columns": 8,
     "number_of_rows": 8,
-    "total_data_size_bytes": 882,
+    "total_data_size_bytes": 962,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/synchronoss/testdata.synchronoss.synchronoss_dv_sync.caseSYNTH001.zip",
-    "start_time": "2026-10-04T20:44:35.032073+00:00",
-    "end_time": "2026-10-04T20:44:35.069235+00:00",
-    "run_time_seconds": 0.007689952850341797,
+    "start_time": "2026-12-17T05:03:23.200370+00:00",
+    "end_time": "2026-12-17T05:03:23.244887+00:00",
+    "run_time_seconds": 0.008177995681762695,
     "last_commit": {
-      "hash": "6166d12ac78ec38163a14e23f3cb23e23368d7a8",
+      "hash": "d6065d8e2daf6d59dbdc5c5ca4212e10dc101cfe",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-10-04T02:02:02-04:00",
-      "message": "Correct artifact descriptions and notes against the code and sources"
+      "date": "2026-12-08T07:49:21-05:00",
+      "message": "Read the Synchronoss MMS date folder below the mms folder"
     }
   },
   "headers": [
     "Timestamp",
+    "Timestamp (as stored)",
     "User IP",
     "CDN IPs",
     "Device",
@@ -33,6 +34,7 @@
   "data": [
     [
       1780410300,
+      "[02/Jun/2026:14:25:00 +0000]",
       "174.21.5.9",
       "",
       "SAMSUNG/SM-F966U",
@@ -42,6 +44,7 @@
     ],
     [
       1780410360,
+      "[02/Jun/2026:14:26:00 +0000]",
       "174.21.5.9",
       "",
       "SAMSUNG/SM-F966U",
@@ -50,6 +53,7 @@
       "SYNTH001LCIDHASH_Dv_Access_Logs.xlsx"
     ],
     [
+      null,
       "2025-12-01 02:05:00",
       "174.21.5.9",
       "",
@@ -59,6 +63,7 @@
       "Dv Access logs mdn SYNTH001LCIDHASH December 2025.csv"
     ],
     [
+      null,
       "2025-12-01 02:06:00",
       "",
       "",
@@ -68,6 +73,7 @@
       "Dv Access logs mdn SYNTH001LCIDHASH December 2025.csv"
     ],
     [
+      null,
       "2026-01-05 11:05:00",
       "10.0.0.5",
       "",
@@ -77,6 +83,7 @@
       "SYNTH001LCIDHASH.xlsx"
     ],
     [
+      null,
       "2026-02-02 03:10:00",
       "174.21.5.9",
       "",
@@ -86,6 +93,7 @@
       "Dv Access logs mdn SYNTH001LCIDHASH February 2026.csv"
     ],
     [
+      null,
       "2026-03-11 07:10:00",
       "174.21.5.9",
       "",
@@ -95,6 +103,7 @@
       "SYNTH001LCIDHASH_TitleCase_Dv_Access_Logs.xlsx"
     ],
     [
+      null,
       "2026-03-11 07:15:00",
       "174.21.5.9",
       "",

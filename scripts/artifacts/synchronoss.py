@@ -4,10 +4,10 @@ __artifacts_v2__ = {
         "description": "Parses SMS and MMS messages from Synchronoss/Verizon Cloud legal return daily CSVs",
         "author": "@OneSixForensics, @AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and are not typed as date columns. Daily CSV SMS/MMS rows. Explicit offsets are converted to UTC; zone-less and unsupported date values remain text.',
+        "notes": 'Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. Daily CSV SMS/MMS rows. A zone-less or unsupported value leaves the time column blank.',
         "paths": ('*/messages/2*.csv',),
         "output_types": "standard",
         "html_columns": ['Recipients'],
@@ -18,10 +18,10 @@ __artifacts_v2__ = {
         "description": "Parses call records from Synchronoss/Verizon Cloud legal return daily CSVs",
         "author": "@OneSixForensics, @AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and are not typed as date columns. Daily CSV rows whose Type is call. Explicit offsets are converted to UTC; zone-less and unsupported date values remain text.',
+        "notes": 'Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. Daily CSV rows whose Type is call. A zone-less or unsupported value leaves the time column blank.',
         "paths": ('*/messages/2*.csv',),
         "output_types": "standard",
         "artifact_icon": "phone",
@@ -31,10 +31,10 @@ __artifacts_v2__ = {
         "description": "Parses received MMS media with inline display, linked to message CSV metadata",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-08",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": "Mixed time columns use text storage and are not typed as date columns. Media at <LCID>/messages/attachments/mms/in/YYYY-MM-DD/. "
+        "notes": "Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. Media at <LCID>/messages/attachments/mms/in/YYYY-MM-DD/. "
                  "Link Status records how each attachment token that carries a file extension "
                  "resolved. Tokens that start with smil, null or text0, tokens ending .smi, .sml or "
                  ".txt, and tokens with no extension get no row here. 'linked' means a file of "
@@ -62,10 +62,10 @@ __artifacts_v2__ = {
         "description": "Parses sent MMS media with inline display, linked to message CSV metadata",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-08",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": "Mixed time columns use text storage and are not typed as date columns. Media at <LCID>/messages/attachments/mms/out/YYYY-MM-DD/. "
+        "notes": "Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. Media at <LCID>/messages/attachments/mms/out/YYYY-MM-DD/. "
                  "Link Status records how each attachment token that carries a file extension "
                  "resolved. Tokens that start with smil, null or text0, tokens ending .smi, .sml or "
                  ".txt, and tokens with no extension get no row here. 'linked' means a file of "
@@ -112,10 +112,10 @@ __artifacts_v2__ = {
         "description": "Parses contacts from Synchronoss/Verizon Cloud JSON contacts file",
         "author": "@OneSixForensics, @AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and are not typed as date columns. One row per phone number; contacts with no number receive one row. created and deleted are stored fields. Explicit offsets convert to UTC; zone-less and numeric values remain text because their time basis is not established.',
+        "notes": 'Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. One row per phone number; contacts with no number receive one row. created and deleted are stored fields. A zone-less or numeric value leaves the time column blank because its time basis is not established.',
         "paths": ('*contacts_*.txt',),
         "output_types": "standard",
         "artifact_icon": "users",
@@ -125,10 +125,10 @@ __artifacts_v2__ = {
         "description": "Parses Synchronoss DV access log rows whose querystring carries a file checksum",
         "author": "@OneSixForensics, @AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "openpyxl",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and are not typed as date columns. CSV/workbook rows selected by a 64-character hexadecimal checksum parameter, with no hash algorithm or upload meaning inferred. Explicit offsets convert to UTC; zone-less values remain text. The first IP and subsequent IPs are split by position; their roles are not established.',
+        "notes": 'Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. CSV/workbook rows selected by a 64-character hexadecimal checksum parameter, with no hash algorithm or upload meaning inferred. A zone-less value leaves the time column blank. The first IP and subsequent IPs are split by position; their roles are not established.',
         "paths": ('*[Dd][Vv]*[Aa]ccess*[Ll]ogs*.csv', '*.xlsx'),
         "output_types": "standard",
         "artifact_icon": "upload",
@@ -138,10 +138,10 @@ __artifacts_v2__ = {
         "description": "Synchronoss DV access log rows that carry no file checksum, with the operation named in the querystring",
         "author": "@OneSixForensics, @AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "openpyxl",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and are not typed as date columns. CSV/workbook rows without the selected checksum parameter. Operation is the first querystring key; no sync event meaning is inferred. Explicit offsets convert to UTC; zone-less values remain text.',
+        "notes": 'Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. CSV/workbook rows without the selected checksum parameter. Operation is the first querystring key; no sync event meaning is inferred. A zone-less value leaves the time column blank.',
         "paths": ('*[Dd][Vv]*[Aa]ccess*[Ll]ogs*.csv', '*.xlsx'),
         "output_types": "standard",
         "artifact_icon": "refresh",
@@ -154,10 +154,10 @@ __artifacts_v2__ = {
                        "where one exists.",
         "author": "@OneSixForensics, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2026-09-02",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-17",
         "requirements": "openpyxl",
         "category": "Synchronoss",
-        "notes": 'Mixed time columns use text storage and are not typed as date columns. Each matching filename is hashed as a standalone file and joined to log rows by checksum. Hash Verified compares SHA-256 with the filename hash. Comparable explicit-offset times sort chronologically; other values sort as text. The first matched row is shown, without claiming it is the earliest upload. No reporting to NCMEC is inferred.',
+        "notes": 'Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. Each matching filename is hashed as a standalone file and joined to log rows by checksum. Hash Verified compares SHA-256 with the filename hash. Comparable explicit-offset times sort chronologically; other values sort as text. The first matched row is shown, without claiming it is the earliest upload. No reporting to NCMEC is inferred.',
         "paths": (
             '*[Qq]uarantined*.zip_file_*',
             '*[Dd][Vv]*[Aa]ccess*[Ll]ogs*.csv',
@@ -300,6 +300,21 @@ def _ts_utc(value):
     return value if dt.tzinfo is None else dt.astimezone(timezone.utc)
 
 
+def _ts_pair(value):
+    """Return (UTC datetime or None, stored text) for one time value.
+
+    The first is set only when _ts_utc found a stated offset (or a UTC suffix);
+    a zone-less or unsupported value leaves it None and appears only as text."""
+    converted = _ts_utc(value)
+    if not (isinstance(converted, datetime) and converted.tzinfo is not None):
+        converted = None
+    if isinstance(value, datetime):
+        stored = value.isoformat(sep=' ')
+    else:
+        stored = '' if value is None else value
+    return converted, stored
+
+
 def _time_order(row):
     """Order comparable instants first; other values retain text ordering only."""
     value = _ts_utc(row.get('server_ts', ''))
@@ -434,7 +449,7 @@ def synchronoss_messages(context):
     All daily CSVs merged and sorted by date.
     """
     data_headers = (
-        'Date', 'Type', 'Direction', ('Sender', 'phonenumber'),
+        ('Date', 'datetime'), 'Date (as stored)', 'Type', 'Direction', ('Sender', 'phonenumber'),
         'Recipients', 'Body', 'Attachments', 'Message ID', 'Source File'
     )
     data_list = []
@@ -448,7 +463,7 @@ def synchronoss_messages(context):
             r.strip() for r in row.get('Recipients', '').split(';') if r.strip()
         )
         data_list.append((
-            _ts_utc(row.get('Date', '')),
+            *_ts_pair(row.get('Date', '')),
             row.get('Type', ''),
             row.get('Direction', ''),
             row.get('Sender', ''),
@@ -474,7 +489,7 @@ def synchronoss_calls(context):
     so faithful labels avoid mislabeling the dialed number as an "account".
     """
     data_headers = (
-        'Date', 'Direction', ('Sender', 'phonenumber'),
+        ('Date', 'datetime'), 'Date (as stored)', 'Direction', ('Sender', 'phonenumber'),
         'Recipients', 'Message ID', 'Source File'
     )
     data_list = []
@@ -484,7 +499,7 @@ def synchronoss_calls(context):
             continue
         source_path = row.get('source_path', '')
         data_list.append((
-            _ts_utc(row.get('Date', '')),
+            *_ts_pair(row.get('Date', '')),
             row.get('Direction', ''),
             row.get('Sender', ''),
             row.get('Recipients', ''),
@@ -571,7 +586,7 @@ def _synchronoss_mms_media(context, direction):
     name_paths, date_media = _index_mms_media(media_paths)
 
     data_headers = (
-        'Date', 'Direction', ('Sender', 'phonenumber'),
+        ('Date', 'datetime'), 'Date (as stored)', 'Direction', ('Sender', 'phonenumber'),
         'Recipients', ('Media', 'media'), 'Filename', 'Link Status',
         'Message ID', 'Source File'
     )
@@ -638,7 +653,7 @@ def _synchronoss_mms_media(context, direction):
                 link_status = 'referenced; file not in daily folder'
 
             data_list.append((
-                _ts_utc(msg_date),
+                *_ts_pair(msg_date),
                 row.get('Direction', ''),
                 row.get('Sender', ''),
                 recipients_fmt,
@@ -742,7 +757,7 @@ def synchronoss_contacts(context):
     itemguid, incaseofemergency, favorite, tel:[{type, number}]
     """
     data_headers = (
-        'Created', 'Deleted',
+        ('Created', 'datetime'), 'Created (as stored)', ('Deleted', 'datetime'), 'Deleted (as stored)',
         'First Name', 'Last Name', ('Phone Number', 'phonenumber'), 'Phone Type', 'Source',
         'ICE', 'Favorite', 'Item GUID', 'Source File'
     )
@@ -768,8 +783,8 @@ def synchronoss_contacts(context):
             last = contact.get('lastname', '')
             created_raw = contact.get('created', '')
             deleted_raw = contact.get('deleted', '')
-            created = _ts_utc(str(created_raw)) if created_raw not in (None, '') else ''
-            deleted = _ts_utc(str(deleted_raw)) if deleted_raw not in (None, '') else ''
+            created = _ts_pair(str(created_raw)) if created_raw not in (None, '') else (None, '')
+            deleted = _ts_pair(str(deleted_raw)) if deleted_raw not in (None, '') else (None, '')
             source = contact.get('source', '')
             ice = str(contact.get('incaseofemergency', ''))
             favorite = str(contact.get('favorite', ''))
@@ -779,7 +794,7 @@ def synchronoss_contacts(context):
             if tel_list:
                 for tel in tel_list:
                     data_list.append((
-                        created, deleted, first, last,
+                        *created, *deleted, first, last,
                         tel.get('number', ''),
                         tel.get('type', ''), source, ice, favorite, guid,
                         rel,
@@ -787,7 +802,7 @@ def synchronoss_contacts(context):
             else:
                 # Contact with no phone number; still surface it
                 data_list.append((
-                    created, deleted, first, last, '', '',
+                    *created, *deleted, first, last, '', '',
                     source, ice, favorite, guid, rel,
                 ))
 
@@ -882,7 +897,7 @@ def _parse_dv_log(context):
 def synchronoss_dv_uploads(context):
     """DV access log rows carrying a 64-character hexadecimal checksum parameter."""
     data_headers = (
-        'Timestamp', 'User IP', 'CDN IPs', 'Device',
+        ('Timestamp', 'datetime'), 'Timestamp (as stored)', 'User IP', 'CDN IPs', 'Device',
         'checksum (as stored)', 'LCID', 'Source File'
     )
     data_list = []
@@ -892,7 +907,7 @@ def synchronoss_dv_uploads(context):
             continue
         source_path = row.get('source_path', '')
         data_list.append((
-            _ts_utc(row.get('server_ts', '')),
+            *_ts_pair(row.get('server_ts', '')),
             row.get('user_ip', ''),
             row.get('cdn_ips', ''),
             row.get('clientidentifier', ''),
@@ -908,7 +923,7 @@ def synchronoss_dv_uploads(context):
 def synchronoss_dv_sync(context):
     """DV access log rows with no selected checksum parameter."""
     data_headers = (
-        'Timestamp', 'User IP', 'CDN IPs', 'Device',
+        ('Timestamp', 'datetime'), 'Timestamp (as stored)', 'User IP', 'CDN IPs', 'Device',
         'Operation', 'LCID', 'Source File'
     )
     data_list = []
@@ -921,7 +936,7 @@ def synchronoss_dv_sync(context):
         qs = row.get('querystring', '')
         op = qs.lstrip('?').split('=')[0] if qs and qs != '-' else qs
         data_list.append((
-            _ts_utc(row.get('server_ts', '')),
+            *_ts_pair(row.get('server_ts', '')),
             row.get('user_ip', ''),
             row.get('cdn_ips', ''),
             row.get('clientidentifier', ''),
@@ -962,7 +977,7 @@ def synchronoss_quarantined(context):
             uploads.setdefault(checksum.lower(), []).append(row)
 
     data_headers = (
-        'Matched Log Timestamp', 'User IP', 'Device', ('Media', 'media'),
+        ('Matched Log Timestamp', 'datetime'), 'Matched Log Timestamp (as stored)', 'User IP', 'Device', ('Media', 'media'),
         'Detected Type', 'Size (bytes)', 'SHA-256', 'Hash Verified', 'DV Correlation',
         'Sequence', 'Filename', 'Source File'
     )
@@ -997,7 +1012,7 @@ def synchronoss_quarantined(context):
         events = uploads.get(claimed, [])
         if events:
             first = events[0]
-            timestamp = _ts_utc(first.get('server_ts', ''))
+            timestamp = _ts_pair(first.get('server_ts', ''))
             user_ip = first.get('user_ip', '')
             device = first.get('clientidentifier', '')
             correlation = 'matched DV access log row'
@@ -1005,18 +1020,18 @@ def synchronoss_quarantined(context):
                 correlation = (f'matched DV access log row '
                                f'({len(events)} rows; first shown)')
         else:
-            timestamp, user_ip, device = '', '', ''
+            timestamp, user_ip, device = (None, ''), '', ''
             correlation = 'no matching checksum in DV access log'
 
         data_list.append((
-            timestamp, user_ip, device,
+            *timestamp, user_ip, device,
             _register_media(raw, basename),
             detected, size, claimed, verified, correlation,
             int(match.group('seq')), basename,
             _rel(context, cf),
         ))
 
-    data_list.sort(key=lambda r: r[9])
+    data_list.sort(key=lambda r: r[10])
 
     return data_headers, data_list, _rel(context, source_path)
 
