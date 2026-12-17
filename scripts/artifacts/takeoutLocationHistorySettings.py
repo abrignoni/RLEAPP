@@ -8,8 +8,8 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Google",
         "notes": "Each time column holds a UTC value only where the stored text states Z, an "
-                 "offset or UTC; the matching (as stored) column holds the text as stored. createdTime is reported by its stored field name; its event meaning is "
-                 "not established. Missing fields are blank. A zone-less timestamp leaves its time column blank. "
+                 "offset or UTC; the matching (as stored) column holds the text as stored. createdTime and modifiedTime are reported by their stored field names; their event meaning is "
+                 "not established. Missing fields are blank. A zone-less or unparseable timestamp leaves its time column blank. "
                  "Device OS Version and iPhone Model use the lookup tables in this module. "
                  "Device Information is also parsed by https://github.com/MetadataForensics/"
                  "Google-Location-History-Data-Parser.",
@@ -162,11 +162,11 @@ def takeoutLocationHistorySettings(context):
                 has_reported, has_set_retention))
 
     data_headers = (
-        'createdTime', 'Location History Modified Time',
+        'createdTime', 'modifiedTime',
         'History Enabled', 'History/Timeline Deletion Time', 'Device Tag',
         'Device Reporting Enabled', 'Device Country Code', 'Device Pretty Name',
         'Device Platform Type', 'Device Creation Time',
-        'Device Latest Location History Setting Change', 'Device OS Version',
+        'Device Latest Location Reporting Setting Change', 'Device OS Version',
         'Device Model', 'Has Saved Timeline Data',
         'ObservedPlace Visits for 30% of the last 7 Days',
         'Google Account Latest Location History Setting Change',

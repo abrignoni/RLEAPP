@@ -15,7 +15,7 @@ __artifacts_v2__ = {
         'category': 'X (Twitter, Grok)',
         'notes': (
             'Each time column holds a UTC value only where the printed time states Z or '
-            'an offset; the matching (as stored) column holds the time as printed.'
+            'an offset; the matching (as stored) column holds the printed time with its JSON quoting removed.'
         ),
         'paths': ('**/*-direct-messages.txt',),
         'output_types': 'standard',
@@ -44,7 +44,7 @@ __artifacts_v2__ = {
         'category': 'X (Twitter, Grok)',
         'notes': (
             'Each time column holds a UTC value only where the printed time states Z or '
-            'an offset; the matching (as stored) column holds the time as printed.'
+            'an offset; the matching (as stored) column holds the printed time with its JSON quoting removed.'
         ),
         'paths': ('**/*-account-suspension.txt',),
         'output_types': 'standard',
@@ -64,7 +64,7 @@ __artifacts_v2__ = {
         'category': 'X (Twitter, Grok)',
         'notes': (
             'Each time column holds a UTC value only where the printed time states Z or '
-            'an offset; the matching (as stored) column holds the time as printed.'
+            'an offset; the matching (as stored) column holds the printed time with its JSON quoting removed.'
         ),
         'paths': ('**/*-account.txt',),
         'output_types': 'standard',
@@ -106,7 +106,7 @@ __artifacts_v2__ = {
         'category': 'X (Twitter, Grok)',
         'notes': (
             'Each time column holds a UTC value only where the printed time states Z or '
-            'an offset; the matching (as stored) column holds the time as printed.'
+            'an offset; the matching (as stored) column holds the printed time with its JSON quoting removed.'
         ),
         'paths': ('**/*-device-token.txt',),
         'output_types': 'standard',
@@ -148,7 +148,7 @@ __artifacts_v2__ = {
         'category': 'X (Twitter, Grok)',
         'notes': (
             'Each time column holds a UTC value only where the printed time states Z or '
-            'an offset; the matching (as stored) column holds the time as printed.'
+            'an offset; the matching (as stored) column holds the printed time with its JSON quoting removed.'
         ),
         'paths': ('**/*-ip-audit.txt',),
         'output_types': 'standard',
@@ -201,7 +201,7 @@ __artifacts_v2__ = {
         'category': 'X (Twitter, Grok)',
         'notes': (
             'Each time column holds a UTC value only where the printed time states Z or '
-            'an offset; the matching (as stored) column holds the time as printed.'
+            'an offset; the matching (as stored) column holds the printed time with its JSON quoting removed.'
         ),
         'paths': ('**/*-tweet.txt',),
         'output_types': 'standard',
@@ -321,6 +321,7 @@ def twitterAccountSuspension(context):
                     timestamp = timestamps(line)
                 elif '"action"' in line:
                     data_list.append((*_to_utc(timestamp), _value(line)))
+                    timestamp = ''
     data_headers = (('Timestamp', 'datetime'), 'Timestamp (as stored)', 'Action')
     return data_headers, data_list, context.get_relative_path(source_path)
 
@@ -405,6 +406,7 @@ def twitterDeviceToken(context):
                 elif '"createdAt"' in line:
                     data_list.append((*_to_utc(timestamps(line)), *_to_utc(lastseen), clientappid,
                                       clientappname, token))
+                    lastseen = ''
     data_headers = (('Created At', 'datetime'), 'Created At (as stored)',
                     ('Last Seen At', 'datetime'), 'Last Seen At (as stored)',
                     'Client Application ID', 'Client Application Name', 'Token')
@@ -428,6 +430,7 @@ def twitterIpAudit(context):
                     timestampt = timestamps(line)
                 elif '"loginIp"' in line:
                     data_list.append((*_to_utc(timestampt), _value(line), accid))
+                    timestampt = ''
     data_headers = (('Created At', 'datetime'), 'Created At (as stored)', 'Login IP', 'Account ID')
     return data_headers, data_list, context.get_relative_path(source_path)
 
@@ -575,10 +578,10 @@ def twitterTweet(context):
                         data_list.append((_tweet_date(createdat), createdat, fulltext, media_refs,
                                           video_ref))
                         media_seen = set()
-                        fulltext = ''
+                        fulltext = createdat = ''
                         media_refs, video_ref = [], ''
                 elif "-----END PGP SIGNATURE-----" in line:
-                    if createdat != '':
+                    if createdat != '' or fulltext != '':
                         data_list.append((_tweet_date(createdat), createdat, fulltext, media_refs,
                                           video_ref))
                 elif '"created_at" : ' in line:

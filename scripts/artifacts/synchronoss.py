@@ -7,7 +7,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": 'Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. Daily CSV SMS/MMS rows. A zone-less or unsupported value leaves the time column blank.',
+        "notes": 'Each time column holds a UTC value only where the stored value states Z or an offset, or ends in the word UTC; the matching (as stored) column holds the value as stored. Daily CSV SMS/MMS rows. A zone-less or unsupported value leaves the time column blank.',
         "paths": ('*/messages/2*.csv',),
         "output_types": "standard",
         "html_columns": ['Recipients'],
@@ -21,7 +21,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": 'Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. Daily CSV rows whose Type is call. A zone-less or unsupported value leaves the time column blank.',
+        "notes": 'Each time column holds a UTC value only where the stored value states Z or an offset, or ends in the word UTC; the matching (as stored) column holds the value as stored. Daily CSV rows whose Type is call. A zone-less or unsupported value leaves the time column blank.',
         "paths": ('*/messages/2*.csv',),
         "output_types": "standard",
         "artifact_icon": "phone",
@@ -34,7 +34,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": "Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. Media at <LCID>/messages/attachments/mms/in/YYYY-MM-DD/. "
+        "notes": "Each time column holds a UTC value only where the stored value states Z or an offset, or ends in the word UTC; the matching (as stored) column holds the value as stored. Media at <LCID>/messages/attachments/mms/in/YYYY-MM-DD/. "
                  "Link Status records how each attachment token that carries a file extension "
                  "resolved. Tokens that start with smil, null or text0, tokens ending .smi, .sml or "
                  ".txt, and tokens with no extension get no row here. 'linked' means a file of "
@@ -65,7 +65,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": "Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. Media at <LCID>/messages/attachments/mms/out/YYYY-MM-DD/. "
+        "notes": "Each time column holds a UTC value only where the stored value states Z or an offset, or ends in the word UTC; the matching (as stored) column holds the value as stored. Media at <LCID>/messages/attachments/mms/out/YYYY-MM-DD/. "
                  "Link Status records how each attachment token that carries a file extension "
                  "resolved. Tokens that start with smil, null or text0, tokens ending .smi, .sml or "
                  ".txt, and tokens with no extension get no row here. 'linked' means a file of "
@@ -115,7 +115,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": 'Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. One row per phone number; contacts with no number receive one row. created and deleted are stored fields. A zone-less or numeric value leaves the time column blank because its time basis is not established.',
+        "notes": 'Each time column holds a UTC value only where the stored value states Z or an offset, or ends in the word UTC; the matching (as stored) column holds the value as stored. One row per phone number; contacts with no number receive one row. created and deleted are stored fields. A zone-less or numeric value leaves the time column blank because its time basis is not established.',
         "paths": ('*contacts_*.txt',),
         "output_types": "standard",
         "artifact_icon": "users",
@@ -128,7 +128,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-17",
         "requirements": "openpyxl",
         "category": "Synchronoss",
-        "notes": 'Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. CSV/workbook rows selected by a 64-character hexadecimal checksum parameter, with no hash algorithm or upload meaning inferred. A zone-less value leaves the time column blank. The first IP and subsequent IPs are split by position; their roles are not established.',
+        "notes": 'Each time column holds a UTC value only where the stored value states Z or an offset, or ends in the word UTC; the matching (as stored) column holds the value as stored. CSV/workbook rows selected by a 64-character hexadecimal checksum parameter, with no hash algorithm or upload meaning inferred. A zone-less or unsupported value leaves the time column blank. A workbook cell typed as a date is shown in the (as stored) column as its date and time written in ISO form. The first IP and subsequent IPs are split by position; their roles are not established.',
         "paths": ('*[Dd][Vv]*[Aa]ccess*[Ll]ogs*.csv', '*.xlsx'),
         "output_types": "standard",
         "artifact_icon": "upload",
@@ -141,7 +141,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-17",
         "requirements": "openpyxl",
         "category": "Synchronoss",
-        "notes": 'Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. CSV/workbook rows without the selected checksum parameter. Operation is the first querystring key; no sync event meaning is inferred. A zone-less value leaves the time column blank.',
+        "notes": 'Each time column holds a UTC value only where the stored value states Z or an offset, or ends in the word UTC; the matching (as stored) column holds the value as stored. CSV/workbook rows without the selected checksum parameter. Operation is the first querystring key; no sync event meaning is inferred. A zone-less or unsupported value leaves the time column blank. A workbook cell typed as a date is shown in the (as stored) column as its date and time written in ISO form.',
         "paths": ('*[Dd][Vv]*[Aa]ccess*[Ll]ogs*.csv', '*.xlsx'),
         "output_types": "standard",
         "artifact_icon": "refresh",
@@ -157,7 +157,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-17",
         "requirements": "openpyxl",
         "category": "Synchronoss",
-        "notes": 'Each time column holds a UTC value only where the stored value states an offset or ends in UTC; the matching (as stored) column holds the value as stored. Each matching filename is hashed as a standalone file and joined to log rows by checksum. Hash Verified compares SHA-256 with the filename hash. Comparable explicit-offset times sort chronologically; other values sort as text. The first matched row is shown, without claiming it is the earliest upload. No reporting to NCMEC is inferred.',
+        "notes": 'Each time column holds a UTC value only where the stored value states Z or an offset, or ends in the word UTC; the matching (as stored) column holds the value as stored. Each matching filename is hashed as a standalone file and joined to log rows by checksum. Hash Verified compares SHA-256 with the filename hash. Log rows are ordered before matching: explicit-offset times chronologically, other values as text. Rows of this artifact are ordered by Sequence. A workbook cell typed as a date is shown in the (as stored) column as its date and time written in ISO form. The first matched row is shown, without claiming it is the earliest upload. No reporting to NCMEC is inferred.',
         "paths": (
             '*[Qq]uarantined*.zip_file_*',
             '*[Dd][Vv]*[Aa]ccess*[Ll]ogs*.csv',

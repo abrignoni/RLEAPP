@@ -24,7 +24,7 @@ __artifacts_v2__ = {
         "notes": "Each time column holds a UTC value only where the stored text states Z, an "
                  "offset or UTC; the matching (as stored) column holds the text as stored. Old-format last country and activity time are read after their labels in "
                  "the free-text field. First Activity and Device Last Location Timestamp are "
-                 "blank for that layout. A zone-less timestamp leaves its time column blank.",
+                 "blank for that layout. A zone-less or unparseable timestamp leaves its time column blank.",
         "paths": ('*/Access Log Activity/Devices*.csv',),
         "output_types": "standard",
         "artifact_icon": "device-mobile",

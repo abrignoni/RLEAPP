@@ -604,7 +604,7 @@ _register('tikTokBlockedUsers', 'TikTok Blocked Users', 'user-off',
           ('Username', ('Date', 'datetime')), _x_blocked_users)
 _register('tikTokVideoHistory', 'TikTok Video History', 'history',
           ('URL', ('Date', 'datetime'), 'Time Per TikTok (as stored)'), _x_video_history,
-          description="Selects top-level Your Activity when present; otherwise Activity, then Watch History when present; otherwise Video Browsing History. For supported mappings, each VideoList entry supplies Link, Date and the raw timepertiktok value. A missing Link or Date uses the parser's blank default; Date follows the existing timestamp handling. Missing timepertiktok is shown as the parser's 0 default; present values, including null, false, empty values, lists and dictionaries, are retained. Missing VideoList produces no rows. The timepertiktok source key does not establish seconds, a duration or watch completion.")
+          description="Selects top-level Your Activity when present; otherwise Activity, then Watch History when present; otherwise Video Browsing History. For supported mappings, each VideoList entry supplies Link, Date and the raw timepertiktok value. A missing Link or Date uses the parser's blank default; Date is reported as Date and Date (as stored), as the notes describe. Missing timepertiktok is shown as the parser's 0 default; present values, including null, false, empty values, lists and dictionaries, are retained. Missing VideoList produces no rows. The timepertiktok source key does not establish seconds, a duration or watch completion.")
 __artifacts_v2__['tikTokVideoHistory']['last_update_date'] = '2026-12-17'
 _register('tikTokComments', 'TikTok Comments', 'message',
           ('Comment', ('Date', 'datetime')), _x_comments)
@@ -634,7 +634,7 @@ _register('tikTokShareHistory', 'TikTok Share History', 'share',
 _register('tikTokStatusInfo', 'TikTok Status Info', 'info-circle',
           ('Screen Resolution', 'App Version', 'IDFA', 'GAID', 'Android ID', 'IDFV', 'Web ID'), _x_status_info)
 _register('tikTokUploadedVideos', 'TikTok Uploaded Videos', 'video',
-          (('Date Uploaded', 'datetime'), 'Direct URL', 'Like Count', 'Who Can View', 'Allow Comments',
+          (('Date', 'datetime'), 'Direct URL', 'Like Count', 'Who Can View', 'Allow Comments',
            'Allow Stitches', 'Allow Duets', 'Allow Stickers', 'Allow Sharing To Story', 'Content Disclosure',
            'AI Generated Content', 'Sound', 'Location', 'Title', 'Add Yours Text'), _x_uploaded_videos)
 _register('tikTokOffTikTokActivity', 'TikTok Off-TikTok Activity', 'external-link',
@@ -683,6 +683,8 @@ _register('tikTokShopCommunicationHistory', 'TikTok Shop Communication History',
                       "product reviews, returns/refunds) are each represented as one raw-JSON row "
                       "when present. For those rows Send Time is blank, Send Time (as stored) holds the section label, Shop Name "
                       "holds 'See JSON', and Direction holds 'N/A'; these cells are parser labels.")
+__artifacts_v2__['tikTokShopCommunicationHistory']['notes'] += (
+    " On the raw-JSON section rows Send Time (as stored) holds this parser's section label.")
 _register('tikTokShopProductBrowsingHistory', 'TikTok Shop Product Browsing History', 'shopping-cart',
           (('Browsing Date', 'datetime'), 'Shop Name', 'Product Name'), _x_shop_product_browsing)
 _register('tikTokShopSavedAddresses', 'TikTok Shop Saved Addresses', 'map-pin',

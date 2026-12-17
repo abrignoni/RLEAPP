@@ -509,13 +509,15 @@ __artifacts_v2__ = {
         "notes": "Columns are named as the return names them. Other Columns (as produced) is empty unless the "
                  "sheet carries columns this artifact does not name; such columns are kept there as JSON. Seen "
                  "only in the 2024 return. Update time values there carried a zone suffix in parentheses inside "
-                 "the value; they are reported as produced and not converted. Payment Detail is reported as "
+                 "the value. Update time holds the value converted to UTC when it ends in that suffix in the "
+                 "form (UTC+N) or (UTC-N); Update time (as produced) holds the value as produced. Any other "
+                 "form leaves Update time blank. Payment Detail is reported as "
                  "produced."
                  " In the four returns tested, User Id held one value on every row. Each return tested covers one "
                  "account.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-11",
-        "last_update_date": "2026-11-12",
+        "last_update_date": "2026-12-17",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -654,11 +656,14 @@ __artifacts_v2__ = {
                  "names the sheet each row came from; a column the other sheet lacks is blank. Seen only in the "
                  "2024 return, where both sheets held a header and no records, so this artifact has only been "
                  "exercised on synthetic data. The headers label Confirmed Time and Deadline UTC, and Repaid Time "
-                 "and Borrowed Time 'UTC + 8'; all are reported as produced and not converted, since no value has "
-                 "been seen to confirm their form.",
+                 "and Borrowed Time 'UTC + 8'. No real value has been seen to confirm their form. Confirmed Time, "
+                 "Repaid Time and Borrowed Time hold the value read at the offset its header names and converted "
+                 "to UTC, only when it has the form YYYY-MM-DD HH:MM:SS; each (as produced) column holds the value "
+                 "as produced. Deadline is a due time, not an event, and is reported as produced. On Repayment "
+                 "History rows Confirmed Time is blank and the row's time is Repaid Time.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-11",
-        "last_update_date": "2026-12-08",
+        "last_update_date": "2026-12-17",
         "requirements": "openpyxl",
         "category": "Finance & Crypto",
         "paths": ("*.[Xx][Ll][Ss][Xx]",),
@@ -758,6 +763,7 @@ import os
 import posixpath
 import re
 import zipfile
+from datetime import datetime, timedelta, timezone
 from xml.etree import ElementTree
 
 from scripts.ilapfuncs import artifact_processor, check_in_embedded_media, convert_ts_human_to_utc, logfunc
@@ -897,6 +903,16 @@ _TABLES = {
 
 # Columns the return labels UTC in a form this module converts: reported converted and as produced.
 _UTC_COLUMNS = ("Timestamp (UTC)", "Recent Usage Timestamp (UTC)")
+# Columns whose header names their zone: column -> (converted column name, offset hours the header states).
+_ZONED_COLUMNS = {
+    "Confirmed Time[UTC]": ("Confirmed Time", 0),
+    "Repaid Time[UTC + 8]": ("Repaid Time", 8),
+    "Borrowed Time[UTC + 8]": ("Borrowed Time", 8),
+}
+# Columns whose values carry their own zone as a "(UTC+N)" suffix: reported converted and as produced.
+_SUFFIX_ZONED_COLUMNS = ("Update time",)
+_SUFFIX_ZONED_ARTIFACTS = ("binanceOtcPaymentIdHistory",)
+_SUFFIX_ZONE_FORM = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\s*\(UTC\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?\)$")
 
 # Block layouts of Account Balance and Assets Overview, matched on the header row in this order:
 # (artifact, columns every observed header of that layout holds).
@@ -976,7 +992,9 @@ _TIME_LED = {
     "binanceFiatHistory": ("Create Time", "Completed Time", "Arrived Time", "Update Time"),
     "binanceFiatOrders": ("orderCreateTime",),
     "binanceGiftCards": ("mint_time", "redeemed_time", "card_redeem_time"),
-    "binanceLoans": ("Confirmed Time[UTC]", "Deadline[UTC)", "Repaid Time[UTC + 8]", "Borrowed Time[UTC + 8]"),
+    "binanceLoans": ("Confirmed Time", "Confirmed Time[UTC] (as produced)", "Repaid Time",
+                     "Repaid Time[UTC + 8] (as produced)", "Borrowed Time", "Borrowed Time[UTC + 8] (as produced)",
+                     "Deadline[UTC)"),
 }
 _OWN_SHEETS = ("Customer Information", "Approved Devices", "KYC Documents") + _BLOCK_SHEETS
 
@@ -1054,6 +1072,32 @@ def _utc(value):
         return convert_ts_human_to_utc(value)
     except ValueError:
         return None
+
+
+def _zoned(value, hours):
+    """A YYYY-MM-DD HH:MM:SS value read at the offset its header names, as UTC; None in any other form."""
+    if not _UTC_FORM.match(value):
+        return None
+    try:
+        local = datetime.strptime(value, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone(timedelta(hours=hours)))
+    except ValueError:
+        return None
+    return local.astimezone(timezone.utc)
+
+
+def _suffix_zoned(value):
+    """A value ending in its own "(UTC+N)" zone, as UTC; None in any other form."""
+    match = _SUFFIX_ZONE_FORM.match(value)
+    if not match:
+        return None
+    stamp, sign, hours, minutes = match.groups()
+    offset = timedelta(hours=int(hours), minutes=int(minutes or 0))
+    try:
+        local = datetime.strptime(stamp, "%Y-%m-%d %H:%M:%S").replace(
+            tzinfo=timezone(-offset if sign == "-" else offset))
+    except ValueError:
+        return None
+    return local.astimezone(timezone.utc)
 
 
 def _blank(cells):
@@ -1281,7 +1325,8 @@ def _lead_with(values, indexes):
 
 def _time_indexes(headers, artifact):
     """Positions in headers of the artifact's time columns, lead first; [] for an artifact not time-led."""
-    return [headers.index(column) for column in _TIME_LED.get(artifact, ())]
+    names = [header[0] if isinstance(header, tuple) else header for header in headers]
+    return [names.index(column) for column in _TIME_LED.get(artifact, ())]
 
 
 def _table_artifact(context, artifact):
@@ -1289,9 +1334,14 @@ def _table_artifact(context, artifact):
     known = spec["columns"]
     several = len(spec["sheets"]) > 1
     headers = ["Sheet"] if several else []
+    suffix_zoned = artifact in _SUFFIX_ZONED_ARTIFACTS
     for column in known:
         if column in _UTC_COLUMNS:
             headers += [(column, "datetime"), column.replace("(UTC)", "(as produced)")]
+        elif column in _ZONED_COLUMNS:
+            headers += [(_ZONED_COLUMNS[column][0], "datetime"), f"{column} (as produced)"]
+        elif suffix_zoned and column in _SUFFIX_ZONED_COLUMNS:
+            headers += [(column, "datetime"), f"{column} (as produced)"]
         else:
             headers.append(column)
     headers += ["Other Columns (as produced)", "Sheet Row", "Source File"]
@@ -1319,6 +1369,10 @@ def _table_artifact(context, artifact):
                     value = record.get(column, "")
                     if column in _UTC_COLUMNS:
                         line += [_utc(value), value]
+                    elif column in _ZONED_COLUMNS:
+                        line += [_zoned(value, _ZONED_COLUMNS[column][1]), value]
+                    elif suffix_zoned and column in _SUFFIX_ZONED_COLUMNS:
+                        line += [_suffix_zoned(value), value]
                     else:
                         line.append(value)
                 line += [_extra(header, cells, known), index + 1, context.get_relative_path(source)]
