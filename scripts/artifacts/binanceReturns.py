@@ -509,9 +509,10 @@ __artifacts_v2__ = {
         "notes": "Columns are named as the return names them. Other Columns (as produced) is empty unless the "
                  "sheet carries columns this artifact does not name; such columns are kept there as JSON. Seen "
                  "only in the 2024 return. Update time values there carried a zone suffix in parentheses inside "
-                 "the value. Update time holds the value converted to UTC when it ends in that suffix in the "
-                 "form (UTC+N) or (UTC-N); Update time (as produced) holds the value as produced. Any other "
-                 "form leaves Update time blank. Payment Detail is reported as "
+                 "the value. Update time holds the value converted to UTC when it ends in a suffix of the form "
+                 "(UTC+N) or (UTC-N). N is hours, or hours and minutes. Spaces inside the suffix are accepted. "
+                 "Update time (as produced) holds the value as produced. A value in any other form leaves "
+                 "Update time blank. Payment Detail is reported as "
                  "produced."
                  " In the four returns tested, User Id held one value on every row. Each return tested covers one "
                  "account.",
@@ -658,9 +659,12 @@ __artifacts_v2__ = {
                  "exercised on synthetic data. The headers label Confirmed Time and Deadline UTC, and Repaid Time "
                  "and Borrowed Time 'UTC + 8'. No real value has been seen to confirm their form. Confirmed Time, "
                  "Repaid Time and Borrowed Time hold the value read at the offset its header names and converted "
-                 "to UTC, only when it has the form YYYY-MM-DD HH:MM:SS; each (as produced) column holds the value "
-                 "as produced. Deadline is a due time, not an event, and is reported as produced. On Repayment "
-                 "History rows Confirmed Time is blank and the row's time is Repaid Time.",
+                 "to UTC, only when it has the form YYYY-MM-DD HH:MM:SS. Each (as produced) column holds the "
+                 "cell's text, trimmed. A cell typed as a date is shown as its date and time written "
+                 "YYYY-MM-DD HH:MM:SS. Deadline is reported as produced and is not converted. In the 2024 "
+                 "layout the Repayment History sheet has no Confirmed Time column, so Confirmed Time is blank "
+                 "on its rows. Those rows enter the timeline with no time. Their times are in Repaid Time and "
+                 "Borrowed Time.",
         "author": "@Maxitelmo, Claude",
         "creation_date": "2026-11-11",
         "last_update_date": "2026-12-17",
@@ -1091,6 +1095,8 @@ def _suffix_zoned(value):
     if not match:
         return None
     stamp, sign, hours, minutes = match.groups()
+    if minutes and int(minutes) > 59:
+        return None
     offset = timedelta(hours=int(hours), minutes=int(minutes or 0))
     try:
         local = datetime.strptime(stamp, "%Y-%m-%d %H:%M:%S").replace(

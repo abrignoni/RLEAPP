@@ -10,7 +10,7 @@ __artifacts_v2__ = {
         "notes": "Each time column holds a UTC value only where the stored text states Z, an "
                  "offset or UTC; the matching (as stored) column holds the text as stored. createdTime and modifiedTime are reported by their stored field names; their event meaning is "
                  "not established. Missing fields are blank. A zone-less or unparseable timestamp leaves its time column blank. "
-                 "Device OS Version and iPhone Model use the lookup tables in this module. "
+                 "Device OS Version and Device Model use the lookup tables in this module. "
                  "Device Information is also parsed by https://github.com/MetadataForensics/"
                  "Google-Location-History-Data-Parser.",
         "paths": ('*/Location History*/Settings.json',),
