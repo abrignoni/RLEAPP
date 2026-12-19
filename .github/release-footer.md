@@ -20,8 +20,9 @@ it is the command line. On macOS the command line is inside the app:
 /Applications/RLEAPP.app/Contents/MacOS/rleapp --help
 ```
 
-**For tools that run RLEAPP themselves.** The options, output and exit codes of `rleapp`
-are those of earlier releases, but there is no `rleappGUI` any more, since `rleapp`
+**For tools that run RLEAPP themselves.** The options and output of `rleapp`
+are those of earlier releases. From v2026.5.1 it exits 1 when it refuses to run or a
+run fails, where it exited 0 before. There is no `rleappGUI` any more, since `rleapp`
 without arguments opens the window. On Windows the zip holds the whole program as one
 file, `rleapp.exe`, which can be put wherever the tool expects it; there is no installer.
 The executable inside the macOS app needs the folder it came in; on Linux the AppImage is
