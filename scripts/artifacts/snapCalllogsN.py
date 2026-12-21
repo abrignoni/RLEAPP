@@ -2,18 +2,43 @@ __artifacts_v2__ = {
     "snapCalllogsN": {
         "name": "Snapchat - Call Logs",
         "description": "Call records parsed from a Snapchat law enforcement return "
-                       "(call_logs.csv), with the columns the file carries. The per-call "
-                       "participant rows that follow each call in the file are not reported here.",
-        "author": "@AlexisBrignoni",
+                       "(call_logs.csv), one row per call, with the columns the file carries and the "
+                       "usernames listed under the call.",
+        "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-07-09",
-        "last_update_date": "2026-07-09",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Snapchat",
-        "notes": "",
+        "notes": "Participants (listed under the call) holds the usernames in the participant rows that "
+                 "follow the call in the file, separated by commas, in file order. It is blank when no "
+                 "participant rows were read for the call. A list under the call is read only when its header "
+                 "row has a username column. The join and leave times are in Snapchat - Call Log "
+                 "Participants. In the layout reported in abrignoni/RLEAPP issue 770, the one participant row "
+                 "names a different username than call_creator_username, so the creator may not be listed. "
+                 "The participant rows were read on a constructed file in that layout, not on a real return.",
         "paths": ('*/call_logs.csv',),
         "output_types": "standard",
         "artifact_icon": "phone",
-    }
+    },
+    "snapCallParticipants": {
+        "name": "Snapchat - Call Log Participants",
+        "description": "Participant rows listed under each call in a Snapchat law enforcement return "
+                       "(call_logs.csv), one row per participant row, with the join and leave times.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-20",
+        "last_update_date": "2026-12-20",
+        "requirements": "none",
+        "category": "Snapchat",
+        "notes": "Joined Timestamp, Leave Timestamp and Username are the joined_timestamp, leave_timestamp "
+                 "and username values of the participant row. The Call columns are the values of the last "
+                 "call row before it in the file. A time that ends in UTC and is in one of the two formats "
+                 "the module reads is shown as a UTC time. Any other value is shown as text, without its "
+                 "leading or trailing spaces. The layout is the one reported in abrignoni/RLEAPP issue 770 "
+                 "and was read on a constructed file, not on a real return.",
+        "paths": ('*/call_logs.csv',),
+        "output_types": "standard",
+        "artifact_icon": "users",
+    },
 }
 
 import csv
@@ -38,39 +63,42 @@ def _snap_ts(value):
     return value
 
 
-def _read_sections(file_path):
-    # Each call is its own block: a row of '=' characters, the call header
-    # row, then data rows. A row of '-' characters starts the per-call
-    # participant sub-section (label, sub-header, participant rows), which is
-    # not part of this artifact, so it ends data collection until the next
-    # '=' row. Legend and label rows parse as a single cell, so rows with
-    # fewer than two cells are not data.
-    sections = []
-    rows = None
-    pending_header = False
+def _read_calls(file_path):
+    """[(call dict, [participant dict])] in file order.
+
+    Each call is its own block: a row of '=' characters, the call header row, then the call row. A row of
+    '-' characters starts the participant part: a label, a header row and one row per participant.
+    Legend and label rows parse as a single cell, so a row with fewer than two cells is not data. Values
+    are keyed by header name, never by position, so a column added later cannot shift the others."""
+    calls = []
+    part = None         # what the next rows belong to: 'call', 'participant' or nothing yet
+    header = None
+    in_block = False    # a call row was read since the last '=' row
     with open(file_path, 'r', newline='', encoding='utf-8') as f:
         for row in csv.reader(f, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL):
             if any(cell and set(cell) == {'='} for cell in row):
-                pending_header = True
-                rows = None
+                part, header, in_block = 'call', None, False
             elif any(cell and set(cell) == {'-'} for cell in row):
-                rows = None
-            elif pending_header and row:
-                rows = []
-                sections.append((row, rows))
-                pending_header = False
-            elif rows is not None and len(row) >= 2:
-                rows.append(row)
-    return sections
+                part, header = ('participant' if in_block else None), None
+            elif part == 'call' and row and header is None:
+                header = [name.strip().lower() for name in row]
+            elif part and len(row) >= 2 and any(cell.strip() for cell in row):
+                if header is None:
+                    header = [name.strip().lower() for name in row]
+                    if 'username' not in header:
+                        part = None     # another kind of list: not read as participants
+                elif part == 'call':
+                    calls.append((dict(zip(header, row)), []))
+                    in_block = True
+                else:
+                    calls[-1][1].append(dict(zip(header, row)))
+    return calls
 
 
-@artifact_processor
-def snapCalllogsN(context):
-    # Columns are mapped by header name, never by position, so fields added in
-    # future return versions cannot misalign the output.
-    field_names = []
-    records = []
-    source_path = ''
+def _all_calls(context):
+    """(calls of every call_logs.csv found, their paths joined by newlines)."""
+    calls = []
+    sources = []
     parsed = set()
     for file_found in context.get_files_found():
         file_found = str(file_found)
@@ -80,22 +108,34 @@ def snapCalllogsN(context):
         if real_path in parsed:
             continue
         parsed.add(real_path)
-        source_path = file_found
-        for header, rows in _read_sections(file_found):
-            header = [h.strip().lower() for h in header]
-            for name in header:
-                if name not in _DATETIME_COLUMNS and name not in field_names:
-                    field_names.append(name)
-            for raw in rows:
-                if not any(cell.strip() for cell in raw):
-                    continue
-                values = dict(zip(header, raw))
-                timestamps = [_snap_ts(values.pop(name, '')) for name in _DATETIME_COLUMNS]
-                records.append((timestamps, values))
+        sources.append(file_found)
+        calls.extend(_read_calls(file_found))
+    return calls, '\n'.join(sources)
 
+
+@artifact_processor
+def snapCalllogsN(context):
+    calls, source_path = _all_calls(context)
+    field_names = []
+    for call, _ in calls:
+        field_names.extend(name for name in call if name not in _DATETIME_COLUMNS and name not in field_names)
     data_headers = tuple([('Call_start', 'datetime'), ('Call_end', 'datetime')]
-                         + [name.capitalize() for name in field_names])
-    data_list = [timestamps + [values.get(name, '') for name in field_names]
-                 for timestamps, values in records]
+                         + [name.capitalize() for name in field_names]
+                         + ['Participants (listed under the call)'])
+    data_list = [[_snap_ts(call.get(name, '')) for name in _DATETIME_COLUMNS]
+                 + [call.get(name, '') for name in field_names]
+                 + [', '.join(person.get('username', '') for person in people)]
+                 for call, people in calls]
+    return data_headers, data_list, source_path
 
-    return data_headers, data_list, context.get_relative_path(source_path)
+
+@artifact_processor
+def snapCallParticipants(context):
+    calls, source_path = _all_calls(context)
+    data_headers = (('Joined Timestamp', 'datetime'), ('Leave Timestamp', 'datetime'), 'Username',
+                    ('Call Start', 'datetime'), 'Call Type', 'Call Creator Username', 'Call ID')
+    data_list = [(_snap_ts(person.get('joined_timestamp', '')), _snap_ts(person.get('leave_timestamp', '')),
+                  person.get('username', ''), _snap_ts(call.get('call_start', '')), call.get('call_type', ''),
+                  call.get('call_creator_username', ''), call.get('call_id', ''))
+                 for call, people in calls for person in people]
+    return data_headers, data_list, source_path
