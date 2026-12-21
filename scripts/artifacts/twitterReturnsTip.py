@@ -1,3 +1,11 @@
+_MEDIA_PATHS = ('*/*.jpg', '*/*.png', '*/*.mp4')
+_MEDIA_NOTES = (
+    'The file is the .jpg, .png or .mp4 of that name, with or without its extension, in the folder '
+    'of the text file, or else the only one below it. When the input holds one such text file, the '
+    'only file of that name anywhere in the matched files is used too. A name that no file or '
+    'several files fit shows no media.'
+)
+
 __artifacts_v2__ = {
     'twitterDirectMessages': {
         'name': 'Twitter Returns - Direct Messages',
@@ -10,14 +18,16 @@ __artifacts_v2__ = {
         ),
         'author': '@AlexisBrignoni, Codex',
         'creation_date': '2022-06-12',
-        'last_update_date': '2026-12-17',
+        'last_update_date': '2026-12-21',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
             'Each time column holds a UTC value only where the printed time states Z or '
-            'an offset; the matching (as stored) column holds the printed time with its JSON quoting removed.'
+            'an offset; the matching (as stored) column holds the printed time with its JSON quoting removed. '
+            'Media is looked up only when the first media URL contains ton or video, by the last '
+            'part of that URL. ' + _MEDIA_NOTES
         ),
-        'paths': ('**/*-direct-messages.txt',),
+        'paths': ('**/*-direct-messages.txt',) + _MEDIA_PATHS,
         'output_types': 'standard',
         'artifact_icon': 'message-circle',
     },
@@ -196,14 +206,16 @@ __artifacts_v2__ = {
         ),
         'author': '@AlexisBrignoni, Codex',
         'creation_date': '2022-06-12',
-        'last_update_date': '2026-12-17',
+        'last_update_date': '2026-12-21',
         'requirements': 'none',
         'category': 'X (Twitter, Grok)',
         'notes': (
             'Each time column holds a UTC value only where the printed time states Z or '
-            'an offset; the matching (as stored) column holds the printed time with its JSON quoting removed.'
+            'an offset; the matching (as stored) column holds the printed time with its JSON quoting removed. '
+            'Media holds the files named by the last part of each media_url of a tweet, and Video '
+            'the file named by the last part of the bitrate 2176000 variant URL. ' + _MEDIA_NOTES
         ),
-        'paths': ('**/*-tweet.txt',),
+        'paths': ('**/*-tweet.txt',) + _MEDIA_PATHS,
         'output_types': 'standard',
         'artifact_icon': 'twitter',
     },
@@ -214,6 +226,7 @@ import json
 from datetime import datetime, timezone
 
 from scripts.ilapfuncs import artifact_processor, check_in_media, logfunc
+from scripts.return_media import ReturnMedia
 
 
 def timestamps(line):
@@ -259,13 +272,21 @@ def _value(line):
     return line.split(': ')[1].replace('"', '').replace(',', '').strip()
 
 
+def _sources(context, suffix):
+    """The found files whose name ends with suffix."""
+    return [str(f) for f in context.get_files_found() if os.path.basename(str(f)).endswith(suffix)]
+
+
+def _media(media, name, file_found):
+    """Check in the file a record names within its own return, or '' when there is none."""
+    path = media.find(name, file_found, any_extension=True)
+    return (check_in_media(path, name) or '') if path else ''
+
+
 def _two_field(context, suffix, key_a, key_b, headers):
-    data_list, source_path = [], ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
-        if not os.path.basename(file_found).endswith(suffix):
-            continue
-        source_path = file_found
+    data_list = []
+    sources = _sources(context, suffix)
+    for file_found in sources:
         value_a = ''
         with open(file_found, encoding='utf-8') as f:
             for line in f:
@@ -273,7 +294,7 @@ def _two_field(context, suffix, key_a, key_b, headers):
                     value_a = _value(line)
                 elif key_b in line:
                     data_list.append((value_a, _value(line)))
-    return tuple(headers), data_list, context.get_relative_path(source_path)
+    return tuple(headers), data_list, '\n'.join(sources)
 
 
 @artifact_processor
@@ -308,12 +329,9 @@ def twitterMute(context):
 
 @artifact_processor
 def twitterAccountSuspension(context):
-    data_list, source_path = [], ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
-        if not os.path.basename(file_found).endswith('-account-suspension.txt'):
-            continue
-        source_path = file_found
+    data_list = []
+    sources = _sources(context, '-account-suspension.txt')
+    for file_found in sources:
         timestamp = ''
         with open(file_found, encoding='utf-8') as f:
             for line in f:
@@ -323,16 +341,13 @@ def twitterAccountSuspension(context):
                     data_list.append((*_to_utc(timestamp), _value(line)))
                     timestamp = ''
     data_headers = (('Timestamp', 'datetime'), 'Timestamp (as stored)', 'Action')
-    return data_headers, data_list, context.get_relative_path(source_path)
+    return data_headers, data_list, '\n'.join(sources)
 
 
 @artifact_processor
 def twitterAccount(context):
-    data_list, source_path = [], ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
-        if not os.path.basename(file_found).endswith('-account.txt'):
-            continue
+    data_list, sources = [], []
+    for file_found in _sources(context, '-account.txt'):
         email = timestamp = accountid = cvia = usern = accdn = ''
         with open(file_found, encoding='utf-8') as f:
             lines = f.readlines()
@@ -340,7 +355,7 @@ def twitterAccount(context):
         if any('"xaiAccount"' in line for line in lines):
             logfunc(f'{os.path.basename(file_found)} is an xAI account file, skipped')
             continue
-        source_path = file_found
+        sources.append(file_found)
         for line in lines:
             if '"createdAt"' in line:
                 timestamp = timestamps(line)
@@ -357,17 +372,14 @@ def twitterAccount(context):
         data_list.append((*_to_utc(timestamp), accountid, email, cvia, usern, accdn))
     data_headers = (('Created At', 'datetime'), 'Created At (as stored)', 'Account ID', 'Email', 'Created Via', 'Username',
                     'Account Display Name')
-    return data_headers, data_list, context.get_relative_path(source_path)
+    return data_headers, data_list, '\n'.join(sources)
 
 
 @artifact_processor
 def twitterAgeInfo(context):
-    data_list, source_path = [], ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
-        if not os.path.basename(file_found).endswith('-ageinfo.txt'):
-            continue
-        source_path = file_found
+    data_list = []
+    sources = _sources(context, '-ageinfo.txt')
+    for file_found in sources:
         age = ''
         with open(file_found, encoding='utf-8') as f:
             for line in f:
@@ -381,17 +393,14 @@ def twitterAgeInfo(context):
                     birth = line.split(': ')[1].replace('"', '').strip()
                     data_list.append((birth, age))
     data_headers = ('Birthdate', 'Age')
-    return data_headers, data_list, context.get_relative_path(source_path)
+    return data_headers, data_list, '\n'.join(sources)
 
 
 @artifact_processor
 def twitterDeviceToken(context):
-    data_list, source_path = [], ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
-        if not os.path.basename(file_found).endswith('-device-token.txt'):
-            continue
-        source_path = file_found
+    data_list = []
+    sources = _sources(context, '-device-token.txt')
+    for file_found in sources:
         token = lastseen = clientappid = clientappname = ''
         with open(file_found, encoding='utf-8') as f:
             for line in f:
@@ -410,17 +419,14 @@ def twitterDeviceToken(context):
     data_headers = (('Created At', 'datetime'), 'Created At (as stored)',
                     ('Last Seen At', 'datetime'), 'Last Seen At (as stored)',
                     'Client Application ID', 'Client Application Name', 'Token')
-    return data_headers, data_list, context.get_relative_path(source_path)
+    return data_headers, data_list, '\n'.join(sources)
 
 
 @artifact_processor
 def twitterIpAudit(context):
-    data_list, source_path = [], ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
-        if not os.path.basename(file_found).endswith('-ip-audit.txt'):
-            continue
-        source_path = file_found
+    data_list = []
+    sources = _sources(context, '-ip-audit.txt')
+    for file_found in sources:
         accid = timestampt = ''
         with open(file_found, encoding='utf-8') as f:
             for line in f:
@@ -432,7 +438,7 @@ def twitterIpAudit(context):
                     data_list.append((*_to_utc(timestampt), _value(line), accid))
                     timestampt = ''
     data_headers = (('Created At', 'datetime'), 'Created At (as stored)', 'Login IP', 'Account ID')
-    return data_headers, data_list, context.get_relative_path(source_path)
+    return data_headers, data_list, '\n'.join(sources)
 
 
 def _like_string(line):
@@ -448,12 +454,9 @@ def _like_string(line):
 
 @artifact_processor
 def twitterLike(context):
-    data_list, source_path = [], ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
-        if not os.path.basename(file_found).endswith('-like.txt'):
-            continue
-        source_path = file_found
+    data_list = []
+    sources = _sources(context, '-like.txt')
+    for file_found in sources:
         tweetid = fulltxt = ''
         invalid = False
         with open(file_found, encoding='utf-8') as f:
@@ -481,17 +484,15 @@ def twitterLike(context):
                     tweetid = fulltxt = ''
                     invalid = False
     data_headers = ('Tweet ID', 'Full Text', 'Expanded URL')
-    return data_headers, data_list, context.get_relative_path(source_path)
+    return data_headers, data_list, '\n'.join(sources)
 
 
 @artifact_processor
 def twitterDirectMessages(context):
-    data_list, source_path = [], ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
-        if not os.path.basename(file_found).endswith('-direct-messages.txt'):
-            continue
-        source_path = file_found
+    data_list = []
+    sources = _sources(context, '-direct-messages.txt')
+    media = ReturnMedia(context, sources)
+    for file_found in sources:
         convoid = idc = sid = rid = text = thumb = mediaurl = ''
         url = expanded = display = rtimestamp = rsenderid = reactkey = reventid = timestamp = ''
         with open(file_found, encoding='utf-8') as f:
@@ -515,10 +516,10 @@ def twitterDirectMessages(context):
                     else:
                         mediaurl = next(f).replace('"', '').strip()
                         if 'ton' in mediaurl:
-                            thumb = check_in_media(mediaurl.split('/')[-1], mediaurl.split('/')[-1])
+                            thumb = _media(media, mediaurl.split('/')[-1], file_found)
                         elif 'video' in mediaurl:
                             ident = mediaurl.split('/')[-1].split('?')[0]
-                            thumb = check_in_media(ident, ident)
+                            thumb = _media(media, ident, file_found)
                         else:
                             thumb = ''
                 elif '"reactions" :' in line:
@@ -554,17 +555,15 @@ def twitterDirectMessages(context):
                     'Text', ('Media', 'media'), 'Media URL', 'URL', 'Expanded URL', 'Display URL',
                     'Reaction Sender ID', 'Reaction',
                     'Reaction Event ID', 'ID')
-    return data_headers, data_list, context.get_relative_path(source_path)
+    return data_headers, data_list, '\n'.join(sources)
 
 
 @artifact_processor
 def twitterTweet(context):
-    data_list, source_path = [], ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
-        if not os.path.basename(file_found).endswith('-tweet.txt'):
-            continue
-        source_path = file_found
+    data_list = []
+    sources = _sources(context, '-tweet.txt')
+    media = ReturnMedia(context, sources)
+    for file_found in sources:
         msgbase = 0
         media_seen = set()
         media_refs, video_ref = [], ''
@@ -594,15 +593,15 @@ def twitterTweet(context):
                     ident = _value(line).split('/')[-1].split('.')[0]
                     if ident and ident not in media_seen:
                         media_seen.add(ident)
-                        ref = check_in_media(ident, ident)
+                        ref = _media(media, ident, file_found)
                         if ref:
                             media_refs.append(ref)
                 elif '"bitrate" : "2176000"' in line:
                     next(f)
                     videomedia = next(f).split('/')[-1].split('?')[0].replace('"', '').strip()
-                    video_ref = check_in_media(videomedia, videomedia)
+                    video_ref = _media(media, videomedia, file_found)
     data_headers = (('Timestamp', 'datetime'), 'Timestamp (as stored)', 'Full Text', ('Media', 'media'), ('Video', 'media'))
-    return data_headers, data_list, context.get_relative_path(source_path)
+    return data_headers, data_list, '\n'.join(sources)
 
 
 def _tweet_date(createdat):
