@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
 from scripts.artifacts import snapChathistory as module  # pylint: disable=wrong-import-position
@@ -25,6 +26,51 @@ def _run(data):
     names = [h[0] if isinstance(h, tuple) else h for h in headers]
     assert all(len(row) == len(names) for row in rows)
     return names, [dict(zip(names, row)) for row in rows]
+
+
+def _run_media(function, exports):
+    """exports: {folder: (chat_history data, [chat_media file names])}; a check-in returns export/name."""
+    with tempfile.TemporaryDirectory() as tmp:
+        found = []
+        for folder, (data, names) in exports.items():
+            root = pathlib.Path(tmp) / folder
+            (root / 'json').mkdir(parents=True)
+            (root / 'chat_media').mkdir()
+            (root / 'json' / 'chat_history.json').write_text(json.dumps(data), encoding='utf-8')
+            for name in names:
+                (root / 'chat_media' / name).write_bytes(b'x')
+            found += [str(p) for p in root.rglob('*')]
+        context = SimpleNamespace(get_files_found=lambda: found, get_relative_path=lambda p: p)
+        with mock.patch.object(module, 'check_in_media', lambda path, name: f'{pathlib.Path(path).parents[1].name}/{name}'):
+            headers, rows, _ = function.__wrapped__(context)
+    names = [h[0] if isinstance(h, tuple) else h for h in headers]
+    assert all(len(row) == len(names) for row in rows)
+    return [dict(zip(names, row)) for row in rows]
+
+
+def _with_ids(ids):
+    return dict(_new('friend-a', False, ''), **{'Media IDs': ids})
+
+
+class SnapChatMediaTest(unittest.TestCase):
+    TWO = {'one': ({'friend-a': [_with_ids('b~A_1 | b~B'), _with_ids('b~C'), _with_ids('b~gone')]},
+                   ['2026-06-19_b~A_1.jpeg', '2026-06-19_b~B.mp4', '2026-06-20_media~D.mp4']),
+           'two': ({'friend-b': [_with_ids('b~B')]}, ['2026-06-19_b~B.mp4', '2026-06-19_b~C.png'])}
+
+    def test_media_is_on_the_message_that_names_it(self):
+        rows = _run_media(module.snapChathistory, self.TWO)
+        self.assertEqual([r['Media'] for r in rows],
+                         [['one/2026-06-19_b~A_1.jpeg', 'one/2026-06-19_b~B.mp4'], 'two/2026-06-19_b~C.png', '',
+                          'two/2026-06-19_b~B.mp4'])
+
+    def test_every_file_has_a_row_and_its_own_exports_message(self):
+        rows = _run_media(module.snapChatMedia, self.TWO)
+        self.assertEqual([(r['Date (from file name)'], r['Media'], r['Conversation'], r['Direction']) for r in rows],
+                         [('2026-06-19', 'one/2026-06-19_b~A_1.jpeg', 'friend-a', 'Received'),
+                          ('2026-06-19', 'one/2026-06-19_b~B.mp4', 'friend-a', 'Received'),
+                          ('2026-06-20', 'one/2026-06-20_media~D.mp4', '', ''),
+                          ('2026-06-19', 'two/2026-06-19_b~B.mp4', 'friend-b', 'Received'),
+                          ('2026-06-19', 'two/2026-06-19_b~C.png', 'friend-a', 'Received')])
 
 
 class SnapChatHistoryTest(unittest.TestCase):
