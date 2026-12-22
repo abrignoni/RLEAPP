@@ -190,6 +190,15 @@ Imported as a module by 5 artifact module(s), whose uses of its names are not co
 | 0 | `text` | `text(record, label, default='')` | The value of the first leaf field of a record carrying this label. |
 | 0 | `texts` | `texts(record, label)` | (no docstring) |
 
+## `scripts.return_media`
+
+`scripts/return_media.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 5 | class `ReturnMedia` | `ReturnMedia(context, record_paths)` | Media lookup for one artifact run. |
+| | `ReturnMedia.find` | `find(self, name, record_path, levels_up=0, any_extension=False)` | Return the found file a record in record_path names, or None. |
+
 ## `scripts.filetype`
 
 `scripts/filetype.py`
