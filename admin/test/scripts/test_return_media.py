@@ -192,6 +192,17 @@ class ReturnMediaTests(unittest.TestCase):
             'in/one/_chat.txt': _chat('x.jpg'), 'in/one/x.jpg.png': A})
         self.assertEqual([row['media bytes'] for row in rows], [[]])
 
+    def test_a_name_with_an_extension_takes_only_that_name(self):
+        rows, _ = self._run('twitterDirectMessages', {
+            'in/one/1-direct-messages.txt': _direct_message('x.jpg'), 'in/one/x.jpg.png': A})
+        self.assertEqual([row['media bytes'] for row in rows], [[]])
+
+    def test_the_own_return_wins_over_an_exact_name_elsewhere(self):
+        _, record, body, media, _ = CASES['kikChatPlatformSent']
+        rows, _ = self._run('kikChatPlatformSent', {
+            f'in/one/{record}': body, f'in/one/{media}.jpg': A, f'in/two/{media}': B})
+        self.assertEqual([row['media bytes'] for row in rows], [[A]])
+
     def test_the_row_names_its_chat_group_or_library(self):
         rows, _ = self._run('whatsappExportedchats', {
             'in/Chat one/_chat.txt': _chat('x.jpg'), 'in/Chat two/_chat.txt': b'loose text\n'})

@@ -39,9 +39,9 @@ class ReturnMedia:
 
         The return's folder is the one that holds record_path, or the one levels_up above
         it. The file beside record_path wins, then the only file of that name in the
-        return's folder. With any_extension, for records that name a file without its
-        extension, a file whose name without its extension is the recorded name is used when
-        no file has the recorded name itself. When record_path is the only file
+        return's folder. With any_extension, a recorded name that has no extension
+        also takes a file that has that name before its extension, when no file there has
+        the recorded name itself. When record_path is the only file
         of records, a file outside the return's folder can fit too. When several files fit,
         none is taken.
         """
@@ -51,13 +51,17 @@ class ReturnMedia:
         for _ in range(levels_up):
             folder = posixpath.dirname(folder)
         prefix = f'{folder}/' if folder else ''
-        for index in (self.by_name, self.by_stem) if any_extension else (self.by_name,):
-            anywhere = index.get(name, {})
-            named = {path: found for path, found in anywhere.items() if path.startswith(prefix)}
-            if not named and self.record_count == 1:
-                named = anywhere
-            near = [found for path, found in named.items() if posixpath.dirname(path) == beside]
-            fits = near or list(named.values())
+        named = [self.by_name.get(name, {})]
+        if any_extension and not posixpath.splitext(name)[1]:
+            named.append(self.by_stem.get(name, {}))
+        # Both kinds of name are tried in the return before looking outside it.
+        tries = [{path: found for path, found in files.items() if path.startswith(prefix)}
+                 for files in named]
+        if self.record_count == 1:
+            tries += named
+        for files in tries:
+            near = [found for path, found in files.items() if posixpath.dirname(path) == beside]
+            fits = near or list(files.values())
             if len(fits) == 1:
                 return fits[0]
             if fits:

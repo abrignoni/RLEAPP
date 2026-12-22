@@ -1,11 +1,3 @@
-_MEDIA_PATHS = ('*/*.jpg', '*/*.png', '*/*.mp4')
-_MEDIA_NOTES = (
-    'The file is the .jpg, .png or .mp4 of that name, with or without its extension, in the folder '
-    'of the text file, or else the only one below it. When the input holds one such text file, the '
-    'only file of that name anywhere in the matched files is used too. A name that no file or '
-    'several files fit shows no media.'
-)
-
 __artifacts_v2__ = {
     'twitterDirectMessages': {
         'name': 'Twitter Returns - Direct Messages',
@@ -25,9 +17,12 @@ __artifacts_v2__ = {
             'Each time column holds a UTC value only where the printed time states Z or '
             'an offset; the matching (as stored) column holds the printed time with its JSON quoting removed. '
             'Media is looked up only when the first media URL contains ton or video, by the last '
-            'part of that URL. ' + _MEDIA_NOTES
+            'part of that URL. The file is the .jpg, .png or .mp4 of that name (with any of those '
+            'extensions when the URL gives none), in the folder of the text file, or else the only one below it. When the input holds one such text file, the '
+            'only file of that name anywhere in the matched files is used too. A name that no file or '
+            'several files fit shows no media.'
         ),
-        'paths': ('**/*-direct-messages.txt',) + _MEDIA_PATHS,
+        'paths': ('**/*-direct-messages.txt', '*/*.jpg', '*/*.png', '*/*.mp4'),
         'output_types': 'standard',
         'artifact_icon': 'message-circle',
     },
@@ -212,10 +207,13 @@ __artifacts_v2__ = {
         'notes': (
             'Each time column holds a UTC value only where the printed time states Z or '
             'an offset; the matching (as stored) column holds the printed time with its JSON quoting removed. '
-            'Media holds the files named by the last part of each media_url of a tweet, and Video '
-            'the file named by the last part of the bitrate 2176000 variant URL. ' + _MEDIA_NOTES
+            'Media holds the files named by the last part of each media_url of a tweet, taken without '
+            'its extension, and Video the file named by the last part of the bitrate 2176000 variant '
+            'URL. The file is the .jpg, .png or .mp4 of that name, in the folder of the text file, or else the only one below it. When the input holds one such text file, the '
+            'only file of that name anywhere in the matched files is used too. A name that no file or '
+            'several files fit shows no media.'
         ),
-        'paths': ('**/*-tweet.txt',) + _MEDIA_PATHS,
+        'paths': ('**/*-tweet.txt', '*/*.jpg', '*/*.png', '*/*.mp4'),
         'output_types': 'standard',
         'artifact_icon': 'twitter',
     },
