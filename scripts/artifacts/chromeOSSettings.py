@@ -35,7 +35,9 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Google",
-        "notes": "Value is the preference's value as the file gives it. In the example every value is "
+        "notes": "Shows which Chrome OS settings the account's Takeout holds and what each was set to. "
+                 "Takeout Folder is the folder that holds the Chrome folder of the file a row is from. "
+                 "Value is the preference's value as the file gives it. In the example every value is "
                  "JSON text. No time for a preference is in the example, and none is read. What each preference controls is not explained here. "
                  "Checked against the example in RLEAPP issue 179 and made-up data only: "
                  "no Takeout with this file was available.",
@@ -52,7 +54,8 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Google",
-        "notes": "One row per /nassh/profiles/<id> group of keys. A row is a saved connection. It does "
+        "notes": "One row per /nassh/profiles/<id> group of keys. Takeout Folder is the "
+                 "folder that holds the Chrome folder of the file a row is from. A row is a saved connection. It does "
                  "not show that the connection was ever opened, and no time for it is in the example or "
                  "read here. "
                  "Port is blank when none is stored, which the app treats as the default port; a "
@@ -97,6 +100,11 @@ def _preferences(file_found):
         for entry in data.get(list_name) or []:
             preference = entry.get('preference') or {}
             yield list_name, preference.get('name', ''), preference.get('value', '')
+
+
+def _takeout_folder(relative_path):
+    """The folder that holds <folder>/Chrome/OS Settings.json, empty when nothing is above Chrome."""
+    return relative_path.replace('\\', '/').rpartition('/Chrome/')[0]
 
 
 def _json_object(text):
@@ -161,9 +169,11 @@ def chromeOSSettings(context):
 def chromeOSPreferences(context):
     """Every preference of both lists, its value as stored."""
     sources = _settings_files(context)
-    data_list = [(name, value, list_name) for source in sources
+    data_list = [(name, value, list_name, _takeout_folder(context.get_relative_path(source)))
+                 for source in sources
                  for list_name, name, value in _preferences(source)]
-    return ('Preference Name', 'Value', 'Preference List'), data_list, '\n'.join(sources)
+    data_headers = ('Preference Name', 'Value', 'Preference List', 'Takeout Folder')
+    return data_headers, data_list, '\n'.join(sources)
 
 
 @artifact_processor
@@ -181,8 +191,9 @@ def chromeOSTerminalConnections(context):
                     profiles.setdefault(profile_id, {})[field] = stored
             for profile_id, fields in profiles.items():
                 values = (fields.get(field) for field in SSH_FIELDS)
-                data_list.append(tuple('' if v is None else v for v in values) + (profile_id,))
+                data_list.append(tuple('' if v is None else v for v in values) + (
+                    profile_id, _takeout_folder(context.get_relative_path(source))))
     data_headers = ('Description', 'Command Box Text', 'Username', 'Hostname', 'Port', 'SSH Arguments',
                     'Connection Options', 'Identity File', 'SFTP Mount Path', 'Terminal Profile',
-                    'Connection ID')
+                    'Connection ID', 'Takeout Folder')
     return data_headers, data_list, '\n'.join(sources)

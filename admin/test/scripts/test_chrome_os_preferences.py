@@ -58,11 +58,11 @@ class ChromeOSPreferences(unittest.TestCase):
     def test_every_preference_is_listed_as_stored(self):
         _, rows = self.run_on(chromeOSSettings.chromeOSPreferences, self.document)
         self.assertEqual(rows, [
-            ('made.up.flag', 'true', 'OS Preference'),
-            ('crostini.terminal_settings', json.dumps(TERMINAL), 'OS Preference'),
-            ('made.up.tap', 'true', 'OS Priority Preference'),
-            ('made.up.speed', '3', 'OS Priority Preference'),
-            ('made.up.person', '{"gender": 1, "birth_year": 1900}', 'OS Priority Preference')])
+            ('made.up.flag', 'true', 'OS Preference', ''),
+            ('crostini.terminal_settings', json.dumps(TERMINAL), 'OS Preference', ''),
+            ('made.up.tap', 'true', 'OS Priority Preference', ''),
+            ('made.up.speed', '3', 'OS Priority Preference', ''),
+            ('made.up.person', '{"gender": 1, "birth_year": 1900}', 'OS Priority Preference', '')])
 
     def test_saved_ssh_connections(self):
         headers, rows = self.run_on(chromeOSSettings.chromeOSTerminalConnections, self.document)
@@ -77,6 +77,24 @@ class ChromeOSPreferences(unittest.TestCase):
             with self.subTest(artifact=artifact.__name__):
                 _, rows = self.run_on(artifact, self.document)
                 self.assertEqual(rows, [('made.up.person', 1, 1900)])
+
+    def test_each_row_names_the_takeout_it_is_from(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            paths = [root / name / 'Takeout' / 'Chrome' / 'OS Settings.json' for name in ('one', 'two')]
+            for path in paths:
+                path.parent.mkdir(parents=True)
+                path.write_text(json.dumps(self.document), encoding='utf-8')
+            context = SimpleNamespace(
+                get_files_found=lambda: [str(path) for path in paths],
+                get_relative_path=lambda value: str(pathlib.Path(value).relative_to(root)))
+            for artifact, each in ((chromeOSSettings.chromeOSPreferences, 5),
+                                   (chromeOSSettings.chromeOSTerminalConnections, 2)):
+                with self.subTest(artifact=artifact.__name__):
+                    headers, rows, _ = artifact.__wrapped__(context)
+                    self.assertEqual(headers[-1], 'Takeout Folder')
+                    self.assertEqual([row[-1] for row in rows],
+                                     ['one/Takeout'] * each + ['two/Takeout'] * each)
 
     def test_a_file_without_either_list(self):
         for artifact in (chromeOSSettings.chromeOSSettings, chromeOSSettings.chromeOSPreferences,
