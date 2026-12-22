@@ -97,7 +97,7 @@ __artifacts_v2__ = {
         "notes": "Reads data-text.csv and data-media.csv, the files behind Kik - Chat Messages "
                  "(Text) and (Media), which hold the remaining columns. Conversation is the "
                  "parent_id value as stored; when the input holds more than one return package, "
-                 "the folder that holds the package comes before it and before Source, so conversations "
+                 "the package's folder comes before it and before Source, so conversations "
                  "of different packages are not mixed. That "
                  "parent_id identifies a conversation comes from the request in RLEAPP issue 733, "
                  "not from Kik documentation. Messages with a blank parent_id have a "
@@ -653,12 +653,12 @@ def _package_folder(path):
 
 
 def _group_names(context):
-    """{(package folder, gid): name} from the group legends."""
+    """{(package folder, gid): (group name, legend file)} from each package's group legends."""
     names = {}
     for file_found, _ in _iter_unique_files(context, _is_group_legend):
         for row in _open_csv(file_found)[1]:
             if row.get('gid') and row.get('name'):
-                names[(_package_folder(file_found), row['gid'])] = row['name']
+                names[(_package_folder(file_found), row['gid'])] = (row['name'], file_found)
     return names
 
 
@@ -674,6 +674,7 @@ def kik_conversations(context):
     group_names = _group_names(context)
     media_lookup = _media_files(context)
     messages = []
+    sources = [file_found for file_found, _ in files]
     for file_found, rel_source in files:
         package = _package_folder(file_found)
         source = os.path.basename(file_found)
@@ -682,12 +683,14 @@ def kik_conversations(context):
             logfunc(f'Kik {source}: no parent_id column, so its rows are not in Kik - Conversations. '
                     f'Found: {headers}.')
             continue
-        # <return>/package/content/<file>: the folder that holds the package names the return
-        prefix = rel_source.replace('\\', '/').rsplit('/', 3)[0] + ': ' if len(packages) > 1 else ''
+        # <return>/package/content/<file>: the package's own folder names the return
+        prefix = rel_source.replace('\\', '/').rsplit('/', 2)[0] + ': ' if len(packages) > 1 else ''
         for row in rows:
             parent_id = row.get('parent_id') or ''
             has_key = bool(parent_id.strip())
-            group_name = group_names.get((package, parent_id), '') if has_key else ''
+            group_name, legend = group_names.get((package, parent_id), ('', '')) if has_key else ('', '')
+            if group_name and legend not in sources:
+                sources.append(legend)
             conversation = prefix + parent_id if has_key else ''
             label = f'{group_name} ({conversation})' if group_name else conversation
             filename = (row.get('filename') or '') if source == 'data-media.csv' else ''
@@ -701,7 +704,7 @@ def kik_conversations(context):
     # a time kept as text, because it could not be read, goes after the ones that were
     messages.sort(key=lambda row: (not isinstance(row[0], datetime),
                                    row[0] if isinstance(row[0], datetime) else _UNIX_EPOCH))
-    return data_headers, messages, '\n'.join(file_found for file_found, _ in files)
+    return data_headers, messages, '\n'.join(sources)
 
 
 # ---------------------------------------------------------------------------

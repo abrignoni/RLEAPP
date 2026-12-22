@@ -41,6 +41,7 @@ class KikConversations(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = pathlib.Path(folder.name)
+        self.sources = []
 
     def write_return(self, name, picture):
         """A direct chat, a group chat with a picture, and a message with no parent_id."""
@@ -63,7 +64,8 @@ class KikConversations(unittest.TestCase):
             get_relative_path=lambda path: str(pathlib.Path(path).relative_to(self.root)))
         with mock.patch.object(kik, 'check_in_media',
                                lambda path, name: pathlib.Path(path).read_bytes()):
-            headers, rows, _ = artifact.__wrapped__(context)
+            headers, rows, sources = artifact.__wrapped__(context)
+        self.sources = [pathlib.Path(path).name for path in sources.split('\n')]
         names = [header[0] if isinstance(header, tuple) else header for header in headers]
         return [dict(zip(names, row)) for row in rows]
 
@@ -78,6 +80,8 @@ class KikConversations(unittest.TestCase):
                           ('5', '', '(no Parent ID)', ''),
                           ('6', 'group', 'Group of one (group)', '')])
         self.assertEqual(rows[5]['Media Filename'], 'gone.jpg')
+        self.assertEqual(sorted(self.sources),
+                         ['data-media.csv', 'data-text.csv', 'group-legend-x_1.csv'])
         self.assertEqual(rows[0]['Sent At'].isoformat(), '2024-01-01T00:00:00.010000+00:00')
 
     def test_two_returns_are_kept_apart(self):
@@ -86,11 +90,18 @@ class KikConversations(unittest.TestCase):
         rows = self.run_on(kik.kik_conversations)
         self.assertEqual(len(rows), 12)
         self.assertEqual({row['Conversation'] for row in rows},
-                         {'', 'one: direct', 'one: group', 'two: direct', 'two: group'})
+                         {'', 'one/package: direct', 'one/package: group', 'two/package: direct', 'two/package: group'})
         self.assertEqual([row['Source'] for row in rows if not row['Conversation']],
-                         ['one: data-text.csv', 'two: data-text.csv'])
+                         ['one/package: data-text.csv', 'two/package: data-text.csv'])
         self.assertEqual({(row['Conversation Label'], row['Media']) for row in rows if row['Media']},
-                         {('Group of one (one: group)', b'1'), ('Group of two (two: group)', b'2')})
+                         {('Group of one (one/package: group)', b'1'), ('Group of two (two/package: group)', b'2')})
+
+    def test_a_return_at_the_top_is_kept_apart_from_one_in_a_folder_named_package(self):
+        self.write_return('.', b'1')
+        self.write_return('package', b'2')
+        self.assertEqual({row['Conversation'] for row in self.run_on(kik.kik_conversations)},
+                         {'', 'package: direct', 'package: group',
+                          'package/package: direct', 'package/package: group'})
 
     def test_the_media_table_reads_every_return(self):
         self.write_return('one', b'1')
