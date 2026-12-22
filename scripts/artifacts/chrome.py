@@ -97,11 +97,13 @@ __artifacts_v2__ = {
                        "Takeout.",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2023-08-18",
-        "last_update_date": "2026-10-07",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Google",
-        "notes": "User Gender (as stored) projects the decoded preference JSON's gender value without an enum "
-                 "interpretation. Missing gender or birth_year still follows the existing required-key error behavior. "
+        "notes": "A priority preference whose value is JSON but not a JSON object, a true/false or number setting for "
+                 "example, has neither field and is left out here; Chrome OS Preferences lists every "
+                 "preference. User Gender (as stored) projects the decoded preference JSON's gender value without an enum "
+                 "interpretation. A missing gender or birth_year reads as an empty value. "
                  "User Birth Year is the stored birth_year value; no event timestamp is inferred. Only the first "
                  "matching OS Settings.json is read. Original artifact contributions: @stark4n6 and @upintheairsheep.",
         "paths": "*/Chrome/OS Settings.json",
@@ -401,12 +403,14 @@ def chrome_os_settings(context):
     with open(file_found, encoding = 'utf-8', mode = 'r') as f:
         data = json.loads(f.read())
     
-    for pref in data['OS Priority Preference']:
+    for pref in data.get('OS Priority Preference', []):
         pref_name = pref['preference']['name']
         pref_value = pref['preference']['value']
         preference_value = json.loads(pref_value)
-        gender = preference_value['gender']
-        birth_year = preference_value['birth_year']
+        if not isinstance(preference_value, dict):
+            continue
+        gender = preference_value.get('gender')
+        birth_year = preference_value.get('birth_year')
 
         data_list.append((pref_name,gender,birth_year))
 
