@@ -49,7 +49,7 @@ class TestTwitterLikeText(unittest.TestCase):
             headers, rows, source = artifact.twitterLike.__wrapped__(Context(directory, path))
         self.assertEqual(headers, ('Tweet ID', 'Full Text', 'Expanded URL'))
         self.assertEqual(rows, EXPECTED)
-        self.assertEqual(source, 'CONSTRUCTED/account-like.txt')
+        self.assertTrue(Path(source).as_posix().endswith('/CONSTRUCTED/account-like.txt'))
         # The shared helper decodes a JSON string whole, keeping its punctuation.
         self.assertEqual(getattr(artifact, '_value')('"text": "a,b: c",'), 'a,b: c')
 

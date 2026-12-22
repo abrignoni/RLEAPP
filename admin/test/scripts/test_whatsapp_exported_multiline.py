@@ -17,6 +17,10 @@ class Context:
     def get_files_found(self):
         return [self.path]
 
+    @staticmethod
+    def get_seeker():
+        return None
+
     def get_relative_path(self, path):
         return pathlib.Path(path).name
 

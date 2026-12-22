@@ -22,6 +22,10 @@ class Context:
     def get_files_found(self):
         return [str(p) for p in self.paths]
 
+    @staticmethod
+    def get_seeker():
+        return None
+
     def get_relative_path(self, path):
         return str(Path(path).relative_to(self.root)) if path else ''
 

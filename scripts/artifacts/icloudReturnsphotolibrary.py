@@ -4,13 +4,20 @@ __artifacts_v2__ = {
         "description": "Photo library (Metadata.txt) from an iCloud law enforcement return, with media, and with EXIF and GPS for HEIC files.",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-09-16",
-        "last_update_date": "2026-11-07",
+        "last_update_date": "2026-12-21",
         "requirements": "Pillow, heicreader",
         "category": "Apple (iCloud, AirDrop)",
         "notes": "Timestamp is the record's originalCreationDate. Latitude, Longitude and Exif "
                  "are filled only for HEIC files found in the return; blank on other file types "
                  "does not mean the file has none. A record whose file name does not decode as "
-                 "ASCII, or ends in txt, is not reported.",
+                 "ASCII, or ends in txt, is not reported. Library Folder is the path, in the "
+                 "input, of the folder that holds the cloudphotolibrary folder the record came from. Media, "
+                 "Latitude, Longitude and Exif come from the file with the record's file name "
+                 "beside the record's Metadata.txt, or else from the only file of that name below "
+                 "the folder that holds that Metadata.txt. When the input holds one Metadata.txt, the only file of that name "
+                 "anywhere in the matched files is used too. They are blank when no file or "
+                 "several files fit. Two records of one library that name the same file show "
+                 "the same media.",
         "paths": ('*/*/cloudphotolibrary/*',),
         "output_types": ['html', 'tsv', 'timeline', 'lava', 'kml'],
         "html_columns": ["Exif"],
@@ -27,6 +34,7 @@ from PIL import Image
 
 from scripts.ilapfuncs import artifact_processor, check_in_media, convert_unix_ts_to_utc
 from scripts.html_safe import esc
+from scripts.return_media import ReturnMedia
 
 _EXIF_TAGS = {271: 'Manufacturer', 272: 'Model', 305: 'Software', 274: 'Orientation',
               306: 'Creation/Changed', 282: 'Resolution X', 283: 'Resolution Y', 316: 'Host device'}
@@ -79,17 +87,22 @@ def _exif_summary(image_path):
     return lat, lon, summary
 
 
+def _library_folder(relative_path):
+    """The folder above the cloudphotolibrary folder a Metadata.txt sits in."""
+    parts = str(relative_path).replace('\\', '/').split('/')[:-1]
+    if 'cloudphotolibrary' in parts:
+        parts = parts[:len(parts) - 1 - parts[::-1].index('cloudphotolibrary')]
+    return '/'.join(parts)
+
+
 @artifact_processor
 def icloudReturnsphotolibrary(context):
-    media_lookup = {os.path.basename(str(f)): str(f) for f in context.get_files_found()}
+    sources = [str(f) for f in context.get_files_found() if os.path.basename(str(f)) == 'Metadata.txt']
+    media = ReturnMedia(context, sources)
 
     data_list = []
-    source_path = ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
-        if os.path.basename(file_found) != 'Metadata.txt':
-            continue
-        source_path = file_found
+    for file_found in sources:
+        library = _library_folder(context.get_relative_path(file_found))
         with open(file_found, 'rb') as fp:
             data = json.load(fp)
 
@@ -117,16 +130,16 @@ def icloudReturnsphotolibrary(context):
             is_expunged = fields.get('isExpunged')
 
             latitude = longitude = exifdata = ''
-            media_path = media_lookup.get(filename)
+            media_path = media.find(filename, file_found)
             # check_in_media attaches a HEIC as a JPEG or PNG copy the report can show, or as
             # itself when it cannot be decoded.
-            media_ref = check_in_media(filename, filename)
+            media_ref = check_in_media(media_path, filename) if media_path else None
             if filename.upper().endswith('HEIC') and media_path:
                 latitude, longitude, exifdata = _exif_summary(media_path)
 
-            data_list.append((timestamp, media_ref, filename, latitude, longitude, exifdata,
+            data_list.append((timestamp, media_ref, filename, library, latitude, longitude, exifdata,
                               filename_enc, is_deleted, is_expunged))
 
-    data_headers = (('Timestamp', 'datetime'), ('Media', 'media'), 'Filename', 'Latitude',
-                    'Longitude', 'Exif', 'Filename base64', 'Is Deleted', 'Is Expunged')
-    return data_headers, data_list, context.get_relative_path(source_path)
+    data_headers = (('Timestamp', 'datetime'), ('Media', 'media'), 'Filename', 'Library Folder',
+                    'Latitude', 'Longitude', 'Exif', 'Filename base64', 'Is Deleted', 'Is Expunged')
+    return data_headers, data_list, '\n'.join(sources)
