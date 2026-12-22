@@ -74,14 +74,56 @@ __artifacts_v2__ = {
         "description": "Parses data-media.csv from Kik returns content folder - media message metadata",
         "author": "@OneSixForensics",
         "creation_date": "2026-05-08",
-        "last_update_date": "2026-06-25",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Kik",
-        "notes": "Located at package/content/data-media.csv. Media is matched by the filename "
-                 "value as stored. A row whose file is not found has an empty Media cell.",
+        "notes": "Located at package/content/data-media.csv. Media is the file of the same return "
+                 "package's medias folder whose name is the filename value as stored. A row whose "
+                 "file is not found has an empty Media cell.",
         "paths": ('*/package/content/data-media.csv', '*/package/content/medias/*'),
         "output_types": "standard",
         "artifact_icon": "photo"
+    },
+    "kik_conversations": {
+        "name": "Kik - Conversations",
+        "description": "Text and media messages from the content folder of a Kik return, in one "
+                       "table in time order. The LAVA conversation view groups them by the "
+                       "Conversation column, from parent_id.",
+        "author": "@OneSixForensics, @AlexisBrignoni, Claude",
+        "creation_date": "2026-12-21",
+        "last_update_date": "2026-12-21",
+        "requirements": "none",
+        "category": "Kik",
+        "notes": "Reads data-text.csv and data-media.csv, the files behind Kik - Chat Messages "
+                 "(Text) and (Media), which hold the remaining columns. Conversation is the "
+                 "parent_id value as stored; when the input holds more than one return package, "
+                 "the folder that holds the package comes before it and before Source, so conversations "
+                 "of different packages are not mixed. That "
+                 "parent_id identifies a conversation comes from the request in RLEAPP issue 733, "
+                 "not from Kik documentation. Messages with a blank parent_id have a "
+                 "blank Conversation and the label (no Parent ID). They are listed together and are "
+                 "not one conversation. "
+                 "Conversation Label adds the name the same package's group legend gives for a gid "
+                 "equal to parent_id, when it lists one. That a group's gid equals parent_id also comes "
+                 "from that request. Sent At is sent_at_ts read as Unix milliseconds in UTC, as the "
+                 "Text and Media tables read it, or sent_at when sent_at_ts is empty. This reading "
+                 "was not checked against a Kik return here. The stored sent_at_ts and sent_at are "
+                 "in those two tables. Sent and received are not "
+                 "told apart. Exercised on made-up data only: no Kik return was available.",
+        "paths": ('*/package/content/data-text.csv', '*/package/content/data-media.csv',
+                  '*/package/content/medias/*', '*/package/group-legend-*.csv'),
+        "output_types": "standard",
+        "artifact_icon": "messages",
+        "data_views": {
+            "conversation": {
+                "conversationDiscriminatorColumn": "Conversation",
+                "conversationLabelColumn": "Conversation Label",
+                "textColumn": "Message",
+                "timeColumn": "Sent At",
+                "senderColumn": "Sender ID",
+                "mediaColumn": "Media",
+            }
+        },
     },
     "kik_chat_sent": {
         "name": "Kik - Sent Chats (Log)",
@@ -528,6 +570,24 @@ def kik_chat_text(context):
 # content/data-media.csv + content/medias/*
 # ---------------------------------------------------------------------------
 
+def _media_files(context):
+    """{(content folder, file name): file} for the files of each package's medias folder."""
+    lookup = {}
+    for found in context.get_files_found():
+        path = _clean_path(found)
+        content, separator, _ = path.replace('\\', '/').rpartition('/medias/')
+        if separator and os.path.isfile(path):
+            lookup[(content, os.path.basename(path))] = str(found)
+    return lookup
+
+
+def _media_cell(media_lookup, csv_file, name):
+    """The media reference for the file a row names, from the package its CSV is in."""
+    content = os.path.dirname(csv_file).replace('\\', '/')
+    file_path = media_lookup.get((content, name))
+    return _register_media(file_path, name) if file_path else ''
+
+
 @artifact_processor
 def kik_chat_media(context):
     """
@@ -536,15 +596,8 @@ def kik_chat_media(context):
     (handles the Base64-encoded names), rendered in HTML and LAVA.
     Referenced-but-absent media shows the filename with an empty media cell.
     """
-    csv_file = None
-    media_lookup = {}  # basename -> raw files_found path
-    for f in context.get_files_found():
-        raw = str(f)
-        cf = _clean_path(raw)
-        if cf.endswith('data-media.csv'):
-            csv_file = cf
-        elif os.path.isfile(cf):
-            media_lookup[os.path.basename(cf)] = raw
+    csv_files = [found for found, _ in _iter_unique_files(context, lambda b: b == 'data-media.csv')]
+    media_lookup = _media_files(context)
 
     data_headers = (
         ('Sent At', 'datetime'), 'Sent At (ms Epoch)', ('Sent At (Epoch UTC)', 'datetime'),
@@ -553,34 +606,102 @@ def kik_chat_media(context):
         'Parent ID', 'Source File'
     )
     data_list = []
-    if not csv_file:
+    if not csv_files:
         logfunc('Kik data-media.csv: CSV not found in files_found')
         return data_headers, data_list, ''
 
-    headers, rows = _open_csv(csv_file)
-    rel_source = context.get_relative_path(csv_file)
-    if not headers:
-        return data_headers, data_list, ''
-
     expected = {'id', 'filename', 'sender_id', 'receiver_id', 'sent_at', 'sent_at_ts', 'app_name'}
-    if not expected.issubset(set(headers)):
-        logfunc(f'Kik data-media.csv: Unexpected schema. Found: {headers}. Raw fallback.')
-        fb_headers, fb_list = _fallback_rows(headers, rows)
-        return tuple(fb_headers), fb_list, rel_source
+    source_paths = []
+    fallback = None
+    for csv_file in csv_files:
+        headers, rows = _open_csv(csv_file)
+        rel_source = context.get_relative_path(csv_file)
+        if not headers:
+            continue
+        if not expected.issubset(set(headers)):
+            logfunc(f'Kik data-media.csv: Unexpected schema in {rel_source}. Found: {headers}. '
+                    'Its columns are shown as they are when no other data-media.csv can be read.')
+            fallback = fallback or (*_fallback_rows(headers, rows), rel_source)
+            continue
+        source_paths.append(csv_file)
 
-    for row in rows:
-        raw_ms = row.get('sent_at_ts', '')
-        fname = row.get('filename', '')
-        media_cell = _register_media(media_lookup[fname], fname) if fname in media_lookup else ''
-        data_list.append((
-            _kik_ts(row.get('sent_at', '')), raw_ms, _ms_to_utc(raw_ms),
-            row.get('sender_id', ''), row.get('receiver_id', ''),
-            media_cell, fname, row.get('message', ''), row.get('app_name', ''),
-            row.get('id', ''), row.get('content_id', ''), row.get('ip', ''),
-            row.get('port', ''), row.get('parent_id', ''), rel_source
-        ))
+        for row in rows:
+            raw_ms = row.get('sent_at_ts', '')
+            fname = row.get('filename', '')
+            data_list.append((
+                _kik_ts(row.get('sent_at', '')), raw_ms, _ms_to_utc(raw_ms),
+                row.get('sender_id', ''), row.get('receiver_id', ''),
+                _media_cell(media_lookup, csv_file, fname), fname, row.get('message', ''),
+                row.get('app_name', ''),
+                row.get('id', ''), row.get('content_id', ''), row.get('ip', ''),
+                row.get('port', ''), row.get('parent_id', ''), rel_source
+            ))
 
-    return data_headers, data_list, rel_source
+    if fallback and not source_paths:
+        return tuple(fallback[0]), fallback[1], fallback[2]
+    return data_headers, data_list, '\n'.join(source_paths)
+
+
+# ---------------------------------------------------------------------------
+# content/data-text.csv + content/data-media.csv, one table grouped by parent_id
+# ---------------------------------------------------------------------------
+
+def _package_folder(path):
+    """The return package a file of its content folder, or its group legend, belongs to."""
+    folder = os.path.dirname(path)
+    return os.path.dirname(folder) if os.path.basename(folder) == 'content' else folder
+
+
+def _group_names(context):
+    """{(package folder, gid): name} from the group legends."""
+    names = {}
+    for file_found, _ in _iter_unique_files(context, _is_group_legend):
+        for row in _open_csv(file_found)[1]:
+            if row.get('gid') and row.get('name'):
+                names[(_package_folder(file_found), row['gid'])] = row['name']
+    return names
+
+
+@artifact_processor
+def kik_conversations(context):
+    """The text and media messages of each return package, in time order."""
+    data_headers = (
+        ('Sent At', 'datetime'), 'Sender ID', 'Conversation Label', 'Message', ('Media', 'media'),
+        'Media Filename', 'Conversation', 'Receiver ID', 'ID', 'Source'
+    )
+    files = list(_iter_unique_files(context, lambda b: b in ('data-text.csv', 'data-media.csv')))
+    packages = {_package_folder(file_found) for file_found, _ in files}
+    group_names = _group_names(context)
+    media_lookup = _media_files(context)
+    messages = []
+    for file_found, rel_source in files:
+        package = _package_folder(file_found)
+        source = os.path.basename(file_found)
+        headers, rows = _open_csv(file_found)
+        if 'parent_id' not in headers:
+            logfunc(f'Kik {source}: no parent_id column, so its rows are not in Kik - Conversations. '
+                    f'Found: {headers}.')
+            continue
+        # <return>/package/content/<file>: the folder that holds the package names the return
+        prefix = rel_source.replace('\\', '/').rsplit('/', 3)[0] + ': ' if len(packages) > 1 else ''
+        for row in rows:
+            parent_id = row.get('parent_id') or ''
+            has_key = bool(parent_id.strip())
+            group_name = group_names.get((package, parent_id), '') if has_key else ''
+            conversation = prefix + parent_id if has_key else ''
+            label = f'{group_name} ({conversation})' if group_name else conversation
+            filename = (row.get('filename') or '') if source == 'data-media.csv' else ''
+            raw_ms = row.get('sent_at_ts') or ''
+            messages.append((
+                _ms_to_utc(raw_ms) if raw_ms.strip() else _kik_ts(row.get('sent_at', '')),
+                row.get('sender_id', ''), label or '(no Parent ID)', row.get('message', ''),
+                _media_cell(media_lookup, file_found, filename), filename,
+                conversation, row.get('receiver_id', ''), row.get('id', ''), prefix + source
+            ))
+    # a time kept as text, because it could not be read, goes after the ones that were
+    messages.sort(key=lambda row: (not isinstance(row[0], datetime),
+                                   row[0] if isinstance(row[0], datetime) else _UNIX_EPOCH))
+    return data_headers, messages, '\n'.join(file_found for file_found, _ in files)
 
 
 # ---------------------------------------------------------------------------
