@@ -10,23 +10,23 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyDeviceEvents.caseSYNTH001.zip",
-    "start_time": "2026-12-14T06:02:15.917909+00:00",
-    "end_time": "2026-12-14T06:02:15.948273+00:00",
-    "run_time_seconds": 0.00152587890625,
+    "start_time": "2026-12-23T20:22:17.492134+00:00",
+    "end_time": "2026-12-23T20:22:17.515759+00:00",
+    "run_time_seconds": 0.0007998943328857422,
     "last_commit": {
-      "hash": "19da1f789954e04a468819aff4c13679b53fbad2",
+      "hash": "c9579be1e20a0a2ddaed044ae782501e274ba7d9",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-12-14T00:41:05-05:00",
-      "message": "Skip empty folders and keep notes from different parts apart"
+      "date": "2026-12-23T15:08:17-05:00",
+      "message": "Add Safari iCloud events to the Apple Data and Privacy export"
     }
   },
   "headers": [
     "Event Time",
     "Time as Stored",
     "Event Type",
-    "IP City",
-    "IP Country",
+    "City from IP Address",
+    "Country from IP Address",
     "IP Domain",
     "Device Model",
     "Hardware Version",
