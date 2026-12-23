@@ -42,6 +42,9 @@ Covered:
   - iCloud usage data in a second zip, with the list that breaks its row written as the export
     writes it, an empty list, a row that cannot be put right, Pacific times in summer, in winter
     and in the hour that repeats, and a table that is not read
+  - Safari usage data in a second zip, with a table title that holds commas, an hour whose
+    Pacific date is the day before, a row with no city, a row with too many values and a
+    bookmark table that is not read
 
 Usage:
     python admin/test/scripts/gen_apple_privacy_synth.py output.zip
@@ -580,6 +583,33 @@ def usage_data():
         ""])
 
 
+def safari_usage_data():
+    """The Safari usage CSV, in an invented subset of the export's columns."""
+    return "\n".join([
+        "Safari Bookmarks, Bookmark Folders Events, Settings, and User Activity with and without Safari Syncing",
+        "Application,Device GUID,Device Model,Event Created Timestamp,Event Record ID,Event Type,IP City,"
+        "IP Country Code,IP Domain,OS Version",
+        "SafariShared.CloudTabs,SYNTH-GUID-1,synthbook1,2025-07-02 03:12:13,SYNTH-RECORD,Modify,synthville,"
+        "United States,,26.1",
+        "SafariShared.Settings,SYNTH-GUID-3,synthpad1,2025-07-02 04:05:06,SYNTH-RECORD,Add,synthville,"
+        "United States,example.com,26.1",
+        "",
+        "Summary of Bookmarks and Bookmark Folders Events",
+        "Application,Bookmark ID,Device GUID,Device Model,Event Count,Event Type,Last Event Timestamp,OS Version",
+        "SafariShared.WBSCloudBookmarksStore,SYNTH-BOOKMARK,SYNTH-GUID-1,synthbook1,1,Modify Bookmark,"
+        "2025-07-01 17:00:00,26.1",
+        "",
+        "Summary of Safari Records Events",
+        "Application,Device GUID,Device Model,Event Date,Event Hour,Event Type,IP City,IP Country Code,OS Version,"
+        "Record ID",
+        "SafariShared.CloudTabs,SYNTH-GUID-1,synthbook1,2025-07-01,2025-07-02 03:00:00,Modify,synthville,"
+        "United States,26.1,SYNTH-RECORD",
+        "SafariShared.Settings,SYNTH-GUID-3,synthpad1,2025-01-15,2025-01-15 18:00:00,Add,,,26.1,SYNTH-RECORD",
+        "Safari,SYNTH-GUID-1,synthbook1,2025-01-15,2025-01-15 19:00:00,Add,synthville,United States,26.1,"
+        "SYNTH-RECORD,one value too many",
+        ""])
+
+
 def under(folder, files):
     return [(f"{folder}/{name}", data) for name, data in files]
 
@@ -645,7 +675,9 @@ def build():
         *under(f"{FOLDER}/iCloud Notes Part 2 of 2", notes_second_part()),
         (f"{FOLDER}/iCloud Bookmarks.zip", zip_bytes([
             ("iCloud Bookmarks/iCloud Bookmarks/Bookmarks_1.csv", bookmarks()),
-            ("iCloud Bookmarks/iCloud Bookmarks/Recently Deleted.csv", deleted_bookmarks())])),
+            ("iCloud Bookmarks/iCloud Bookmarks/Recently Deleted.csv", deleted_bookmarks()),
+            ("iCloud Bookmarks/safari-iCloudUsageData Set-1.zip",
+             zip_bytes([("iCloudUsageData Set1.csv", safari_usage_data())]))])),
         (f"{FOLDER}/iCloud Contacts.zip", zip_bytes(under("iCloud Contacts", contacts()))),
         (f"{FOLDER}/iCloud Calendars and Reminders.zip", zip_bytes([
             ("iCloud Calendars and Reminders/Synthetic Calendar.ics", calendar())])),

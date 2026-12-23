@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Safari iCloud Events",
+    "function_name": "applePrivacySafariEvents",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 10,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 204,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacySafariEvents.caseSYNTH001.zip",
+    "start_time": "2026-12-23T20:01:40.945757+00:00",
+    "end_time": "2026-12-23T20:01:40.968225+00:00",
+    "run_time_seconds": 0.0004379749298095703,
+    "last_commit": {
+      "hash": "07137b1c4be82dae482966e1dc8a6c1419ebbd6b",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-23T14:39:31-05:00",
+      "message": "Add account information to the Apple Data and Privacy export"
+    }
+  },
+  "headers": [
+    "Event Time",
+    "City from IP Address",
+    "Country from IP Address",
+    "IP Domain",
+    "Event Type",
+    "Application",
+    "Device Model",
+    "OS Version",
+    "Device GUID",
+    "Record ID"
+  ],
+  "data": [
+    [
+      1751425933,
+      "synthville",
+      "United States",
+      "",
+      "Modify",
+      "SafariShared.CloudTabs",
+      "synthbook1",
+      "26.1",
+      "SYNTH-GUID-1",
+      "SYNTH-RECORD"
+    ],
+    [
+      1751429106,
+      "synthville",
+      "United States",
+      "example.com",
+      "Add",
+      "SafariShared.Settings",
+      "synthpad1",
+      "26.1",
+      "SYNTH-GUID-3",
+      "SYNTH-RECORD"
+    ]
+  ]
+}

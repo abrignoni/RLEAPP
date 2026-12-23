@@ -18,7 +18,7 @@ Update History (May 2019), Subscription History (February 2026), Customer Device
 Activity (May 2019), Playback Activity (May 2019), Podcasts Playstate (April 2019), App
 Store Click Activity (October 2026), iCloud Photos Photo Detail (January 2020), iCloud
 Bookmarks Recently Deleted (May 2019), Devices Registered with Apple Messaging (May
-2019) and Other iCloud Usage Data (October 2025). No guide was found for the Drive Details, Notes Details, bookmark CSV, album list,
+2019), Other iCloud Usage Data (October 2025) and Safari iCloud Usage Data (August 2026). No guide was found for the Drive Details, Notes Details, bookmark CSV, album list,
 iCalendar, vCard and voice memo files read here.
 """
 
@@ -468,6 +468,40 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "globe",
     },
+    "applePrivacySafariEvents": {
+        "name": "Apple Privacy Export - Safari iCloud Events",
+        "description": "Safari activity events in iCloud, with times to the second, device model and a city determined from an IP address, which is not a device location, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-23",
+        "last_update_date": "2026-12-23",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Do not read City from IP Address or Country from IP Address as the location of the device or of a person. They are the file's IP City and IP Country Code. Apple's guide words them as the city and country an action was taken from, as determined from the IP address on the device. That is a result worked out from an IP address, not a location reported by the device. The guide does not say what method or data matched the IP address to a city, or how accurate the match is. The file does not hold the IP address, so the city cannot be checked from this file. The account sign-in file in the same export lists IP addresses with times, but for sign-ins, not for these events. The file has no field that says whether a VPN, a relay or a mobile network was in use. With any of these, the IP address can be matched to a different city from the one the device was in. A row supports only that Apple's records tie a Safari event from this device model, with the recorded time, to an IP address matched to that city. A change of city between rows does not by itself show travel. Use the city as a lead and look for location records from another source. Reads the table titled Safari Bookmarks, Bookmark Folders Events, Settings, and User Activity with and without Safari Syncing, from the iCloudUsageData CSV in the iCloud Bookmarks zip, as downloaded or unpacked. The table has no column for web addresses, page titles or bookmark names, and a row does not show that a page was visited. In testing on one private export it covered about the last month before the request. The Safari iCloud Events by Hour artifact reads a table that goes back further, to the hour only. In testing every event here also had a row there, and one hourly row could stand for several events. Do not add the two together. Event Time is the file's Event Created Timestamp, the date and time the event was created, per the guide. The guide does not say whether that is when the action happened on the device. It is read as UTC. The file and the guide state no time zone for it. In testing, some of the times fell within minutes of account sign-ins from the same export that are marked UTC, and none did when the times were read as US Pacific. The tested times were all in US standard time. Event Type is reported as stored. The guide calls it the type of event the user performs. It does not list the types or say whether syncing or another automatic process can create an event, so an event alone does not show that a person was using the device. Application is reported as stored; SafariShared.CloudTabs, SafariShared.Settings and SafariShared.WBSCloudBookmarksStore are among the values seen, and the guide does not describe them. Device GUID is the identifier of the device, per the guide. In testing it differed between Application values on one device model, so compare it only between rows with the same Application. Do not count GUIDs as devices. The table has no serial number or device name. IP Domain is the domain of the internet provider, per the guide, and was blank on most rows in testing. Where filled, it may help identify the provider. Record ID is the file's Event Record ID, and can repeat. Other columns, such as OS build, storage plan and the account's country and region, are not shown. An Other Fields column is added only for a row that does not line up with its headings or a time that could not be read.",
+        "paths": (
+            '*/iCloudUsageData Set*.csv',
+            '*/safari-iCloudUsageData*.zip',
+            '*/iCloud Bookmarks*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "compass",
+    },
+    "applePrivacySafariEventsByHour": {
+        "name": "Apple Privacy Export - Safari iCloud Events by Hour",
+        "description": "Safari record changes in iCloud, by hour, with device model and a city determined from an IP address, which is not a device location, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-23",
+        "last_update_date": "2026-12-23",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Do not read City from IP Address or Country from IP Address as the location of the device or of a person. They are the file's IP City and IP Country Code. Apple's guide words them as the city and country an action was taken from, as determined from the IP address on the device. That is a result worked out from an IP address, not a location reported by the device. The guide does not say what method or data matched the IP address to a city, or how accurate the match is. The file does not hold the IP address, so the city cannot be checked from this file. The account sign-in file in the same export lists IP addresses with times, but for sign-ins, not for these events. The file has no field that says whether a VPN, a relay or a mobile network was in use. With any of these, the IP address can be matched to a different city from the one the device was in. A row supports only that Apple's records tie a Safari record change on this device model, with the recorded hour, to an IP address matched to that city. A change of city between rows does not by itself show travel. Use the city as a lead and look for location records from another source. Reads the Summary of Safari Records Events table from the iCloudUsageData CSV in the iCloud Bookmarks zip, as downloaded or unpacked. Apple's guide says the table covers changes to Safari settings through adding, modifying or deleting a record. It has no column for web addresses, page titles or bookmark names, and a row does not show that a page was visited. Event Hour is the date and time on the server when the action was performed, cut to the hour, per the guide. In testing on one private export one row could stand for several events in the hour, so do not count rows as events. The guide does not mention this. The Safari iCloud Events artifact gives times to the second for the most recent rows. Event Hour is read as UTC, with no hours added or taken away. Apple's guide says it is in the Pacific time zone, and the tested data does not agree. Event Hour matched, with no shift, the times to the second in the Safari iCloud Events table, which fit UTC when compared with account sign-ins. Read as UTC, its US Pacific date was the file's own Event Date on every row. Read as Pacific time, the dates did not match on many rows. If the hour matters, confirm it against another record. Event Date is shown as stored and can be the day before the UTC date. Event Type is reported as stored. The guide calls it the type of event the user performs. It does not list the types or say whether syncing or another automatic process can create an event, so an event alone does not show that a person was using the device. Application is reported as stored; SafariShared.CloudTabs, SafariShared.Settings and SafariShared.WBSCloudBookmarksStore are among the values seen, and the guide does not describe them. Device GUID is the identifier of the device, per the guide. In testing it differed between Application values on one device model, so compare it only between rows with the same Application. Do not count GUIDs as devices. The table has no serial number or device name. Record ID is an identifier for the record, per the guide, and can repeat. Rows can share an hour and differ only in Record ID. City and country are blank on rows where the file has none. The Summary of Bookmarks and Bookmark Folders Events table in the same file has no city and is not read. The guide also describes tables for Safari tabs, web pages, settings and first-time use. They were not in the tested export and are not read. Other columns, such as OS build and the account's country and region, are not shown. An Other Fields column is added only for a row that does not line up with its headings or a time that could not be read.",
+        "paths": (
+            '*/iCloudUsageData Set*.csv',
+            '*/safari-iCloudUsageData*.zip',
+            '*/iCloud Bookmarks*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "compass",
+    },
     "applePrivacyEscrowEvents": {
         "name": "Apple Privacy Export - Escrow Events",
         "description": "Escrow events, which Apple's guide ties to adding a device, removing a device or signing in to a device, with device model and event status, from an Apple Data and Privacy export.",
@@ -539,6 +573,9 @@ _MESSAGING_DEVICES = re.compile(r'(^|/)Devices Registered with Apple Messaging[^
 _VOICE_MEMO = re.compile(r'(^|/)Voice Memos/(.*/)?[^/]+\.(m4a|qta)$', re.I)
 _USAGE_DATA = re.compile(r'(^|/)iCloudUsageData Set[^/]*\.csv$', re.I)
 _USAGE_ZIP = re.compile(r'(^|/)other-data-iCloudUsageData[^/]*\.zip$', re.I)
+_SAFARI_EVENTS = ('Safari Bookmarks, Bookmark Folders Events, Settings, and User Activity '
+                  'with and without Safari Syncing')
+_SAFARI_USAGE_ZIP = re.compile(r'(^|/)safari-iCloudUsageData[^/]*\.zip$', re.I)
 _INNER_ZIP = re.compile(r'(^|/)Apple_Media_Services[^/]*\.zip$', re.I)
 _FEATURES_ZIP = re.compile(r'(^|/)Apple Features Using iCloud[^/]*\.zip$', re.I)
 # How RLEAPP names the other files a zip given as the input holds under one name.
@@ -1863,9 +1900,11 @@ def _join_services(header, row):
     return [*row[:start], ','.join(row[start:end]), *row[end:]]
 
 
-def _usage_records(files_found, tables, sources):
+def _usage_records(files_found, tables, sources, inner_zip=_USAGE_ZIP):
     """Yield (table title, record) for the named tables of the iCloud usage data."""
-    for path, name, text in _export_texts(files_found, _USAGE_DATA, inner_zip=_USAGE_ZIP):
+    for path, name, text in _export_texts(files_found, _USAGE_DATA, inner_zip=inner_zip):
+        # The file writes this title without quotes, so its commas would split it.
+        text = re.sub(rf'^{_SAFARI_EVENTS}[ \r]*$', f'"{_SAFARI_EVENTS}"', text, flags=re.M)
         for title, records, misaligned in _tables(text, _join_services):
             if title not in tables:
                 continue
@@ -1952,6 +1991,44 @@ def applePrivacyPrivateRelay(context):
         ('Tokens Granted', ('Private Relay Tokens Granted',), False),
         ('Enablement Source', ('Enablement Source',), False),
         ('Table', None, False),
+    ), show_rest=False)
+    return headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def applePrivacySafariEvents(context):
+    sources = []
+    records = _usage_records(context.get_files_found(), {_SAFARI_EVENTS}, sources, _SAFARI_USAGE_ZIP)
+    headers, data_list = _build(records, (
+        ('Event Time', ('Event Created Timestamp',), True),
+        ('City from IP Address', ('IP City',), False),
+        ('Country from IP Address', ('IP Country Code',), False),
+        ('IP Domain', ('IP Domain',), False),
+        ('Event Type', ('Event Type',), False),
+        ('Application', ('Application',), False),
+        ('Device Model', ('Device Model',), False),
+        ('OS Version', ('OS Version',), False),
+        ('Device GUID', ('Device GUID',), False),
+        ('Record ID', ('Event Record ID',), False),
+    ), show_rest=False)
+    return headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def applePrivacySafariEventsByHour(context):
+    sources = []
+    records = _usage_records(context.get_files_found(), {'Summary of Safari Records Events'}, sources, _SAFARI_USAGE_ZIP)
+    headers, data_list = _build(records, (
+        ('Event Hour', ('Event Hour',), True),
+        ('Event Date (as stored)', ('Event Date',), False),
+        ('City from IP Address', ('IP City',), False),
+        ('Country from IP Address', ('IP Country Code',), False),
+        ('Event Type', ('Event Type',), False),
+        ('Application', ('Application',), False),
+        ('Device Model', ('Device Model',), False),
+        ('OS Version', ('OS Version',), False),
+        ('Device GUID', ('Device GUID',), False),
+        ('Record ID', ('Record ID',), False),
     ), show_rest=False)
     return headers, data_list, '\n'.join(sources)
 
