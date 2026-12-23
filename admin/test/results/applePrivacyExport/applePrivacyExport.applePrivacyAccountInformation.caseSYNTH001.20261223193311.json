@@ -1,0 +1,80 @@
+{
+  "metadata": {
+    "module_name": "applePrivacyExport",
+    "artifact_name": "Apple Privacy Export - Account Information",
+    "function_name": "applePrivacyAccountInformation",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 16,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 496,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/applePrivacyExport/testdata.applePrivacyExport.applePrivacyAccountInformation.caseSYNTH001.zip",
+    "start_time": "2026-12-23T19:33:11.266331+00:00",
+    "end_time": "2026-12-23T19:33:11.319261+00:00",
+    "run_time_seconds": 0.00040030479431152344,
+    "last_commit": {
+      "hash": "31012a5a936edad976a07cc772ab65fa739a1e10",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-14T01:04:17-05:00",
+      "message": "Add iCloud usage log artifacts for the Apple Data and Privacy export"
+    }
+  },
+  "headers": [
+    "Last Update Date",
+    "Last Password Change",
+    "Account Created",
+    "Apple Account",
+    "First Name",
+    "Last Name",
+    "Nickname",
+    "Emails",
+    "Phones",
+    "Trusted Phone Numbers",
+    "Official Address",
+    "Mailing Address",
+    "Payment Type",
+    "Language",
+    "Apple Account Number",
+    "Other Fields"
+  ],
+  "data": [
+    [
+      1706933106,
+      "",
+      1262401445,
+      "s***@example.com",
+      "Synthetic",
+      "Person",
+      "Synth",
+      "s***@example.com",
+      "*****0100",
+      "",
+      "1 Example Street Exampletown",
+      "N/A",
+      "N/A",
+      "en-NZ",
+      "1000000001",
+      ""
+    ],
+    [
+      1741064767,
+      1741064760,
+      1262401445,
+      "s***@example.com",
+      "Synthetic",
+      "Person",
+      "Synth",
+      "s***@example.com",
+      "*****0100",
+      "*****0100\n*****0101",
+      "2 Example Street Exampletown",
+      "PO Box 1 Exampletown",
+      "Example Card(0001)",
+      "en-NZ",
+      "1000000001",
+      "Shipping Address: 3 Example Street Exampletown\nFamily Sharing: Yes\nRecovery Contacts: 1\nAdvanced Data Protection: true\nAdvanced Data Protection - Device IP Address: 192.0.2.10"
+    ]
+  ]
+}
