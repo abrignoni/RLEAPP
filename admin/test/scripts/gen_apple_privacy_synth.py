@@ -9,6 +9,8 @@ Covered:
   - the account zip as Apple delivers it, holding sign-ins, devices, passkeys and
     Sign in with Apple, beside an unpacked copy of one of its files, which must not give
     the same rows twice
+  - account information with two trusted phone numbers and with none, N/A for a time that is not
+    set, a setting that is not reported, and a value that goes in Other Fields
   - both sign-in file names, Apple ID SignOn Information and the guide's Apple Account
     Sign-In Information, with different rows, which must both be read
   - a Devices.csv with its three tables, 0 for a time that is not set, and a lost mode time
@@ -91,6 +93,24 @@ def sign_ins_guide_name():
     return csv_text([
         SIGN_IN_HEADINGS,
         ["Game Center", "1000000001", "", "203.0.113.4", "2025-03-03T01:02:03Z", "0", "", "one value too many"],
+    ])
+
+
+def account_information():
+    headings = ["Apple Account Number", "Apple Account", "Create Date", "First Name", "Middle Name", "Last Name",
+                "Nickname", "Language", "Last Update Date", "Last Password Change Date", "Trusted Phone Numbers 1",
+                "Trusted Phone Numbers 2", "Emails", "Phones", "Official Address", "Mailing Address",
+                "Shipping Address", "Payment Type", "Apple Survey", "Family Sharing", "Recovery Contacts",
+                "Advanced Data Protection", "Advanced Data Protection - Device IP Address"]
+    person = ["1000000001", "s***@example.com", "2010-01-02 03:04:05.678", "Synthetic", "N/A", "Person", "Synth",
+              "en-NZ"]
+    return csv_text([
+        headings,
+        [*person, "2024-02-03 04:05:06.789", "N/A", "N/A", "N/A", "s***@example.com", "*****0100",
+         "1 Example Street Exampletown", "N/A", "N/A", "N/A", "true", "N/A", "0", "N/A", "N/A"],
+        [*person, "2025-03-04 05:06:07.891", "2025-03-04 05:06:00.000", "*****0100", "*****0101",
+         "s***@example.com", "*****0100", "2 Example Street Exampletown", "PO Box 1 Exampletown",
+         "3 Example Street Exampletown", "Example Card(0001)", "true", "Yes", "1", "true", "192.0.2.10"],
     ])
 
 
@@ -599,6 +619,7 @@ def build():
         (f"{FOLDER}/{MEDIA}/{INNER}.zip", media_files()),
         (f"{FOLDER}/{MEDIA}/Store Redownload and Update History.csv", store_updates_guide_order()),
         (f"{FOLDER}/{ACCOUNT}.zip", zip_bytes([
+            (f"{ACCOUNT}/Apple Account Information.csv", account_information()),
             (f"{ACCOUNT}/Apple ID SignOn Information.csv", sign_ins_old_name()),
             (f"{ACCOUNT}/Apple Account Sign-In Information.csv", sign_ins_guide_name()),
             (f"{ACCOUNT}/Apple ID Device Information.csv", account_devices()),

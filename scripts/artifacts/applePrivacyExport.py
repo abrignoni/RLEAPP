@@ -9,7 +9,7 @@ iCloud Drive zips are the exception: they hold the files themselves and can be v
 one is read only when unpacked or when it is the input itself.
 
 Field meanings come from Apple's File Guides (https://privacy.apple.com/file-guides):
-Apple Account Sign-In Information (September 2026), Apple Account Device Information
+Apple Account Information (November 2026), Apple Account Sign-In Information (September 2026), Apple Account Device Information
 (November 2026), Passkeys Information (September 2023), Apps Using Sign In With Apple
 (October 2024), Devices (September 2025), Activation Lock (September 2025), Store
 Transaction Purchase and Free Apps Download History (April 2026), Store Redownload and
@@ -23,6 +23,22 @@ iCalendar, vCard and voice memo files read here.
 """
 
 __artifacts_v2__ = {
+    "applePrivacyAccountInformation": {
+        "name": "Apple Privacy Export - Account Information",
+        "description": "Name, email addresses, phone numbers, addresses, payment type and account dates recorded for an Apple Account, from an Apple Data and Privacy export.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-23",
+        "last_update_date": "2026-12-23",
+        "requirements": "none",
+        "category": "Apple (iCloud, AirDrop)",
+        "notes": "Reads Apple Account Information.csv, from the Apple Account and device information zip as downloaded or from the unpacked folder. The file can have several rows for one account. Rows can have different Last Update Dates or share one, and their other values can be the same or different. Apple's guide does not say why, so do not read them as a complete history of changes. The guide defines Last Update Date as the date the account was last updated. It does not say what the date means when there are several rows. Last Password Change can be later than Last Update Date on the same row, so do not take Last Update Date as the time the row's values were set. Last Password Change is when the password was last changed, per the guide. The guide gives the times as GMT and they are read as UTC. A time the file gives as N/A is shown blank. A time that cannot be read is also blank, and its text is in Other Fields. The guide says the file holds user-provided identification information. A name or address here is not established as verified. The guide describes Emails as user-added email addresses for iMessage and FaceTime. It describes the trusted phone numbers as obfuscated. Text values are reported as the file gives them, masked or not, apart from spaces at the ends. In most text columns N/A is the file's own text. Trusted Phone Numbers joins the file's Trusted Phone Numbers 1 and Trusted Phone Numbers 2, and is blank when both are N/A or empty. Other Fields lists the remaining columns that have a value, except the settings and consent columns named below. It is not shown when no row has any. It is where aliases, billing, shipping and residence details, Family Sharing, Advanced Data Protection and recovery details appear when they hold a value. It leaves out blank, N/A, NA and 0. Marketing, notification, survey, personalization, CAPTCHA and analytics sharing settings, consent and disclosure records, and Third Party Email Permission are not reported.",
+        "paths": (
+            '*/Apple Account Information*.csv',
+            '*/Apple*[Dd]evice [Ii]nformation*.zip',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "user",
+    },
     "applePrivacySignIns": {
         "name": "Apple Privacy Export - Account Sign-Ins",
         "description": "Sign-in records for an Apple Account, with the Apple app or service, IP address and device identifier, from an Apple Data and Privacy export.",
@@ -495,6 +511,7 @@ from scripts.ilapfuncs import (artifact_processor, check_in_embedded_media, chec
 _READ_ERRORS = (OSError, zipfile.BadZipFile, zlib.error, RuntimeError, NotImplementedError,
                 EOFError, ValueError)
 
+_ACCOUNT_INFORMATION = re.compile(r'(^|/)Apple Account Information[^/]*\.csv$', re.I)
 _SIGN_INS = re.compile(r'(^|/)Apple [^/]*Sign-?(On|In) Information[^/]*\.csv$', re.I)
 _ACCOUNT_DEVICES = re.compile(r'(^|/)Apple (ID|Account) Device Information[^/]*\.csv$', re.I)
 _PASSKEYS = re.compile(r'(^|/)Passkeys Information[^/]*\.csv$', re.I)
@@ -536,6 +553,21 @@ _MEDIA_LIMIT = 512 * 1024 * 1024
 # Content types seen in the export, used only to tell whether two headings are exchanged.
 _CONTENT_TYPES = {'iOS and tvOS Apps', 'Mac Apps', 'Movie Purchases', 'Movie Rentals',
                   'In-App Purchases'}
+
+# Settings and consent records of the account information file that are not reported.
+_ACCOUNT_SETTINGS = (
+    'App Store Announcements and Offers', 'Apps, Music, Movies, and More', 'Apple News Updates',
+    'Apple Newsletters Preference Opted-In', 'Apple Newsletters Preference Opted-Out',
+    'Beats Email Subscription', 'Teacher Engagement Program', 'Apple Survey',
+    'Share iCloud Analytics', 'Third Party Email Permission', 'Marketing Communication',
+    'Apple Store App Communications', 'Apple Store App Communications Date',
+    'AppleCare+ Communications', 'Automatic CAPTCHA Verification',
+    'Hardware Personalization Preference', 'Services Personalization Preference',
+    'Upgrade Notifications preference', 'Advanced Data Protection Data Collection Disclosure',
+    'Privacy Consent Disclosure', 'iCloud Cross Border Consent',
+    'iCloud Cross Border Consent Date', 'Apple Cross Border Consent',
+    'Apple Regional Entity Consent', 'Apple Regional Entity Consent Date',
+    'Apple Data Processing Consent', 'Third Party Transfer Consent')
 
 _DEVICE_EVENTS = 'Device Events Information'
 _DEVICE_SUMMARY = 'Summary of Device Events Information'
@@ -760,6 +792,45 @@ def _build(records, columns, dropped=(), nothing=frozenset(_NO_VALUE), show_rest
         headers.append('Other Fields')
         return tuple(headers), [(*row, other) for row, other in rows]
     return tuple(headers), [tuple(row) for row, _ in rows]
+
+
+def _join_trusted_phones(records, _name):
+    """Put the two trusted phone number columns together as one."""
+    columns = ('Trusted Phone Numbers 1', 'Trusted Phone Numbers 2')
+    joined = []
+    for record in records:
+        if any(name in record for name in columns):
+            found = [record[name] for name in columns
+                     if record.get(name, '').lower() not in _NO_VALUE]
+            record = {name: value for name, value in record.items() if name not in columns}
+            record['Trusted Phone Numbers'] = '\n'.join(found)
+        joined.append(record)
+    return joined
+
+
+@artifact_processor
+def applePrivacyAccountInformation(context):
+    sources = []
+    records = _records(context.get_files_found(), _ACCOUNT_INFORMATION, sources,
+                       _join_trusted_phones)
+    headers, data_list = _build(records, (
+        ('Last Update Date', ('Last Update Date',), True),
+        ('Last Password Change', ('Last Password Change Date',), True),
+        ('Account Created', ('Create Date',), True),
+        ('Apple Account', ('Apple Account',), False),
+        ('First Name', ('First Name',), False),
+        ('Last Name', ('Last Name',), False),
+        ('Nickname', ('Nickname',), False),
+        ('Emails', ('Emails',), False),
+        ('Phones', ('Phones',), False),
+        ('Trusted Phone Numbers', ('Trusted Phone Numbers',), False),
+        ('Official Address', ('Official Address',), False),
+        ('Mailing Address', ('Mailing Address',), False),
+        ('Payment Type', ('Payment Type',), False),
+        ('Language', ('Language',), False),
+        ('Apple Account Number', ('Apple Account Number',), False),
+    ), dropped=_ACCOUNT_SETTINGS)
+    return headers, data_list, '\n'.join(sources)
 
 
 @artifact_processor
