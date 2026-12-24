@@ -8,7 +8,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Google",
         "notes": "Latitude and Longitude are centerLatE7 and centerLngE7 of the visit divided by 1e7. "
-                 "Chosen Place Latitude and Chosen Place Longitude are location.latitudeE7 and "
+                 "Place Latitude and Place Longitude are location.latitudeE7 and "
                  "location.longitudeE7 divided by 1e7 and are blank when the entry holds no such key. "
                  "Calibrated Probability (as stored) is the "
                  "calibratedProbability field as stored. Timestamps that are ISO 8601 strings with a Z or "
@@ -101,7 +101,7 @@ def semanticLocationsMonthPlaces(context):
                 pv.get('placeVisitImportance', '')))
 
     data_headers = (('Timestamp', 'datetime'), ('End Timestamp', 'datetime'), 'Record',
-                    'Latitude', 'Longitude', 'Chosen Place Latitude', 'Chosen Place Longitude',
+                    'Latitude', 'Longitude', 'Place Latitude', 'Place Longitude',
                     'Place ID', 'Name', 'Address', 'Device Tag', 'Location Confidence',
                     'Calibrated Probability (as stored)', 'Visit Confidence', 'Visit Location Confidence',
                     'Place Visit Type', 'Place Visit Importance')
