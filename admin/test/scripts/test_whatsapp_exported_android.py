@@ -69,6 +69,7 @@ class TestAndroidExportedChats(unittest.TestCase):
         rows = self.parse({'readme.txt': 'Notes about the case\n3/10/2026, 09:15 - Ana: quoted\n',
                            'app.txt': '2020-01-02 10:00:01 - INFO started\n',
                            'log.txt': '[2020-01-02 10:00:01] ERROR: failed\n',
+                           'service.txt': '2026-11-03, 09:05:00 INFO - service started\n',
                            'chat.txt': '3/10/2026, 09:15 - Ana: Hello\n'},
                           unreadable=('gone.txt',))
         self.assertEqual([row[6] for row in rows], ['chat.txt'])

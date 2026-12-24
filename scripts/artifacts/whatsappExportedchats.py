@@ -52,9 +52,9 @@ from scripts.return_media import ReturnMedia
 LRM = '\u200e'
 IOS_START = re.compile(r'^\[(\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},?\s+'
                        r'\d{1,2}:\d{2}(?::\d{2})?[^\]]*)\]\s?(.*)$')
-# After the time, an AM/PM word such as '\u202fPM' or '\u202fa.\u202fm.' can come before ' - '.
+# After the time, an AM/PM mark such as '\u202fPM', '\u202fa.\u202fm.' or ' a.m.' can come before ' - '.
 ANDROID_START = re.compile(r'^(\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},?\s+'
-                           r'\d{1,2}:\d{2}(?::\d{2})?[^\d\[\]-]{0,12}?)\s-\s(.*)$')
+                           r'\d{1,2}:\d{2}(?::\d{2})?(?:\s[^\W\d_]{1,2}(?:\.\s?[^\W\d_]{1,2})?\.?)?)\s-\s(.*)$')
 # A comma follows the date on the first line of every tested export; log lines lack it.
 FIRST_LINE = re.compile(r'^\[?\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},')
 IOS_TAG = re.compile(r'\u200e<[^<>:\d\s]+: ([^<>]+)>|<attached: ([^<>]+)>')
