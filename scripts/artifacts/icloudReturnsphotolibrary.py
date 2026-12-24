@@ -4,15 +4,19 @@ __artifacts_v2__ = {
         "description": "Photo library (Metadata.txt) from an iCloud law enforcement return, with media, and with EXIF and GPS for HEIC files.",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-09-16",
-        "last_update_date": "2026-12-21",
+        "last_update_date": "2026-12-24",
         "requirements": "Pillow, heicreader",
         "category": "Apple (iCloud, AirDrop)",
-        "notes": "Timestamp is the record's originalCreationDate. Latitude, Longitude and Exif "
+        "notes": "Timestamp is the record's originalCreationDate. GPS Positioning Error is EXIF GPS tag 31, "
+                 "which Exiv2 describes as the horizontal positioning error in meters "
+                 "(https://github.com/Exiv2/exiv2/blob/bb47d8c1adac89806402a87312189f1d43243b85/src/tags_int.cpp#L2424-L2426). "
+                 "Reading that tag was checked on HEIC photos from iphone11_ios17 (iOS 17.3), not on an iCloud return. "
+                 "Latitude, Longitude, GPS Positioning Error and Exif "
                  "are filled only for HEIC files found in the return; blank on other file types "
                  "does not mean the file has none. A record whose file name does not decode as "
                  "ASCII, or ends in txt, is not reported. Library Folder is the path, in the "
                  "input, of the folder that holds the cloudphotolibrary folder the record came from. Media, "
-                 "Latitude, Longitude and Exif come from the file with the record's file name "
+                 "Latitude, Longitude, GPS Positioning Error and Exif come from the file with the record's file name "
                  "beside the record's Metadata.txt, or else from the only file of that name below "
                  "the folder that holds that Metadata.txt. When the input holds one Metadata.txt, the only file of that name "
                  "anywhere in the matched files is used too. They are blank when no file or "
@@ -27,6 +31,7 @@ __artifacts_v2__ = {
 
 import base64
 import json
+import math
 import os
 
 import heicreader
@@ -70,7 +75,7 @@ def _gps_decimal(info):
 
 
 def _exif_summary(image_path):
-    """Return (lat, lon, exif_html) for an image, or ('', '', '') on failure."""
+    """Return (lat, lon, positioning error, exif_html) for an image, or four empty values on failure."""
     try:
         if str(image_path).upper().endswith(('.HEIC', '.HEIF')):
             # The Exif TIFF block from the file, read with heicreader.
@@ -81,10 +86,17 @@ def _exif_summary(image_path):
         else:
             exif = Image.open(image_path).getexif()
     except Exception:  # pylint: disable=broad-except
-        return '', '', ''
-    lat, lon = _gps_decimal(_geotagging(exif.get_ifd(0x8825)))
+        return '', '', '', ''
+    gps_ifd = exif.get_ifd(0x8825)
+    lat, lon = _gps_decimal(_geotagging(gps_ifd))
+    try:
+        error = float(gps_ifd[31])
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        error = ''
+    if error != '' and not math.isfinite(error):
+        error = ''  # Pillow reads 0/0 as nan
     summary = ''.join(f'{esc(_EXIF_TAGS.get(tag, tag))}: {esc(value)}<br>' for tag, value in exif.items())
-    return lat, lon, summary
+    return lat, lon, error, summary
 
 
 def _library_folder(relative_path):
@@ -129,17 +141,17 @@ def icloudReturnsphotolibrary(context):
             is_deleted = fields.get('isDeleted')
             is_expunged = fields.get('isExpunged')
 
-            latitude = longitude = exifdata = ''
+            latitude = longitude = gps_error = exifdata = ''
             media_path = media.find(filename, file_found)
             # check_in_media attaches a HEIC as a JPEG or PNG copy the report can show, or as
             # itself when it cannot be decoded.
             media_ref = check_in_media(media_path, filename) if media_path else None
             if filename.upper().endswith('HEIC') and media_path:
-                latitude, longitude, exifdata = _exif_summary(media_path)
+                latitude, longitude, gps_error, exifdata = _exif_summary(media_path)
 
-            data_list.append((timestamp, media_ref, filename, library, latitude, longitude, exifdata,
+            data_list.append((timestamp, media_ref, filename, library, latitude, longitude, gps_error, exifdata,
                               filename_enc, is_deleted, is_expunged))
 
     data_headers = (('Timestamp', 'datetime'), ('Media', 'media'), 'Filename', 'Library Folder',
-                    'Latitude', 'Longitude', 'Exif', 'Filename base64', 'Is Deleted', 'Is Expunged')
+                    'Latitude', 'Longitude', ('GPS Positioning Error (m)', 'number'), 'Exif', 'Filename base64', 'Is Deleted', 'Is Expunged')
     return data_headers, data_list, '\n'.join(sources)
