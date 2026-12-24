@@ -5,10 +5,13 @@ __artifacts_v2__ = {
                        "legal return (hicht.json).",
         "author": "Heather Charpentier (@charpy4n6)",
         "creation_date": "2024-09-03",
-        "last_update_date": "2026-07-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Omega Chat",
-        "notes": "",
+        "notes": "Latitude, Longitude and Age are shown as stored when the record holds a number. Text made only of digits "
+                 "that is a valid position in the file's own array is replaced by the value at that "
+                 "position. Any other text is shown as stored, and a missing field is shown as Unknown. "
+                 "No return was available to test this, only constructed data.",
         "paths": ('*/hicht.json',),
         "output_types": "standard",
         "artifact_icon": "user",
@@ -34,10 +37,13 @@ __artifacts_v2__ = {
                        "return (hicht.json).",
         "author": "Heather Charpentier (@charpy4n6)",
         "creation_date": "2024-09-03",
-        "last_update_date": "2026-07-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Omega Chat",
-        "notes": "",
+        "notes": "Latitude, Longitude and Age are shown as stored when the record holds a number. Text made only of digits "
+                 "that is a valid position in the file's own array is replaced by the value at that "
+                 "position. Any other text is shown as stored, and a missing field is shown as Unknown. "
+                 "No return was available to test this, only constructed data.",
         "paths": ('*/hicht.json',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
@@ -50,8 +56,8 @@ import os
 from scripts.ilapfuncs import artifact_processor, convert_unix_ts_to_utc
 
 # The return is a single flattened JSON array: most values in a record are
-# integer indexes that point back into the top-level array, where the actual
-# value is stored.
+# text holding an index into the top-level array, where the actual value is
+# stored.
 
 
 def _hicht_files(context):
@@ -72,6 +78,19 @@ def _hicht_files(context):
 def _load_json(file_path):
     with open(file_path, encoding='utf-8') as f:
         return json.loads(f.read())
+
+
+def _value(data, record, key):
+    """A field as it is, or the text it points to.
+
+    The array is read using the layout of the flatted library, which writes a text value as a string
+    holding its index and leaves a number in place:
+    https://github.com/WebReflection/flatted/blob/3b6895494d58275d677771c265f257ce1d29b20a/README.md#L94-L113
+    """
+    value = record.get(key, 'Unknown')
+    if isinstance(value, str) and value.isdecimal() and int(value) < len(data):
+        return data[int(value)]
+    return value
 
 
 @artifact_processor
@@ -97,13 +116,13 @@ def omegaChatAccount(context):
             actno = data[int(userdata['mbx_uid'])]
             fname = data[int(userdata['first_name'])]
             bdate = data[int(userdata['birthday'])]
-            lat = userdata.get('lat', 'Unknown')
-            lon = userdata.get('lon', 'Unknown')
+            lat = _value(data, userdata, 'lat')
+            lon = _value(data, userdata, 'lon')
             cit = data[int(userdata['city'])]
             reg = data[int(userdata['region'])]
             nat = data[int(userdata['nation'])]
             gen = data[int(userdata['gender'])]
-            age = userdata.get('age', 'Unknown')
+            age = _value(data, userdata, 'age')
 
             data_list.append((actcreatedat, actno, fname, bdate, lat, lon,
                               cit, reg, nat, gen, age))
@@ -167,13 +186,13 @@ def omegaChatUsers(context):
             actno = data[int(userdata['mbx_uid'])]
             fname = data[int(userdata['first_name'])]
             bdate = data[int(userdata['birthday'])]
-            lat = data[int(userdata['lat'])]
-            lon = data[int(userdata['lon'])]
+            lat = _value(data, userdata, 'lat')
+            lon = _value(data, userdata, 'lon')
             cit = data[int(userdata['city'])]
             reg = data[int(userdata['region'])]
             nat = data[int(userdata['nation'])]
             gen = data[int(userdata['gender'])]
-            age = userdata.get('age', 'Unknown')
+            age = _value(data, userdata, 'age')
 
             data_list.append((actno, fname, bdate, lat, lon, cit, reg, nat,
                               gen, age))
