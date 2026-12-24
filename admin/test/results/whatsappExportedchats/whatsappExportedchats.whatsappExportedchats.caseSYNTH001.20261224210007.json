@@ -1,0 +1,638 @@
+{
+  "metadata": {
+    "module_name": "whatsappExportedchats",
+    "artifact_name": "Whatsapp Exported Chat",
+    "function_name": "whatsappExportedchats",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 7,
+    "number_of_rows": 67,
+    "total_data_size_bytes": 8848,
+    "media_checkins": 18,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/whatsappExportedchats/testdata.whatsappExportedchats.whatsappExportedchats.caseSYNTH001.zip",
+    "start_time": "2026-12-24T21:00:07.626757+00:00",
+    "end_time": "2026-12-24T21:00:07.738134+00:00",
+    "run_time_seconds": 0.008249759674072266,
+    "last_commit": {
+      "hash": "8dda7bc5e808d964b017a0581127a0cce5d474f9",
+      "author_name": "Maxitelmo",
+      "author_email": "50964800+Maxitelmo@users.noreply.github.com",
+      "date": "2026-12-24T15:54:16-03:00",
+      "message": "WhatsApp exported chat: read Android exports and link attachments by shape"
+    }
+  },
+  "headers": [
+    "Timestamp",
+    "Count",
+    "Username",
+    "Message",
+    "Media",
+    "Chat Folder",
+    "Chat File"
+  ],
+  "data": [
+    [
+      "03/11/2026, 09:05",
+      1,
+      "",
+      "Los mensajes y las llamadas est\u00e1n cifrados de extremo a extremo. Solo las personas en este chat pueden leerlos, escucharlos o compartirlos. Obt\u00e9n m\u00e1s informaci\u00f3n.",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "03/11/2026, 09:05",
+      2,
+      "",
+      "Ana Prueba cre\u00f3 el grupo \"Grupo Prueba\".",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "03/11/2026, 09:06",
+      3,
+      "",
+      "Ana Prueba a\u00f1adi\u00f3 a Beto Ejemplo.",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "03/11/2026, 09:07",
+      4,
+      "Ana Prueba",
+      "Hola a todos",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "03/11/2026, 09:08",
+      5,
+      "Beto Ejemplo",
+      "Buen d\u00eda.\nSegunda l\u00ednea del mismo mensaje\n\nCuarta l\u00ednea, despu\u00e9s de una vac\u00eda",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "3/11/2026, 21:40",
+      9,
+      "Beto Ejemplo",
+      "IMG-20261103-WA0001.jpg (archivo adjunto)\nFoto de la entrada",
+      "mock_hash_for_IMG-20261103-WA0001.jpg",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "3/11/2026, 21:41",
+      11,
+      "Ana Prueba",
+      "PTT-20261103-WA0002.opus (archivo adjunto)",
+      "mock_hash_for_PTT-20261103-WA0002.opus",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "3/11/2026, 21:42",
+      12,
+      "Beto Ejemplo",
+      "STK-20261103-WA0003.webp (archivo adjunto)",
+      "mock_hash_for_STK-20261103-WA0003.webp",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "3/11/2026, 21:43",
+      13,
+      "Ana Prueba",
+      "VID-20261103-WA0004.mp4 (archivo adjunto)",
+      "mock_hash_for_VID-20261103-WA0004.mp4",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "3/11/2026, 21:44",
+      14,
+      "Beto Ejemplo",
+      "Presupuesto 2026.pdf (archivo adjunto)",
+      "mock_hash_for_Presupuesto 2026.pdf",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "3/11/2026, 21:45",
+      15,
+      "Ana Prueba",
+      "Carla Inventada.vcf (archivo adjunto)",
+      "mock_hash_for_Carla Inventada.vcf",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "3/11/2026, 21:46",
+      16,
+      "Beto Ejemplo",
+      "notas.txt (archivo adjunto)",
+      "mock_hash_for_notas.txt",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "3/11/2026, 21:47",
+      17,
+      "Ana Prueba",
+      "IMG-20261103-WA0005.jpg (archivo adjunto)",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "12/11/2026, 10:00",
+      18,
+      "Beto Ejemplo",
+      "Nos vemos el martes <Se edit\u00f3 este mensaje.>",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "12/11/2026, 10:01",
+      19,
+      "",
+      "Beto Ejemplo fij\u00f3 un mensaje.",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "12/11/2026, 10:02",
+      20,
+      "",
+      "+00 0 000 000-0000 se uni\u00f3 con el enlace del grupo.",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "12/11/2026, 10:03",
+      21,
+      "~\u202fDani Ficticio",
+      "Gracias por sumarme (llegu\u00e9 tarde)",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "12/11/2026, 10:04",
+      22,
+      "Ana Prueba",
+      "Eliminaste este mensaje.",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "12/11/2026, 10:05",
+      23,
+      "Beto Ejemplo",
+      "Se elimin\u00f3 este mensaje.",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "12/11/2026, 10:06",
+      24,
+      "Ana Prueba",
+      "",
+      "",
+      "android_es_24h_media",
+      "Chat de WhatsApp con Grupo Prueba.txt"
+    ],
+    [
+      "14/11/2026, 3:20\u202fa.\u202fm.",
+      1,
+      "",
+      "Los mensajes y las llamadas est\u00e1n cifrados de extremo a extremo. Solo las personas en este chat pueden leerlos, escucharlos o compartirlos. Obt\u00e9n m\u00e1s informaci\u00f3n.",
+      "",
+      "android_es_12h_media",
+      "Chat de WhatsApp con Ana Prueba.txt"
+    ],
+    [
+      "14/11/2026, 3:21\u202fa.\u202fm.",
+      2,
+      "Ana Prueba",
+      "Hola, \u00bfllegaste?",
+      "",
+      "android_es_12h_media",
+      "Chat de WhatsApp con Ana Prueba.txt"
+    ],
+    [
+      "14/11/2026, 12:05\u202fp.\u202fm.",
+      3,
+      "Beto Ejemplo",
+      "S\u00ed, reci\u00e9n.\nTe mando la foto",
+      "",
+      "android_es_12h_media",
+      "Chat de WhatsApp con Ana Prueba.txt"
+    ],
+    [
+      "14/11/2026, 12:06\u202fp.\u202fm.",
+      5,
+      "Beto Ejemplo",
+      "IMG-20261114-WA0001.jpg (archivo adjunto)",
+      "mock_hash_for_IMG-20261114-WA0001.jpg",
+      "android_es_12h_media",
+      "Chat de WhatsApp con Ana Prueba.txt"
+    ],
+    [
+      "14/11/2026, 11:59\u202fp.\u202fm.",
+      6,
+      "Ana Prueba",
+      "PTT-20261114-WA0002.opus (archivo adjunto)",
+      "mock_hash_for_PTT-20261114-WA0002.opus",
+      "android_es_12h_media",
+      "Chat de WhatsApp con Ana Prueba.txt"
+    ],
+    [
+      "5/12/2026, 18:00",
+      1,
+      "",
+      "Los mensajes y las llamadas est\u00e1n cifrados de extremo a extremo. Solo las personas en este chat pueden leerlos, escucharlos o compartirlos. Obt\u00e9n m\u00e1s informaci\u00f3n.",
+      "",
+      "android_es_without_media",
+      "Chat de WhatsApp con Beto Ejemplo.txt"
+    ],
+    [
+      "5/12/2026, 18:01",
+      2,
+      "Beto Ejemplo",
+      "<Multimedia omitido>",
+      "",
+      "android_es_without_media",
+      "Chat de WhatsApp con Beto Ejemplo.txt"
+    ],
+    [
+      "5/12/2026, 18:02",
+      3,
+      "Ana Prueba",
+      "<Se omiti\u00f3 el mensaje de voz de reproducci\u00f3n \u00fanica.>",
+      "",
+      "android_es_without_media",
+      "Chat de WhatsApp con Beto Ejemplo.txt"
+    ],
+    [
+      "5/12/2026, 18:03",
+      4,
+      "Beto Ejemplo",
+      "<Video note omitted>",
+      "",
+      "android_es_without_media",
+      "Chat de WhatsApp con Beto Ejemplo.txt"
+    ],
+    [
+      "5/12/2026, 18:04",
+      5,
+      "Ana Prueba",
+      "<Se omitieron los mensajes de visualizaci\u00f3n \u00fanica.>",
+      "",
+      "android_es_without_media",
+      "Chat de WhatsApp con Beto Ejemplo.txt"
+    ],
+    [
+      "5/12/2026, 18:05",
+      6,
+      "Beto Ejemplo",
+      "Listo",
+      "",
+      "android_es_without_media",
+      "Chat de WhatsApp con Beto Ejemplo.txt"
+    ],
+    [
+      "14/11/26, 3:20:01\u202fa.\u202fm.",
+      1,
+      "Ana Prueba",
+      "Los mensajes y las llamadas est\u00e1n cifrados de extremo a extremo. Solo las personas en este chat pueden leerlos, escucharlos o compartirlos. Obt\u00e9n m\u00e1s informaci\u00f3n.",
+      "",
+      "ios_es_media",
+      "_chat.txt"
+    ],
+    [
+      "14/11/26, 3:21:05\u202fa.\u202fm.",
+      2,
+      "Ana Prueba",
+      "Hola, \u00bfllegaste?",
+      "",
+      "ios_es_media",
+      "_chat.txt"
+    ],
+    [
+      "14/11/26, 12:22:10\u202fp.\u202fm.",
+      3,
+      "Beto Ejemplo",
+      "S\u00ed, reci\u00e9n.\nTe mando la foto",
+      "",
+      "ios_es_media",
+      "_chat.txt"
+    ],
+    [
+      "14/11/26, 12:22:40\u202fp.\u202fm.",
+      5,
+      "Beto Ejemplo",
+      "<adjunto: 00000005-PHOTO-2026-11-14-12-22-40.jpg>",
+      "mock_hash_for_00000005-PHOTO-2026-11-14-12-22-40.jpg",
+      "ios_es_media",
+      "_chat.txt"
+    ],
+    [
+      "14/11/26, 12:23:15\u202fp.\u202fm.",
+      6,
+      "Ana Prueba",
+      "<adjunto: 00000006-AUDIO-2026-11-14-12-23-15.opus>",
+      "mock_hash_for_00000006-AUDIO-2026-11-14-12-23-15.opus",
+      "ios_es_media",
+      "_chat.txt"
+    ],
+    [
+      "14/11/26, 12:24:00\u202fp.\u202fm.",
+      7,
+      "Beto Ejemplo",
+      "<adjunto: 00000007-STICKER-2026-11-14-12-24-00.webp>",
+      "mock_hash_for_00000007-STICKER-2026-11-14-12-24-00.webp",
+      "ios_es_media",
+      "_chat.txt"
+    ],
+    [
+      "14/11/26, 12:25:30\u202fp.\u202fm.",
+      8,
+      "Ana Prueba",
+      "Presupuesto 2026.pdf \u2022 3 p\u00e1ginas <adjunto: 00000008-Presupuesto 2026.pdf>",
+      "mock_hash_for_00000008-Presupuesto 2026.pdf",
+      "ios_es_media",
+      "_chat.txt"
+    ],
+    [
+      "14/11/26, 12:26:00\u202fp.\u202fm.",
+      9,
+      "Beto Ejemplo",
+      "<adjunto: 00000009-Carla Inventada.vcf>",
+      "mock_hash_for_00000009-Carla Inventada.vcf",
+      "ios_es_media",
+      "_chat.txt"
+    ],
+    [
+      "14/11/26, 12:27:00\u202fp.\u202fm.",
+      10,
+      "Ana Prueba",
+      "<adjunto: 00000010-PHOTO-2026-11-14-12-27-00.jpg>",
+      "",
+      "ios_es_media",
+      "_chat.txt"
+    ],
+    [
+      "15/11/26, 9:00:00\u202fa.\u202fm.",
+      11,
+      "Beto Ejemplo",
+      "Nos vemos el martes <Se edit\u00f3 este mensaje.>",
+      "",
+      "ios_es_media",
+      "_chat.txt"
+    ],
+    [
+      "15/11/26, 9:01:00\u202fa.\u202fm.",
+      12,
+      "Ana Prueba",
+      "Se elimin\u00f3 este mensaje.",
+      "",
+      "ios_es_media",
+      "_chat.txt"
+    ],
+    [
+      "15/11/26, 9:02:00\u202fa.\u202fm.",
+      13,
+      "Beto Ejemplo",
+      "Llamada. Sin respuesta",
+      "",
+      "ios_es_media",
+      "_chat.txt"
+    ],
+    [
+      "5/12/26, 18:00:00",
+      1,
+      "Beto Ejemplo",
+      "Los mensajes y las llamadas est\u00e1n cifrados de extremo a extremo. Solo las personas en este chat pueden leerlos, escucharlos o compartirlos. Obt\u00e9n m\u00e1s informaci\u00f3n.",
+      "",
+      "ios_es_without_media",
+      "_chat.txt"
+    ],
+    [
+      "5/12/26, 18:01:00",
+      2,
+      "Beto Ejemplo",
+      "imagen omitida",
+      "",
+      "ios_es_without_media",
+      "_chat.txt"
+    ],
+    [
+      "5/12/26, 18:02:00",
+      3,
+      "Ana Prueba",
+      "audio omitido",
+      "",
+      "ios_es_without_media",
+      "_chat.txt"
+    ],
+    [
+      "5/12/26, 18:03:00",
+      4,
+      "Beto Ejemplo",
+      "Listo",
+      "",
+      "ios_es_without_media",
+      "_chat.txt"
+    ],
+    [
+      "11/21/26, 7:09\u202fPM",
+      1,
+      "",
+      "Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. *Learn more*",
+      "",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "11/21/26, 7:10\u202fPM",
+      2,
+      "Ana Test",
+      "Hi, are you there?",
+      "",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "11/21/26, 7:11\u202fPM",
+      3,
+      "Ben Sample",
+      "https://example.com/a/b",
+      "",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "11/21/26, 7:14\u202fPM",
+      4,
+      "Ana Test",
+      "\ud83d\udc4d",
+      "",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "11/21/26, 7:15\u202fPM",
+      5,
+      "Ben Sample",
+      "PTT-20261121-WA0000.opus (file attached)",
+      "mock_hash_for_PTT-20261121-WA0000.opus",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "11/21/26, 7:17\u202fPM",
+      6,
+      "Ana Test",
+      "IMG-20261121-WA0001.jpg (file attached)\nAt the door",
+      "mock_hash_for_IMG-20261121-WA0001.jpg",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "11/21/26, 7:20\u202fPM",
+      8,
+      "Ben Sample",
+      "You deleted this message",
+      "",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "11/21/26, 7:23\u202fPM",
+      9,
+      "Ana Test",
+      "VID-20261121-WA0002.mp4 (file attached)\nShort clip",
+      "mock_hash_for_VID-20261121-WA0002.mp4",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "11/21/26, 7:24\u202fPM",
+      11,
+      "Ben Sample",
+      "This message was deleted",
+      "",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "11/21/26, 7:25\u202fPM",
+      12,
+      "Ana Test",
+      "First line\nsecond line",
+      "",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "11/21/26, 7:28\u202fPM",
+      14,
+      "Ben Sample",
+      "",
+      "",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "12/7/26, 12:01\u202fPM",
+      15,
+      "Ana Test",
+      "IMG-20261207-WA0003.jpg (file attached)",
+      "",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "12/7/26, 12:02\u202fPM",
+      16,
+      "Ben Sample",
+      "VID-20261121-WA0002.mp4 (file attached)",
+      "mock_hash_for_VID-20261121-WA0002.mp4",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "12/13/26, 12:56\u202fAM",
+      17,
+      "",
+      "You scheduled a message",
+      "",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "12/13/26, 1:05\u202fAM",
+      18,
+      "Ana Test",
+      "See you",
+      "",
+      "android_en_media",
+      "WhatsApp Chat with Ana Test.txt"
+    ],
+    [
+      "11/21/26, 7:09\u202fPM",
+      1,
+      "",
+      "Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. *Learn more*",
+      "",
+      "android_en_without_media",
+      "WhatsApp Chat with Ben Sample.txt"
+    ],
+    [
+      "11/21/26, 7:15\u202fPM",
+      2,
+      "Ben Sample",
+      "<Media omitted>",
+      "",
+      "android_en_without_media",
+      "WhatsApp Chat with Ben Sample.txt"
+    ],
+    [
+      "11/21/26, 7:16\u202fPM",
+      3,
+      "Ana Test",
+      "<Media omitted>",
+      "",
+      "android_en_without_media",
+      "WhatsApp Chat with Ben Sample.txt"
+    ],
+    [
+      "11/21/26, 7:20\u202fPM",
+      4,
+      "Ben Sample",
+      "You deleted this message",
+      "",
+      "android_en_without_media",
+      "WhatsApp Chat with Ben Sample.txt"
+    ],
+    [
+      "11/21/26, 7:21\u202fPM",
+      5,
+      "Ana Test",
+      "Done",
+      "",
+      "android_en_without_media",
+      "WhatsApp Chat with Ben Sample.txt"
+    ]
+  ]
+}
