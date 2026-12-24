@@ -75,6 +75,13 @@ class TestAndroidExportedChats(unittest.TestCase):
                           unreadable=('gone.txt',))
         self.assertEqual([row[6] for row in rows], ['chat.txt'])
 
+    def test_a_date_without_a_comma_is_read_only_in_a_file_named_like_an_export(self):
+        text = '28/03/2018 13:27 - Ana: One\n28/03/2018 13:28 - Ben: Two\n'
+        rows = self.parse({'Conversa do WhatsApp com Ana.txt': text, 'service.txt': text})
+        self.assertEqual([(row[0], *row[2:4], row[6]) for row in rows],
+                         [('28/03/2018 13:27', 'Ana', 'One', 'Conversa do WhatsApp com Ana.txt'),
+                          ('28/03/2018 13:28', 'Ben', 'Two', 'Conversa do WhatsApp com Ana.txt')])
+
     def test_an_android_chat_whose_name_ends_in_chat_txt_is_read_in_the_android_layout(self):
         rows = self.parse({'WhatsApp Chat with Team_chat.txt': '3/10/2026, 09:15 - Ana: One\n'
                                                                '3/10/2026, 09:16 - Ben: Two\n'})

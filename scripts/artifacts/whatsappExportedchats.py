@@ -1,42 +1,52 @@
 __artifacts_v2__ = {
     "whatsappExportedchats": {
         "name": "Whatsapp Exported Chat",
-        "description": "Messages from a WhatsApp exported chat text file, in the iOS or the Android "
-                       "layout, with continuation lines kept in the preceding message and attached "
-                       "media when a file of the name it gives is found.",
+        "description": "Messages from a WhatsApp exported chat text file, in the iOS or the "
+                       "Android layout, with lines that do not start like a message kept in the "
+                       "preceding message, and attached media when one file fits the name the "
+                       "message gives.",
         "author": "@AlexisBrignoni, Codex, @Maxitelmo, Claude",
         "creation_date": "2022-03-12",
         "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "A file named _chat.txt is read in the iOS layout, '[date, time] Name: text'. Any other "
-                 ".txt file is read as a chat when its first non-empty line starts with a numeric date "
-                 "followed by a comma and a time, with at most an AM/PM mark after it, either in "
+        "notes": "A file named _chat.txt is read in the iOS layout, '[date, time] Name: text'. Any "
+                 "other .txt file whose name does not start with a dot is read as a chat when its "
+                 "first non-empty line starts with a numeric date, a comma and a time, either in "
                  "brackets (the iOS layout) or followed by ' - ' (the Android layout, 'date, time - "
-                 "Name: text'); that comma was on the first line of every tested export. Any other file "
-                 "whose name ends in _chat.txt and whose first line is not in the Android layout is read "
-                 "in the iOS layout, as before. A text file that is not a chat but starts the same way "
-                 "is read as one. A file named like a WhatsApp export that is not read, and a chat file "
-                 "that cannot be read, are logged. The layout of the first line identifies message "
-                 "starts in the rest of that file. Timestamp is kept as printed text; its date order and "
-                 "time zone are not established. Count is the starting line number. Text before the "
-                 "first recognised message is retained with a blank timestamp and username. Brackets "
-                 "inside message text are kept. Username is the text before the first ': '. An Android "
-                 "line whose text starts with U+200E has a blank Username: in tested exports that mark "
-                 "started most lines without a sender and no line with one. An Android line without the "
-                 "mark whose text holds ': ', such as a group name with a colon, is still split there. "
-                 "Chat File is the name of the text file; in tested Android exports the default name "
-                 "names the chat. Chat Folder is the path, in the input, of the folder that holds the "
-                 "text file. Media is the file named on the message's first line: on iOS by '<attached: "
-                 "NAME>' or by U+200E followed by '<word: NAME>', and on Android by a first line that is "
-                 "wholly 'NAME.ext (words)'. When an Android file has such a line that starts with "
-                 "U+200E, as attachment lines do in exports that mark them, only lines with the mark "
-                 "name a file; in a file with no marked line, an unmarked line of that shape, typed text "
-                 "included, names one too. It is the file of that name in that folder, or else the only "
-                 "one below it. When the input holds one chat file, the only file of that name anywhere "
-                 "in the input is used too, even outside the export. Media is blank when no file or "
-                 "several files fit. Not seen in tested exports: iOS exports in English, WhatsApp "
-                 "Business exports, and device languages other than English and Spanish.",
+                 "Name: text'). A short AM/PM mark can follow the time. A longer word there is "
+                 "accepted only in a file already chosen as iOS. The comma is not needed in the "
+                 "Android layout when the file name contains 'whatsapp'. Any other .txt file whose "
+                 "name ends in _chat.txt is read in the iOS layout. A text file that is not a chat "
+                 "but starts the same way is read as one. A .txt file with 'whatsapp' in its name "
+                 "that is not read as a chat, and a chat file that cannot be read, are logged. The "
+                 "layout chosen for a file is used for all its lines, and a line inside a message "
+                 "that has the shape of a message start, such as pasted chat text, becomes its own "
+                 "row. Timestamp is kept as printed text; its date order and time zone are not "
+                 "established. Count is the starting line number. Text before the first recognised "
+                 "message is retained with a blank timestamp and username. Brackets inside message "
+                 "text are kept, and U+200E is removed from Message. Username is the text between "
+                 "the message start and the first ': ', and is blank when there is no ': '. It is "
+                 "also blank on an Android line with U+200E right after ' - '. Any other line is "
+                 "split at the first ': ' even when it has no sender, so an event naming a group "
+                 "with a colon puts part of the sentence in Username. On iOS a WhatsApp notice, such "
+                 "as the encryption notice, can also have a name in Username. Chat File is the name "
+                 "of the text file. Chat Folder is the path, in the input, of the folder that holds "
+                 "it, and is blank when the file is at the top of the input. Media is the file named "
+                 "on the message's first line. On iOS it is named by the first '<attached: NAME>', "
+                 "typed text included, or by U+200E followed by '<word: NAME>', where word has no "
+                 "space or digit. On Android it is named by text that is wholly 'NAME.ext (words)', "
+                 "where words has no digit or parenthesis. When a message with a sender has such "
+                 "text starting with U+200E, text without that mark names a file only when its words "
+                 "are the same as on a marked one. Otherwise any text of that shape, typed text "
+                 "included, names one. The file is the one of that name in the chat's folder, or "
+                 "else the only one below it. When only one file is read as a chat, the only file of "
+                 "that name among the matched files is used too, even outside the export. Media is "
+                 "blank when no file or several files fit. The layouts were checked against private "
+                 "exports: Android in Spanish and English, and iOS in Spanish. The Android layout "
+                 "without the comma comes from a published parser and was not seen in an export. iOS "
+                 "exports in English, WhatsApp Business exports and other device languages were not "
+                 "among them, and the '<attached: NAME>' tag was not seen in them.",
         "paths": ('*/*.*',),
         "output_types": "standard",
         "artifact_icon": "message-circle",
@@ -56,12 +66,12 @@ IOS_START = re.compile(r'^\[(\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},?\s+'
 AM_PM = r'(?:\s[^\W\d_]{1,2}(?:\.\s?[^\W\d_]{1,2})?\.?)?'
 ANDROID_START = re.compile(r'^(\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},?\s+'
                            r'\d{1,2}:\d{2}(?::\d{2})?' + AM_PM + r')\s-\s(.*)$')
-# A comma follows the date on the first line of every tested export; log lines lack it.
+# The comma after the date tells a chat from most log files.
 FIRST_LINE = re.compile(r'^\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},')
 IOS_FIRST_LINE = re.compile(r'^\[\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},\s+\d{1,2}:\d{2}(?::\d{2})?'
                             + AM_PM + r'\]')
 IOS_TAG = re.compile(r'\u200e<[^<>:\d\s]+: ([^<>]+)>|<attached: ([^<>]+)>')
-ANDROID_ATTACHED = re.compile(r'^(.+\.[^\W_]{1,8}) \([^\d()]+\)$')
+ANDROID_ATTACHED = re.compile(r'^(.+\.[^\W_]{1,8}) \(([^\d()]+)\)$')
 
 
 def _layout(path):
@@ -83,17 +93,20 @@ def _layout(path):
     ios_line = line.replace(LRM, '')
     if IOS_FIRST_LINE.match(ios_line):
         return 'ios'
-    if FIRST_LINE.match(line) and ANDROID_START.match(line):
+    named = 'whatsapp' in name.lower()
+    # A published parser also reads Android exports with no comma after the date. Without it the
+    # file name has to say what the file is.
+    if ANDROID_START.match(line) and (named or FIRST_LINE.match(line)):
         return 'android'
     if name.endswith('_chat.txt'):
         return 'ios'
-    if 'whatsapp' in name.lower():
+    if named:
         logfunc(f'{name} was not read as a chat: its first line is in neither known layout')
     return None
 
 
 def _ios_message(raw):
-    """Split an iOS line into (timestamp, username, message, attached name, marked), or None."""
+    """Split an iOS line into (timestamp, username, message, attached name, words, marked), or None."""
     match = IOS_START.match(raw.replace(LRM, ''))
     if not match:
         return None
@@ -106,14 +119,14 @@ def _ios_message(raw):
     if separator:
         start = raw.find(': ', start) + 2
     tag = IOS_TAG.search(raw, start)
-    return fecha, name, mensaje, (tag.group(1) or tag.group(2)) if tag else '', True
+    return fecha, name, mensaje, (tag.group(1) or tag.group(2)) if tag else '', '', True
 
 
 def _android_message(raw):
-    """Split an Android line into (timestamp, username, message, attached name, marked), or None.
+    """Split an Android line into (timestamp, username, message, attached name, words, marked), or None.
 
-    marked says whether the message starts with U+200E, as attachment lines do in exports that
-    mark them.
+    words is the text in parentheses after the attached name, such as 'file attached'. marked says
+    whether the message starts with U+200E, as some attachment lines do.
     """
     match = ANDROID_START.match(raw)
     if not match:
@@ -125,7 +138,8 @@ def _android_message(raw):
     marked = mensaje.startswith(LRM)
     # Only the leading mark is dropped from the name: an exported file name can hold one too.
     attached = ANDROID_ATTACHED.match(mensaje[1:] if marked else mensaje)
-    return fecha, name, mensaje.replace(LRM, ''), attached.group(1) if attached else '', marked
+    attach, words = attached.groups() if attached else ('', '')
+    return fecha, name, mensaje.replace(LRM, ''), attach, words, marked
 
 
 @artifact_processor
@@ -149,16 +163,16 @@ def whatsappExportedchats(context):
             logfunc(f'Could not read {chat_file}: {ex.strerror}')
             continue
         parsed = [split(raw) for raw in lines]
-        # A file that marks attachment lines (they have a sender) makes unmarked ones text.
-        needs_mark = any(parts and parts[1] and parts[3] and parts[4] for parts in parsed)
+        # The words of marked attachment lines (they have a sender) tell unmarked ones from typed text.
+        marked_words = {parts[4] for parts in parsed if parts and parts[1] and parts[3] and parts[5]}
         pending = None
         for count, (raw, parts) in enumerate(zip(lines, parsed), start=1):
             if parts:
                 if pending is not None:
                     data_list.append(tuple(pending))
-                fecha, name, mensaje, attach, marked = parts
+                fecha, name, mensaje, attach, words, marked = parts
                 thumb = ''
-                if attach and (marked or not needs_mark):
+                if attach and (marked or not marked_words or words in marked_words):
                     media_path = media.find(attach, file_found)
                     thumb = check_in_media(media_path, attach) if media_path else ''
                 pending = [fecha, count, name, mensaje, thumb, chat_folder, chat_file]

@@ -130,6 +130,16 @@ class WhatsappExportedMediaTests(unittest.TestCase):
 
         self.assertEqual(found, [JPEG + b'I'])
 
+    def test_a_chat_that_marks_only_contact_cards_still_links_its_photos(self):
+        chat = ('1/2/20, 10:00 - Person: \u200eCarla.vcf (archivo adjunto)\n'
+                '1/2/20, 10:01 - Person: photo.jpg (archivo adjunto)\n'
+                '1/2/20, 10:02 - Person: report.pdf (sin enviar)\n').encode()
+        found = self._run({'export/WhatsApp Chat with Person.txt': chat,
+                           'export/Carla.vcf': b'BEGIN:VCARD\r\nEND:VCARD\r\n',
+                           'export/photo.jpg': JPEG + b'K', 'export/report.pdf': JPEG + b'L'})
+
+        self.assertEqual(found, [b'BEGIN:VCARD\r\nEND:VCARD\r\n', JPEG + b'K', None])
+
     def test_an_export_that_does_not_mark_attachments_links_unmarked_lines(self):
         chat = '1/2/20, 10:00 - Person: photo.jpg (archivo adjunto)\n'.encode()
         found = self._run({'export/WhatsApp Chat with Person.txt': chat, 'export/photo.jpg': JPEG + b'G'})
