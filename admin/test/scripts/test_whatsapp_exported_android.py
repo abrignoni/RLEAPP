@@ -78,6 +78,10 @@ class TestAndroidExportedChats(unittest.TestCase):
                                                                '3/10/2026, 09:16 - Ben: Two\n'})
         self.assertEqual([row[2:4] for row in rows], [('Ana', 'One'), ('Ben', 'Two')])
 
+    def test_a_renamed_ios_chat_txt_is_still_read_in_the_ios_layout(self):
+        rows = self.parse({'Team_chat.txt': '[10/03/26 12:00:00] Ana: Hello\n'})
+        self.assertEqual([row[:4] for row in rows], [('10/03/26 12:00:00', 1, 'Ana', 'Hello')])
+
     def test_a_file_named_chat_txt_is_read_in_the_ios_layout(self):
         rows = self.parse({'_chat.txt': '3/10/2026, 09:15 - note\n[10/03/26, 12:00:00] Ana: Hello\n'})
         self.assertEqual([row[2:4] for row in rows],

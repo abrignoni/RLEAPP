@@ -99,6 +99,12 @@ class WhatsappExportedMediaTests(unittest.TestCase):
 
         self.assertEqual(found, [None])
 
+    def test_a_tag_in_the_sender_name_shows_no_media(self):
+        chat = '[1/2/20, 10:00:00] <attached: photo.jpg>: Hello\n'.encode()
+        found = self._run({'export/_chat.txt': chat, 'export/photo.jpg': JPEG + b'H'})
+
+        self.assertEqual(found, [None])
+
     def test_an_ios_tag_in_another_language_shows_as_media(self):
         chat = '\u200e[1/2/20, 10:00:00] Person: \u200e<adjunto: photo.jpg>\n'.encode()
         found = self._run({'export/_chat.txt': chat, 'export/photo.jpg': JPEG + b'B'})
