@@ -11,32 +11,32 @@ __artifacts_v2__ = {
         "category": "Meta (Facebook, Instagram, WhatsApp)",
         "notes": "A file named _chat.txt is read in the iOS layout, '[date, time] Name: text'. Any other "
                  ".txt file is read as a chat when its first non-empty line starts with a numeric date "
-                 "followed by a comma and a time, either in brackets (the iOS layout) or followed by ' - "
-                 "' (the Android layout, 'date, time - Name: text'); that comma was on the first line of "
-                 "every tested export. Any other file whose name ends in _chat.txt and whose first line "
-                 "is not in the Android layout is read in the iOS layout, as before. A text file that is "
-                 "not a chat but starts the same way is read as one. A file named like a WhatsApp export "
-                 "that is not read, and a chat file that cannot be read, are logged. The layout of the "
-                 "first line identifies message starts in the rest of that file. Timestamp is kept as "
-                 "printed text; its date order and time zone are not established. Count is the starting "
-                 "line number. Text before the first recognised message is retained with a blank "
-                 "timestamp and username. Brackets inside message text are kept. Username is the text "
-                 "before the first ': '. An Android line whose text starts with U+200E has a blank "
-                 "Username: in tested exports that mark started most lines without a sender and no line "
-                 "with one. An Android line without the mark whose text holds ': ', such as a group name "
-                 "with a colon, is still split there. Chat File is the name of the text file; in tested "
-                 "Android exports the default name names the chat. Chat Folder is the path, in the "
-                 "input, of the folder that holds the text file. Media is the file named on the "
-                 "message's first line: on iOS by '<attached: NAME>' or by U+200E followed by '<word: "
-                 "NAME>', and on Android by a first line that is wholly 'NAME.ext (words)'. When an "
-                 "Android file has such a line that starts with U+200E, as attachment lines do in "
-                 "exports that mark them, only lines with the mark name a file; in a file with no marked "
-                 "line, an unmarked line of that shape, typed text included, names one too. It is the "
-                 "file of that name in that folder, or else the only one below it. When the input holds "
-                 "one chat file, the only file of that name anywhere in the input is used too, even "
-                 "outside the export. Media is blank when no file or several files fit. Not seen in "
-                 "tested exports: iOS exports in English, WhatsApp Business exports, and device "
-                 "languages other than English and Spanish.",
+                 "followed by a comma and a time, with at most an AM/PM mark after it, either in "
+                 "brackets (the iOS layout) or followed by ' - ' (the Android layout, 'date, time - "
+                 "Name: text'); that comma was on the first line of every tested export. Any other file "
+                 "whose name ends in _chat.txt and whose first line is not in the Android layout is read "
+                 "in the iOS layout, as before. A text file that is not a chat but starts the same way "
+                 "is read as one. A file named like a WhatsApp export that is not read, and a chat file "
+                 "that cannot be read, are logged. The layout of the first line identifies message "
+                 "starts in the rest of that file. Timestamp is kept as printed text; its date order and "
+                 "time zone are not established. Count is the starting line number. Text before the "
+                 "first recognised message is retained with a blank timestamp and username. Brackets "
+                 "inside message text are kept. Username is the text before the first ': '. An Android "
+                 "line whose text starts with U+200E has a blank Username: in tested exports that mark "
+                 "started most lines without a sender and no line with one. An Android line without the "
+                 "mark whose text holds ': ', such as a group name with a colon, is still split there. "
+                 "Chat File is the name of the text file; in tested Android exports the default name "
+                 "names the chat. Chat Folder is the path, in the input, of the folder that holds the "
+                 "text file. Media is the file named on the message's first line: on iOS by '<attached: "
+                 "NAME>' or by U+200E followed by '<word: NAME>', and on Android by a first line that is "
+                 "wholly 'NAME.ext (words)'. When an Android file has such a line that starts with "
+                 "U+200E, as attachment lines do in exports that mark them, only lines with the mark "
+                 "name a file; in a file with no marked line, an unmarked line of that shape, typed text "
+                 "included, names one too. It is the file of that name in that folder, or else the only "
+                 "one below it. When the input holds one chat file, the only file of that name anywhere "
+                 "in the input is used too, even outside the export. Media is blank when no file or "
+                 "several files fit. Not seen in tested exports: iOS exports in English, WhatsApp "
+                 "Business exports, and device languages other than English and Spanish.",
         "paths": ('*/*.*',),
         "output_types": "standard",
         "artifact_icon": "message-circle",
@@ -52,11 +52,14 @@ from scripts.return_media import ReturnMedia
 LRM = '\u200e'
 IOS_START = re.compile(r'^\[(\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},?\s+'
                        r'\d{1,2}:\d{2}(?::\d{2})?[^\]]*)\]\s?(.*)$')
-# After the time, an AM/PM mark such as '\u202fPM', '\u202fa.\u202fm.' or ' a.m.' can come before ' - '.
+# After the time, an AM/PM mark such as '\u202fPM', '\u202fa.\u202fm.' or ' a.m.' can come.
+AM_PM = r'(?:\s[^\W\d_]{1,2}(?:\.\s?[^\W\d_]{1,2})?\.?)?'
 ANDROID_START = re.compile(r'^(\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},?\s+'
-                           r'\d{1,2}:\d{2}(?::\d{2})?(?:\s[^\W\d_]{1,2}(?:\.\s?[^\W\d_]{1,2})?\.?)?)\s-\s(.*)$')
+                           r'\d{1,2}:\d{2}(?::\d{2})?' + AM_PM + r')\s-\s(.*)$')
 # A comma follows the date on the first line of every tested export; log lines lack it.
-FIRST_LINE = re.compile(r'^\[?\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},')
+FIRST_LINE = re.compile(r'^\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},')
+IOS_FIRST_LINE = re.compile(r'^\[\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},\s+\d{1,2}:\d{2}(?::\d{2})?'
+                            + AM_PM + r'\]')
 IOS_TAG = re.compile(r'\u200e<[^<>:\d\s]+: ([^<>]+)>|<attached: ([^<>]+)>')
 ANDROID_ATTACHED = re.compile(r'^(.+\.[^\W_]{1,8}) \([^\d()]+\)$')
 
@@ -78,7 +81,7 @@ def _layout(path):
         return None
     # Each check sees the line as the parser for that layout will.
     ios_line = line.replace(LRM, '')
-    if FIRST_LINE.match(ios_line) and IOS_START.match(ios_line):
+    if IOS_FIRST_LINE.match(ios_line):
         return 'ios'
     if FIRST_LINE.match(line) and ANDROID_START.match(line):
         return 'android'
@@ -120,9 +123,9 @@ def _android_message(raw):
     if message.startswith(LRM) or not separator:
         name, mensaje = '', message
     marked = mensaje.startswith(LRM)
-    mensaje = mensaje.replace(LRM, '')
-    attached = ANDROID_ATTACHED.match(mensaje)
-    return fecha, name, mensaje, attached.group(1) if attached else '', marked
+    # Only the leading mark is dropped from the name: an exported file name can hold one too.
+    attached = ANDROID_ATTACHED.match(mensaje[1:] if marked else mensaje)
+    return fecha, name, mensaje.replace(LRM, ''), attached.group(1) if attached else '', marked
 
 
 @artifact_processor

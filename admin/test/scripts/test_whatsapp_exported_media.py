@@ -123,6 +123,13 @@ class WhatsappExportedMediaTests(unittest.TestCase):
 
         self.assertEqual(found, [JPEG + b'C', JPEG + b'D', JPEG + b'E', None])
 
+    def test_a_mark_inside_an_android_file_name_is_kept_for_the_lookup(self):
+        chat = '1/2/20, 10:00 - Person: \u200ephoto\u200e 1.jpg (file attached)\n'.encode()
+        found = self._run({'export/WhatsApp Chat with Person.txt': chat,
+                           'export/photo\u200e 1.jpg': JPEG + b'I', 'export/photo 1.jpg': JPEG + b'J'})
+
+        self.assertEqual(found, [JPEG + b'I'])
+
     def test_an_export_that_does_not_mark_attachments_links_unmarked_lines(self):
         chat = '1/2/20, 10:00 - Person: photo.jpg (archivo adjunto)\n'.encode()
         found = self._run({'export/WhatsApp Chat with Person.txt': chat, 'export/photo.jpg': JPEG + b'G'})
