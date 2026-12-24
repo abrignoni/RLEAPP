@@ -1,4 +1,4 @@
-"""A WhatsApp exported chat shows the files its <attached: name> lines name.
+"""A WhatsApp exported chat shows the files its attachment lines name.
 
 All input here is made up.
 """
@@ -98,6 +98,24 @@ class WhatsappExportedMediaTests(unittest.TestCase):
         found = self._run({'export/_chat.txt': _chat('photo.jpg')})
 
         self.assertEqual(found, [None])
+
+    def test_an_ios_tag_in_another_language_shows_as_media(self):
+        chat = '\u200e[1/2/20, 10:00:00] Person: \u200e<adjunto: photo.jpg>\n'.encode()
+        found = self._run({'export/_chat.txt': chat, 'export/photo.jpg': JPEG + b'B'})
+
+        self.assertEqual(found, [JPEG + b'B'])
+
+    def test_android_attachment_lines_in_german_english_and_thai_show_as_media(self):
+        chat = ('1/2/20, 10:00 - Person: \u200ephoto.jpg (Datei angehängt)\n'
+                '1/2/20, 10:01 - Person: \u200eclip.mp4 (file attached)\n'
+                'a caption\n'
+                '1/2/20, 10:02 - Person: \u200enote.opus (ไฟล์แนบ)\n'
+                '1/2/20, 10:03 - Person: report.pdf (not sent yet)\n').encode()
+        found = self._run({'export/WhatsApp Chat with Person.txt': chat,
+                           'export/photo.jpg': JPEG + b'C', 'export/clip.mp4': JPEG + b'D',
+                           'export/note.opus': JPEG + b'E'})
+
+        self.assertEqual(found, [JPEG + b'C', JPEG + b'D', JPEG + b'E', None])
 
 if __name__ == '__main__':
     unittest.main()
