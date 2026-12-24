@@ -11,7 +11,8 @@ Covered, one folder per export:
     sender (marked with U+200E), a multi-line message with an empty line, attachments of several
     kinds, one named but missing, a .txt attachment that is not a chat, an edited and two
     deleted messages, and an empty message
-  - android_es_12h_media: Android, Spanish, 12-hour clock with U+202F, CRLF
+  - android_es_12h_media: Android, Spanish, 12-hour clock with U+202F, CRLF, attachment lines
+    without the U+200E mark the other Android exports put before them
   - android_es_without_media: Android, Spanish, exported without media
   - ios_es_media: iOS, Spanish, _chat.txt with U+200E-prefixed '<adjunto: NAME>' tags, a
     document line, a missing file and an edited message
@@ -55,15 +56,15 @@ CASES['android_es_24h_media'] = dict(
         'Segunda línea del mismo mensaje',
         '',
         'Cuarta línea, después de una vacía',
-        '3/11/2026, 21:40 - Beto Ejemplo: IMG-20261103-WA0001.jpg (archivo adjunto)',
+        f'3/11/2026, 21:40 - Beto Ejemplo: {LRM}IMG-20261103-WA0001.jpg (archivo adjunto)',
         'Foto de la entrada',
-        '3/11/2026, 21:41 - Ana Prueba: PTT-20261103-WA0002.opus (archivo adjunto)',
-        '3/11/2026, 21:42 - Beto Ejemplo: STK-20261103-WA0003.webp (archivo adjunto)',
-        '3/11/2026, 21:43 - Ana Prueba: VID-20261103-WA0004.mp4 (archivo adjunto)',
-        '3/11/2026, 21:44 - Beto Ejemplo: Presupuesto 2026.pdf (archivo adjunto)',
+        f'3/11/2026, 21:41 - Ana Prueba: {LRM}PTT-20261103-WA0002.opus (archivo adjunto)',
+        f'3/11/2026, 21:42 - Beto Ejemplo: {LRM}STK-20261103-WA0003.webp (archivo adjunto)',
+        f'3/11/2026, 21:43 - Ana Prueba: {LRM}VID-20261103-WA0004.mp4 (archivo adjunto)',
+        f'3/11/2026, 21:44 - Beto Ejemplo: {LRM}Presupuesto 2026.pdf (archivo adjunto)',
         f'3/11/2026, 21:45 - Ana Prueba: {LRM}Carla Inventada.vcf (archivo adjunto)',
-        '3/11/2026, 21:46 - Beto Ejemplo: notas.txt (archivo adjunto)',
-        '3/11/2026, 21:47 - Ana Prueba: IMG-20261103-WA0005.jpg (archivo adjunto)',
+        f'3/11/2026, 21:46 - Beto Ejemplo: {LRM}notas.txt (archivo adjunto)',
+        f'3/11/2026, 21:47 - Ana Prueba: {LRM}IMG-20261103-WA0005.jpg (archivo adjunto)',
         '12/11/2026, 10:00 - Beto Ejemplo: Nos vemos el martes <Se editó este mensaje.>',
         f'12/11/2026, 10:01 - {LRM}Beto Ejemplo fijó un mensaje.',
         f'12/11/2026, 10:02 - {LRM}+00 0 000 000-0000 se unió con el enlace del grupo.',
@@ -153,18 +154,18 @@ CASES['android_en_media'] = dict(
         f'11/21/26, 7:10{NB}PM - Ana Test: Hi, are you there?',
         f'11/21/26, 7:11{NB}PM - Ben Sample: https://example.com/a/b',
         f'11/21/26, 7:14{NB}PM - Ana Test: \U0001F44D',
-        f'11/21/26, 7:15{NB}PM - Ben Sample: PTT-20261121-WA0000.opus (file attached)',
-        f'11/21/26, 7:17{NB}PM - Ana Test: IMG-20261121-WA0001.jpg (file attached)',
+        f'11/21/26, 7:15{NB}PM - Ben Sample: {LRM}PTT-20261121-WA0000.opus (file attached)',
+        f'11/21/26, 7:17{NB}PM - Ana Test: {LRM}IMG-20261121-WA0001.jpg (file attached)',
         'At the door',
         f'11/21/26, 7:20{NB}PM - Ben Sample: You deleted this message',
-        f'11/21/26, 7:23{NB}PM - Ana Test: VID-20261121-WA0002.mp4 (file attached)',
+        f'11/21/26, 7:23{NB}PM - Ana Test: {LRM}VID-20261121-WA0002.mp4 (file attached)',
         'Short clip',
         f'11/21/26, 7:24{NB}PM - Ben Sample: This message was deleted',
         f'11/21/26, 7:25{NB}PM - Ana Test: First line',
         'second line',
         f'11/21/26, 7:28{NB}PM - Ben Sample: ',
-        f'12/7/26, 12:01{NB}PM - Ana Test: IMG-20261207-WA0003.jpg (file attached)',
-        f'12/7/26, 12:02{NB}PM - Ben Sample: VID-20261121-WA0002.mp4 (file attached)',
+        f'12/7/26, 12:01{NB}PM - Ana Test: {LRM}IMG-20261207-WA0003.jpg (file attached)',
+        f'12/7/26, 12:02{NB}PM - Ben Sample: {LRM}VID-20261121-WA0002.mp4 (file attached)',
         f'12/13/26, 12:56{NB}AM - You scheduled a message',
         f'12/13/26, 1:05{NB}AM - Ana Test: See you',
     ],

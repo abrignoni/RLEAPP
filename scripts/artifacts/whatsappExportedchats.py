@@ -9,30 +9,34 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "A file whose name ends in _chat.txt is read in the iOS layout, '[date, time] Name: "
-                 "text'. Any other .txt file is read as a chat when its first non-empty line starts with "
-                 "a numeric date followed by a comma and a time, either in brackets (the iOS layout) or "
-                 "followed by ' - ' (the Android layout, 'date, time - Name: text'); that comma was on "
-                 "the first line of every tested export. A text file that is not a chat but starts the "
-                 "same way is read as one. A file named like a WhatsApp export that is not read is "
-                 "logged. The layout of the first line identifies message starts in the rest of that "
-                 "file. Timestamp is kept as printed text; its date order and time zone are not "
-                 "established. Count is the starting line number. Text before the first recognised "
+        "notes": "A file named _chat.txt is read in the iOS layout, '[date, time] Name: text'. Any other "
+                 ".txt file is read as a chat when its first non-empty line starts with a numeric date "
+                 "followed by a comma and a time, either in brackets (the iOS layout) or followed by ' - "
+                 "' (the Android layout, 'date, time - Name: text'); that comma was on the first line of "
+                 "every tested export. A text file that is not a chat but starts the same way is read as "
+                 "one. A file named like a WhatsApp export that is not read, and a chat file that cannot "
+                 "be read, are logged. The layout of the first line identifies message starts in the "
+                 "rest of that file. Timestamp is kept as printed text; its date order and time zone are "
+                 "not established. Count is the starting line number. Text before the first recognised "
                  "message is retained with a blank timestamp and username. Brackets inside message text "
                  "are kept. Username is the text before the first ': '. An Android line whose text "
                  "starts with U+200E has a blank Username: in tested exports that mark started most "
-                 "lines without a sender and no line with one. An Android line without the mark "
-                 "whose text holds ': ', such as a group name with a colon, is still split there. Chat "
-                 "File is the name of the text file; in tested Android exports the default name names "
-                 "the chat. Chat Folder is the path, in the input, of the folder that holds the text "
-                 "file. Media is the file named on the message's first line: on iOS by '<attached: "
-                 "NAME>' or by U+200E followed by '<word: NAME>', and on Android by a first line that is "
-                 "wholly 'NAME.ext (words)'. It is the file of that name in that folder, or else the "
-                 "only one below it. When the input holds one chat file, the only file of that name "
-                 "anywhere in the input is used too, so a typed line in the Android shape can link a "
-                 "file from outside the export. Media is blank when no file or several files fit. Not "
-                 "seen in tested exports: iOS exports in English, WhatsApp Business exports, and device "
-                 "languages other than English and Spanish.",
+                 "lines without a sender and no line with one. An Android line without the mark whose "
+                 "text holds ': ', such as a group name with a colon, is still split there. Chat File is "
+                 "the name of the text file; in tested Android exports the default name names the chat. "
+                 "Chat Folder is the path, in the input, of the folder that holds the text file. Media "
+                 "is the file named on the message's first line: on iOS by '<attached: NAME>' or by "
+                 "U+200E followed by '<word: NAME>', and on Android by a first line that is wholly "
+                 "'NAME.ext (words)'. When an Android file has such a line that starts with U+200E, as "
+                 "attachment lines do in exports that mark them, only lines with the mark name a file; "
+                 "in a file with no marked line, an unmarked line of that shape, typed text included, "
+                 "names one too. It is the "
+                 "file of that name in that folder, or else the only one below it. When the input holds "
+                 "one chat file, the only file of that name anywhere in the input is used too, even "
+                 "outside the export. Media is "
+                 "blank when no file or several files fit. Not seen in tested exports: iOS exports in "
+                 "English, WhatsApp Business exports, and device languages other than English and "
+                 "Spanish.",
         "paths": ('*/*.*',),
         "output_types": "standard",
         "artifact_icon": "message-circle",
@@ -59,31 +63,32 @@ ANDROID_ATTACHED = re.compile(r'^(.+\.[^\W_]{1,8}) \([^\d()]+\)$')
 
 def _layout(path):
     """Return 'ios' or 'android' for a chat text file, or None for any other text file."""
-    if path.endswith('_chat.txt'):
-        return 'ios'
     name = os.path.basename(path)
+    if name == '_chat.txt':
+        return 'ios'
     line = ''
     try:
         with open(path, encoding='utf-8-sig', errors='backslashreplace') as f:
             for line in f:
-                line = line.strip().replace(LRM, '')
-                if line:
+                line = line.rstrip()
+                if line.strip():
                     break
     except OSError as ex:
         logfunc(f'Could not read {name}: {ex.strerror}')
         return None
-    if FIRST_LINE.match(line):
-        if IOS_START.match(line):
-            return 'ios'
-        if ANDROID_START.match(line):
-            return 'android'
+    # Each check sees the line as the parser for that layout will.
+    ios_line = line.replace(LRM, '')
+    if FIRST_LINE.match(ios_line) and IOS_START.match(ios_line):
+        return 'ios'
+    if FIRST_LINE.match(line) and ANDROID_START.match(line):
+        return 'android'
     if 'whatsapp' in name.lower():
         logfunc(f'{name} was not read as a chat: its first line is in neither known layout')
     return None
 
 
 def _ios_message(raw):
-    """Split an iOS line into (timestamp, username, message, attached name), or None."""
+    """Split an iOS line into (timestamp, username, message, attached name, marked), or None."""
     match = IOS_START.match(raw.replace(LRM, ''))
     if not match:
         return None
@@ -92,11 +97,15 @@ def _ios_message(raw):
     if not separator:
         name, mensaje = '', message
     tag = IOS_TAG.search(raw, raw.find(']') + 1)
-    return fecha, name, mensaje, (tag.group(1) or tag.group(2)) if tag else ''
+    return fecha, name, mensaje, (tag.group(1) or tag.group(2)) if tag else '', True
 
 
 def _android_message(raw):
-    """Split an Android line into (timestamp, username, message, attached name), or None."""
+    """Split an Android line into (timestamp, username, message, attached name, marked), or None.
+
+    marked says whether the message starts with U+200E, as attachment lines do in exports that
+    mark them.
+    """
     match = ANDROID_START.match(raw)
     if not match:
         return None
@@ -104,9 +113,10 @@ def _android_message(raw):
     name, separator, mensaje = message.partition(': ')
     if message.startswith(LRM) or not separator:
         name, mensaje = '', message
+    marked = mensaje.startswith(LRM)
     mensaje = mensaje.replace(LRM, '')
     attached = ANDROID_ATTACHED.match(mensaje)
-    return fecha, name, mensaje, attached.group(1) if attached else ''
+    return fecha, name, mensaje, attached.group(1) if attached else '', marked
 
 
 @artifact_processor
@@ -123,26 +133,32 @@ def whatsappExportedchats(context):
         relative = str(context.get_relative_path(file_found))
         chat_folder, chat_file = os.path.split(relative)
         split = _ios_message if layout == 'ios' else _android_message
+        try:
+            with open(file_found, encoding='utf-8-sig', errors='backslashreplace') as f:
+                lines = [raw.rstrip('\r\n') for raw in f]
+        except OSError as ex:
+            logfunc(f'Could not read {chat_file}: {ex.strerror}')
+            continue
+        parsed = [split(raw) for raw in lines]
+        # A file that marks attachment lines (they have a sender) makes unmarked ones text.
+        needs_mark = any(parts and parts[1] and parts[3] and parts[4] for parts in parsed)
         pending = None
-        with open(file_found, encoding='utf-8-sig', errors='backslashreplace') as f:
-            for count, raw in enumerate(f, start=1):
-                raw = raw.rstrip('\r\n')
-                parts = split(raw)
-                if parts:
-                    if pending is not None:
-                        data_list.append(tuple(pending))
-                    fecha, name, mensaje, attach = parts
-                    thumb = ''
-                    if attach:
-                        media_path = media.find(attach, file_found)
-                        thumb = check_in_media(media_path, attach) if media_path else ''
-                    pending = [fecha, count, name, mensaje, thumb, chat_folder, chat_file]
-                    continue
-                line = raw.replace(LRM, '')
+        for count, (raw, parts) in enumerate(zip(lines, parsed), start=1):
+            if parts:
                 if pending is not None:
-                    pending[3] += '\n' + line
-                elif line:
-                    pending = ['', count, '', line, '', chat_folder, chat_file]
+                    data_list.append(tuple(pending))
+                fecha, name, mensaje, attach, marked = parts
+                thumb = ''
+                if attach and (marked or not needs_mark):
+                    media_path = media.find(attach, file_found)
+                    thumb = check_in_media(media_path, attach) if media_path else ''
+                pending = [fecha, count, name, mensaje, thumb, chat_folder, chat_file]
+                continue
+            line = raw.replace(LRM, '')
+            if pending is not None:
+                pending[3] += '\n' + line
+            elif line:
+                pending = ['', count, '', line, '', chat_folder, chat_file]
         if pending is not None:
             data_list.append(tuple(pending))
 

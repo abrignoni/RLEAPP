@@ -10,9 +10,9 @@
     "media_checkins": 18,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/whatsappExportedchats/testdata.whatsappExportedchats.whatsappExportedchats.caseSYNTH001.zip",
-    "start_time": "2026-12-24T21:00:07.626757+00:00",
-    "end_time": "2026-12-24T21:00:07.738134+00:00",
-    "run_time_seconds": 0.008249759674072266,
+    "start_time": "2026-12-24T21:32:28.830766+00:00",
+    "end_time": "2026-12-24T21:32:29.011218+00:00",
+    "run_time_seconds": 0.013227224349975586,
     "last_commit": {
       "hash": "8dda7bc5e808d964b017a0581127a0cce5d474f9",
       "author_name": "Maxitelmo",
