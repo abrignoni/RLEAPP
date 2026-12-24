@@ -1,4 +1,4 @@
-"""A WhatsApp exported chat shows the files its <attached: name> lines name.
+"""A WhatsApp exported chat shows the files its attachment lines name.
 
 All input here is made up.
 """
@@ -98,6 +98,53 @@ class WhatsappExportedMediaTests(unittest.TestCase):
         found = self._run({'export/_chat.txt': _chat('photo.jpg')})
 
         self.assertEqual(found, [None])
+
+    def test_a_tag_in_the_sender_name_shows_no_media(self):
+        chat = '[1/2/20, 10:00:00] <attached: photo.jpg>: Hello\n'.encode()
+        found = self._run({'export/_chat.txt': chat, 'export/photo.jpg': JPEG + b'H'})
+
+        self.assertEqual(found, [None])
+
+    def test_an_ios_tag_in_another_language_shows_as_media(self):
+        chat = '\u200e[1/2/20, 10:00:00] Person: \u200e<adjunto: photo.jpg>\n'.encode()
+        found = self._run({'export/_chat.txt': chat, 'export/photo.jpg': JPEG + b'B'})
+
+        self.assertEqual(found, [JPEG + b'B'])
+
+    def test_android_attachment_lines_in_german_english_and_thai_show_as_media(self):
+        chat = ('1/2/20, 10:00 - Person: \u200ephoto.jpg (Datei angehängt)\n'
+                '1/2/20, 10:01 - Person: \u200eclip.mp4 (file attached)\n'
+                'a caption\n'
+                '1/2/20, 10:02 - Person: \u200enote.opus (ไฟล์แนบ)\n'
+                '1/2/20, 10:03 - Person: report.pdf (not sent yet)\n').encode()
+        found = self._run({'export/WhatsApp Chat with Person.txt': chat,
+                           'export/photo.jpg': JPEG + b'C', 'export/clip.mp4': JPEG + b'D',
+                           'export/note.opus': JPEG + b'E', 'export/report.pdf': JPEG + b'F'})
+
+        self.assertEqual(found, [JPEG + b'C', JPEG + b'D', JPEG + b'E', None])
+
+    def test_a_mark_inside_an_android_file_name_is_kept_for_the_lookup(self):
+        chat = '1/2/20, 10:00 - Person: \u200ephoto\u200e 1.jpg (file attached)\n'.encode()
+        found = self._run({'export/WhatsApp Chat with Person.txt': chat,
+                           'export/photo\u200e 1.jpg': JPEG + b'I', 'export/photo 1.jpg': JPEG + b'J'})
+
+        self.assertEqual(found, [JPEG + b'I'])
+
+    def test_a_chat_that_marks_only_contact_cards_still_links_its_photos(self):
+        chat = ('1/2/20, 10:00 - Person: \u200eCarla.vcf (archivo adjunto)\n'
+                '1/2/20, 10:01 - Person: photo.jpg (archivo adjunto)\n'
+                '1/2/20, 10:02 - Person: report.pdf (sin enviar)\n').encode()
+        found = self._run({'export/WhatsApp Chat with Person.txt': chat,
+                           'export/Carla.vcf': b'BEGIN:VCARD\r\nEND:VCARD\r\n',
+                           'export/photo.jpg': JPEG + b'K', 'export/report.pdf': JPEG + b'L'})
+
+        self.assertEqual(found, [b'BEGIN:VCARD\r\nEND:VCARD\r\n', JPEG + b'K', None])
+
+    def test_an_export_that_does_not_mark_attachments_links_unmarked_lines(self):
+        chat = '1/2/20, 10:00 - Person: photo.jpg (archivo adjunto)\n'.encode()
+        found = self._run({'export/WhatsApp Chat with Person.txt': chat, 'export/photo.jpg': JPEG + b'G'})
+
+        self.assertEqual(found, [JPEG + b'G'])
 
 if __name__ == '__main__':
     unittest.main()
