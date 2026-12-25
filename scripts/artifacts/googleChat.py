@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Google Chat messages from Takeout (Groups/*/messages.json)",
         "author": "@KevinPagano3 & John Hyla {jfhyla@gmail.com}",
         "creation_date": "2022-03-08",
-        "last_update_date": "2026-12-21",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Google",
         "notes": "When a message record has no created_date, Created Timestamp holds its "
@@ -19,7 +19,7 @@ __artifacts_v2__ = {
                  "out and logged.",
         "paths": ('*/Google Chat/Groups/*/**',),
         "output_types": "standard",
-        "html_columns": ["Group Members"],
+        "multiline_columns": ["Group Members"],
         "artifact_icon": "message",
         "sample_data": {
             "thisisdfir_takeout": "Google Takeout | 29 rows",
@@ -33,7 +33,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from scripts.ilapfuncs import artifact_processor, check_in_media
-from scripts.html_safe import safe_join
 from scripts.return_media import ReturnMedia
 
 _MONTHS = {'January': 1, 'February': 2, 'March': 3, 'April': 4, 'May': 5, 'June': 6,
@@ -90,7 +89,6 @@ def googleChat(context):
             group_name = group_data.get('name', '')
             for member in group_data.get('members', []):
                 members.append(member.get('name', '') + ' - ' + member.get('email', ''))
-        members_html = safe_join(members)
 
         for chat_message in data.get('messages', []):
             created_date = chat_message.get('created_date', '')
@@ -115,7 +113,7 @@ def googleChat(context):
                         attachments.append(ref)
 
             data_list.append((created_dt, sender_name, sender_email, sender_user_type,
-                              group_name, group_folder, members_html, message_text, attachments))
+                              group_name, group_folder, '\n'.join(members), message_text, attachments))
 
     data_headers = (('Created Timestamp', 'datetime'), 'Sender Name', 'Sender Email', 'Sender Type',
                     'Group Name', 'Group Folder', 'Group Members', 'Message', ('Attachment', 'media'))

@@ -1,12 +1,12 @@
-def _meta(name, paths, icon, html_columns=None, notes=""):
+def _meta(name, paths, icon, multiline_columns=None, notes="", updated="2026-12-21"):
     meta = {"name": f"Kik - {name}",
             "description": f"{name} from a Kik law enforcement return.",
             "author": "@AlexisBrignoni", "creation_date": "2021-08-17",
-            "last_update_date": "2026-12-21", "requirements": "none",
+            "last_update_date": updated, "requirements": "none",
             "category": "Kik", "notes": notes, "paths": paths,
             "output_types": "standard", "artifact_icon": icon}
-    if html_columns:
-        meta["html_columns"] = html_columns
+    if multiline_columns:
+        meta["multiline_columns"] = multiline_columns
     return meta
 
 
@@ -25,7 +25,13 @@ __artifacts_v2__ = {
                                  "message-square"),
     "kikChatSent": _meta("Chat Sent", ('*/logs/chat_sent.txt',), "message-circle"),
     "kikAbuseReport": _meta("Abuse Report", ('*/logs/*abuse',), "alert-triangle",
-                            html_columns=["Data"]),
+                            multiline_columns=["Data"], updated="2026-12-24",
+                            notes="Report From is the third word of the report's header line. "
+                                  "Data is the lines that follow it. A report header with no "
+                                  "lines after it is not reported. Timestamp is the date and "
+                                  "time in the header line. It is shown as UTC, but any zone "
+                                  "written in that line is not read, so the zone is not "
+                                  "established."),
     "kikFriendAdded": _meta("Friend Added", ('*/logs/friend_added.txt',), "user-plus"),
     "kikGroupReceiveMsgPlatform": _meta("Group Receive Msg Platform",
                                         ('*/logs/group_receive_msg_platform.txt', '*/content/*'),
@@ -45,7 +51,6 @@ import os
 from datetime import datetime, timezone
 
 from scripts.ilapfuncs import artifact_processor, convert_unix_ts_to_utc, check_in_media
-from scripts.html_safe import esc
 from scripts.return_media import ReturnMedia
 
 
@@ -229,20 +234,21 @@ def kikAbuseReport(context):
     data_list = []
     sources = _sources(context, lambda base: base.endswith('abuse'))
     for file_found in sources:
-        timestamp = report_from = aggregator = ''
+        timestamp = report_from = ''
+        lines = []
         with open(file_found, encoding='unicode_escape') as f:
             for line in f:
                 if line.startswith('-------Report'):
-                    if aggregator != '':
-                        data_list.append((_ts(timestamp), report_from, aggregator))
-                        aggregator = ''
+                    if lines:
+                        data_list.append((_ts(timestamp), report_from, '\n'.join(lines)))
+                        lines = []
                     parts = line.split(' ')
                     report_from = parts[2] if len(parts) > 2 else ''
                     timestamp = (parts[4].strip('(') + ' ' + parts[5]) if len(parts) > 5 else ''
                 else:
-                    aggregator = aggregator + esc(line) + '<br>'
-            if aggregator != '':
-                data_list.append((_ts(timestamp), report_from, aggregator))
+                    lines.append(line.removesuffix('\n'))
+            if lines:
+                data_list.append((_ts(timestamp), report_from, '\n'.join(lines)))
     data_headers = (('Timestamp', 'datetime'), 'Report From', 'Data')
     return data_headers, data_list, '\n'.join(sources)
 

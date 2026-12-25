@@ -7,24 +7,29 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-24",
         "requirements": "Pillow, heicreader",
         "category": "Apple (iCloud, AirDrop)",
-        "notes": "Timestamp is the record's originalCreationDate. GPS Positioning Error is EXIF GPS tag 31, "
-                 "which Exiv2 describes as the horizontal positioning error in meters "
+        "notes": "Timestamp is the record's originalCreationDate, read as Unix time and shown in "
+                 "UTC. GPS Positioning Error is EXIF GPS tag 31, which Exiv2 describes as the "
+                 "horizontal positioning error in meters "
                  "(https://github.com/Exiv2/exiv2/blob/bb47d8c1adac89806402a87312189f1d43243b85/src/tags_int.cpp#L2424-L2426). "
-                 "Reading that tag was checked on HEIC photos from iphone11_ios17 (iOS 17.3), not on an iCloud return. "
-                 "Latitude, Longitude, GPS Positioning Error and Exif "
+                 "Reading that tag was checked on HEIC photos from iphone11_ios17 (iOS 17.3), "
+                 "not on an iCloud return. Latitude, Longitude, GPS Positioning Error and Exif "
                  "are filled only for HEIC files found in the return; blank on other file types "
-                 "does not mean the file has none. A record whose file name does not decode as "
-                 "ASCII, or ends in txt, is not reported. Library Folder is the path, in the "
-                 "input, of the folder that holds the cloudphotolibrary folder the record came from. Media, "
-                 "Latitude, Longitude, GPS Positioning Error and Exif come from the file with the record's file name "
-                 "beside the record's Metadata.txt, or else from the only file of that name below "
-                 "the folder that holds that Metadata.txt. When the input holds one Metadata.txt, the only file of that name "
-                 "anywhere in the matched files is used too. They are blank when no file or "
-                 "several files fit. Two records of one library that name the same file show "
-                 "the same media.",
+                 "does not mean the file has none. A record with no fields or no file name, or "
+                 "whose file name does not decode as ASCII or ends in txt, is not reported. "
+                 "Library Folder is the path, in the input, of the folder that holds the "
+                 "cloudphotolibrary folder the record came from. Media, Latitude, Longitude, GPS "
+                 "Positioning Error and Exif come from the file with the record's file name "
+                 "beside the record's Metadata.txt, or else from the only file of that name "
+                 "below the folder that holds that Metadata.txt. When the input holds one "
+                 "Metadata.txt, the only file of that name anywhere in the matched files is used "
+                 "too. They are blank when no file or several files fit. Two records of one "
+                 "library that name the same file show the same media. Exif lists only the tags "
+                 "of the image's main Exif directory. Tags in the Exif sub-directory, such as "
+                 "the original capture time, are not listed. 34665 and 34853 are pointers to "
+                 "sub-directories.",
         "paths": ('*/*/cloudphotolibrary/*',),
         "output_types": ['html', 'tsv', 'timeline', 'lava', 'kml'],
-        "html_columns": ["Exif"],
+        "multiline_columns": ["Exif"],
         "artifact_icon": "photo",
     }
 }
@@ -38,7 +43,6 @@ import heicreader
 from PIL import Image
 
 from scripts.ilapfuncs import artifact_processor, check_in_media, convert_unix_ts_to_utc
-from scripts.html_safe import esc
 from scripts.return_media import ReturnMedia
 
 _EXIF_TAGS = {271: 'Manufacturer', 272: 'Model', 305: 'Software', 274: 'Orientation',
@@ -75,7 +79,7 @@ def _gps_decimal(info):
 
 
 def _exif_summary(image_path):
-    """Return (lat, lon, positioning error, exif_html) for an image, or four empty values on failure."""
+    """Return (lat, lon, positioning error, exif text) for an image, or four empty values on failure."""
     try:
         if str(image_path).upper().endswith(('.HEIC', '.HEIF')):
             # The Exif TIFF block from the file, read with heicreader.
@@ -95,7 +99,7 @@ def _exif_summary(image_path):
         error = ''
     if error != '' and not math.isfinite(error):
         error = ''  # Pillow reads 0/0 as nan
-    summary = ''.join(f'{esc(_EXIF_TAGS.get(tag, tag))}: {esc(value)}<br>' for tag, value in exif.items())
+    summary = '\n'.join(f"{_EXIF_TAGS.get(tag, tag)}: {'' if value is None else value}" for tag, value in exif.items())
     return lat, lon, error, summary
 
 

@@ -4,13 +4,13 @@ __artifacts_v2__ = {
         "description": "Server metadata from a Discord law enforcement return (servers/*.json).",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-12-04",
-        "last_update_date": "2026-06-28",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Discord",
         "notes": "",
         "paths": ('*/servers/*.json',),
         "output_types": ['html', 'tsv', 'lava'],
-        "html_columns": ["Channels"],
+        "multiline_columns": ["Channels"],
         "artifact_icon": "server",
     }
 }
@@ -18,7 +18,6 @@ __artifacts_v2__ = {
 import json
 
 from scripts.ilapfuncs import artifact_processor
-from scripts.html_safe import safe_join
 
 
 @artifact_processor
@@ -34,7 +33,7 @@ def discordReturnsser(context):
             data = json.load(f)
 
         channels = data.get('channels', '')
-        channels_agg = (safe_join(f'{k}: {v}' for k, v in channels.items())
+        channels_agg = ('\n'.join(f'{k}: {v}' for k, v in channels.items())
                         if isinstance(channels, dict) else '')
         data_list.append((data.get('name', ''), data.get('description', ''), channels_agg,
                           data.get('banner', ''), data.get('icon', ''), data.get('id', ''),

@@ -23,7 +23,7 @@ __artifacts_v2__ = {
         "description": "Parses activitySegment entries from Google Takeout per-month Semantic Location History JSON files",
         "author": "@AlexisBrignoni",
         "creation_date": "2023-05-28",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Google",
         "notes": "Start/End/Parking coordinates are separate columns. When a segment has "
@@ -39,7 +39,7 @@ __artifacts_v2__ = {
                  "local zone of the machine running the tool.",
         "paths": ('*/Location History*/Semantic Location History/*/*_*.json',),
         "output_types": "standard",
-        "html_columns": ["Waypoints"],
+        "multiline_columns": ["Waypoints"],
         "artifact_icon": "navigation",
     }
 }
@@ -47,7 +47,6 @@ __artifacts_v2__ = {
 import json
 from datetime import datetime, timezone
 
-from scripts.html_safe import safe_join
 from scripts.ilapfuncs import artifact_processor
 
 
@@ -141,10 +140,7 @@ def semanticLocationsMonthActivity(context):
                 agg_parts.append(f'{end_lat},{end_lon}')
                 for pt in waypoints:
                     agg_parts.append(f"{pt['latE7'] / 1e7},{pt['lngE7'] / 1e7}")
-            # safe_join keeps the <br> separator (tool-owned) and escapes each
-            # value. The coordinates are numeric -- every one goes through / 1e7 --
-            # so nothing changes in the output; it stops depending on that.
-            agg = safe_join(agg_parts, '<br>')
+            agg = '\n'.join(agg_parts)
 
             parking = seg.get('parkingEvent', {})
             if parking:

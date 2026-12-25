@@ -4,13 +4,13 @@ __artifacts_v2__ = {
         "description": "Parses SMS and MMS messages from Synchronoss/Verizon Cloud legal return daily CSVs",
         "author": "@OneSixForensics, @AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-17",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Synchronoss",
         "notes": 'Each time column holds a UTC value only where the stored value states Z or an offset, or ends in the word UTC; the matching (as stored) column holds the value as stored. Daily CSV SMS/MMS rows. A zone-less or unsupported value leaves the time column blank.',
         "paths": ('*/messages/2*.csv',),
         "output_types": "standard",
-        "html_columns": ['Recipients'],
+        "multiline_columns": ['Recipients'],
         "artifact_icon": "message",
     },
     "synchronoss_calls": {
@@ -28,64 +28,72 @@ __artifacts_v2__ = {
     },
     "synchronoss_mms_received": {
         "name": "Synchronoss - MMS Media Received",
-        "description": "Parses received MMS media with inline display, linked to message CSV metadata",
+        "description": "Lists attachment names from received MMS rows in the message CSVs, with "
+                       "the media file where one could be linked",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-17",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": "Each time column holds a UTC value only where the stored value states Z or an offset, or ends in the word UTC; the matching (as stored) column holds the value as stored. Media at <LCID>/messages/attachments/mms/in/YYYY-MM-DD/. "
-                 "Link Status records how each attachment token that carries a file extension "
-                 "resolved. Tokens that start with smil, null or text0, tokens ending .smi, .sml or "
-                 ".txt, and tokens with no extension get no row here. 'linked' means a file of "
-                 "that name in the message's own date folder, or -- when that name occurs in only one "
-                 "folder in the return -- that single copy. Attachment names repeat across date "
-                 "folders in these returns (image000000.jpg and the extensionless '0' recur daily), so "
-                 "where a name is in more than one folder and none is the message's own date, the "
-                 "token is reported as not linked, with the number of folders carrying the name, "
-                 "rather than linked to another date's copy. A Link Status that begins 'referenced' "
-                 "means no file of that name was found in any mms/in/ date folder of the return; a "
-                 "missing file is not on its own a finding about the file. The status does not establish "
+        "notes": "Each time column holds a UTC value only where the stored value states Z or an "
+                 "offset, or ends in the word UTC; the matching (as stored) column holds the "
+                 "value as stored. Media at <LCID>/messages/attachments/mms/in/YYYY-MM-DD/. Link "
+                 "Status records how each attachment token that carries a file extension "
+                 "resolved. Tokens that start with smil, null or text0, tokens ending .smi, .sml "
+                 "or .txt, and tokens with no extension get no row here. 'linked' means a file "
+                 "of that name in the message's own date folder, or -- when that name occurs in "
+                 "only one folder in the return -- that single copy. An attachment name can "
+                 "appear in more than one date folder. Where it does and none is the message's "
+                 "own date, the token is reported as not linked, with the number of folders "
+                 "carrying the name, rather than linked to another date's copy. A Link Status "
+                 "that begins 'referenced' means no file of that name was found in any mms/in/ "
+                 "date folder of the return; a missing file is not on its own a finding about "
+                 "the file. 'matched on disk but media registration failed' means the file was "
+                 "found but could not be added to the report. The status does not establish "
                  "quarantine, removal or any other cause for a missing match. Direction is "
-                 "constant in this artifact by construction, since the artifact selects one direction. "
-                 "Original contribution credited to @OneSixForensics.",
+                 "constant in this artifact by construction, since the artifact selects one "
+                 "direction. Original contribution credited to @OneSixForensics.",
         "paths": (
             '*/messages/2*.csv',
             '*/messages/attachments/mms/in/*/*',
         ),
         "output_types": "standard",
-        "html_columns": ['Recipients'],
+        "multiline_columns": ['Recipients'],
         "artifact_icon": "photo",
     },
     "synchronoss_mms_sent": {
         "name": "Synchronoss - MMS Media Sent",
-        "description": "Parses sent MMS media with inline display, linked to message CSV metadata",
+        "description": "Lists attachment names from sent MMS rows in the message CSVs, with the "
+                       "media file where one could be linked",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-17",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Synchronoss",
-        "notes": "Each time column holds a UTC value only where the stored value states Z or an offset, or ends in the word UTC; the matching (as stored) column holds the value as stored. Media at <LCID>/messages/attachments/mms/out/YYYY-MM-DD/. "
+        "notes": "Each time column holds a UTC value only where the stored value states Z or an "
+                 "offset, or ends in the word UTC; the matching (as stored) column holds the "
+                 "value as stored. Media at <LCID>/messages/attachments/mms/out/YYYY-MM-DD/. "
                  "Link Status records how each attachment token that carries a file extension "
-                 "resolved. Tokens that start with smil, null or text0, tokens ending .smi, .sml or "
-                 ".txt, and tokens with no extension get no row here. 'linked' means a file of "
-                 "that name in the message's own date folder, or -- when that name occurs in only one "
-                 "folder in the return -- that single copy. Attachment names repeat across date "
-                 "folders in these returns (image000000.jpg and the extensionless '0' recur daily), so "
-                 "where a name is in more than one folder and none is the message's own date, the "
-                 "token is reported as not linked, with the number of folders carrying the name, "
-                 "rather than linked to another date's copy. A Link Status that begins 'referenced' "
-                 "means no file of that name was found in any mms/out/ date folder of the return; a "
-                 "missing file is not on its own a finding about the file. The status does not establish "
+                 "resolved. Tokens that start with smil, null or text0, tokens ending .smi, .sml "
+                 "or .txt, and tokens with no extension get no row here. 'linked' means a file "
+                 "of that name in the message's own date folder, or -- when that name occurs in "
+                 "only one folder in the return -- that single copy. An attachment name can "
+                 "appear in more than one date folder. Where it does and none is the message's "
+                 "own date, the token is reported as not linked, with the number of folders "
+                 "carrying the name, rather than linked to another date's copy. A Link Status "
+                 "that begins 'referenced' means no file of that name was found in any mms/out/ "
+                 "date folder of the return; a missing file is not on its own a finding about "
+                 "the file. 'matched on disk but media registration failed' means the file was "
+                 "found but could not be added to the report. The status does not establish "
                  "quarantine, removal or any other cause for a missing match. Direction is "
-                 "constant in this artifact by construction, since the artifact selects one direction. "
-                 "Original contribution credited to @OneSixForensics.",
+                 "constant in this artifact by construction, since the artifact selects one "
+                 "direction. Original contribution credited to @OneSixForensics.",
         "paths": (
             '*/messages/2*.csv',
             '*/messages/attachments/mms/out/*/*',
         ),
         "output_types": "standard",
-        "html_columns": ['Recipients'],
+        "multiline_columns": ['Recipients'],
         "artifact_icon": "photo",
     },
     "synchronoss_mms_unlinked": {
@@ -192,7 +200,6 @@ from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
 from scripts.ilapfuncs import artifact_processor, logfunc, check_in_media
-from scripts.html_safe import safe_join
 
 
 def _register_media(file_path, name):
@@ -459,7 +466,7 @@ def synchronoss_messages(context):
         if msg_type not in ('sms', 'mms'):
             continue
         source_path = row.get('source_path', '')
-        recipients_fmt = safe_join(
+        recipients_fmt = '\n'.join(
             r.strip() for r in row.get('Recipients', '').split(';') if r.strip()
         )
         data_list.append((
@@ -604,7 +611,7 @@ def _synchronoss_mms_media(context, direction):
         date_folder = msg_date[:10] if msg_date else ''   # YYYY-MM-DD
         folder_files = date_media.get(date_folder, {})
 
-        recipients_fmt = safe_join(
+        recipients_fmt = '\n'.join(
             r.strip() for r in row.get('Recipients', '').split(';') if r.strip()
         )
 
