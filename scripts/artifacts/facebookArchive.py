@@ -312,32 +312,35 @@ __artifacts_v2__ = {
         "category": "Meta (Facebook, Instagram, WhatsApp)",
         "notes": "Read from the files named message_<number>.json under "
                  "your_facebook_activity/messages in a Facebook Download Your Information (DYI) "
-                 "export, including every numbered file of a thread. A file that cannot be read "
-                 "as JSON is skipped and not logged. Rows are in the order the files are "
-                 "supplied and, within a file, in stored order; they are not sorted by time. "
-                 "Reading more than one numbered file of a thread was not exercised on the "
-                 "tested export. The read is not limited to particular folders under messages. "
-                 "This is the DYI message shape (participants as name objects, title, and "
-                 "messages with sender_name, timestamp_ms and content), which is distinct from "
-                 "the camelCase Messenger export that the Facebook Messenger module reads. "
-                 "Instagram exports can use the same messages folder layout. This artifact reads "
-                 "only files under your_facebook_activity. Timestamp is the stored timestamp_ms "
-                 "value, read as Unix milliseconds and shown in UTC. Sender, message text, "
-                 "thread title, participants and reactions are repaired from the export's "
-                 "Latin-1-escaped UTF-8. Thread is the thread title where present, otherwise the "
-                 "thread folder name. Participants lists the names in the file's participants "
-                 "list. Media renders the photos, videos, gifs, audio, files and stickers a "
-                 "message carries, resolved from each item's uri relative to the export root and "
-                 "checked in from disk. An item whose file is not found at that path is not "
-                 "shown and not logged, so a blank Media cell does not mean the message had no "
-                 "media. Reactions joins each reaction with the actor who left it. Direction is "
-                 "not reported. The fields read from the message files do not show which "
-                 "participant is the account owner. Field mapping was done against a private "
-                 "sample; no sample data is recorded for it.",
+                 "export, including every numbered file of a thread. A file that cannot be read as "
+                 "JSON is skipped and not logged. Rows are in the order the files are supplied and, "
+                 "within a file, in stored order; they are not sorted by time. Reading more than one "
+                 "numbered file of a thread was not exercised on the tested export. The read is not "
+                 "limited to particular folders under messages. This is the DYI message shape "
+                 "(participants as name objects, title, and messages with sender_name, timestamp_ms "
+                 "and content), which is distinct from the camelCase Messenger export that the "
+                 "Facebook Messenger module reads. Instagram exports can use the same messages "
+                 "folder layout. This artifact reads only files in a messages folder directly under "
+                 "your_facebook_activity. When that folder, or one inside it, was the input, the "
+                 "name comes from the input folder's path and Source File does not show it. "
+                 "Timestamp is the stored timestamp_ms value, read as Unix milliseconds and shown in "
+                 "UTC. Sender, message text, thread title, participants, shared details and "
+                 "reactions are repaired from the export's Latin-1-escaped UTF-8. Thread is the "
+                 "thread title where present, otherwise the thread folder name. Participants lists "
+                 "the names in the file's participants list. Media renders the photos, videos, gifs, "
+                 "audio, files and stickers a message carries, resolved from each item's uri "
+                 "relative to the export root and checked in from disk. An item whose file is not "
+                 "found at that path is not shown and not logged, so a blank Media cell does not "
+                 "mean the message had no media. When the input is a folder inside the export, media "
+                 "kept outside that folder is not found. Shared lists the keys and values of a "
+                 "message's share object, such as a link. Reactions joins each reaction with the "
+                 "actor who left it. Direction is not reported. The fields read from the message "
+                 "files do not show which participant is the account owner. Field mapping was done "
+                 "against a private sample; no sample data is recorded for it.",
         "paths": ('*/your_facebook_activity/messages/*',),
         "output_types": "standard",
         "artifact_icon": "brand-messenger",
-        "multiline_columns": ['Reactions'],
+        "multiline_columns": ['Shared', 'Reactions'],
         "data_views": {
             "conversation": {
                 "conversationDiscriminatorColumn": "Thread",
@@ -376,6 +379,7 @@ import json
 import os
 import re
 
+from scripts import facebook_export
 from scripts.ilapfuncs import (artifact_processor, utf8_in_extended_ascii,
                                convert_unix_ts_to_utc, check_in_media, logfunc)
 
@@ -765,7 +769,7 @@ def facebookArchivePayments(context):
     return data_headers, data_list, file_found
 
 
-def _thread_media(message, export_root):
+def _thread_media(context, message, file_found):
     """Resolve a DYI message's media items to on-disk paths and check them in.
 
     Returns a list of checked-in media references, which the report renders as a
@@ -781,12 +785,20 @@ def _thread_media(message, export_root):
     if isinstance(sticker, dict) and sticker.get('uri'):
         items.append(sticker['uri'])
     for uri in items:
-        media_path = os.path.join(export_root, uri.replace('/', os.sep))
+        media_path = facebook_export.media_path(context, file_found, uri)
         if os.path.exists(media_path):
             ref = check_in_media(media_path, os.path.basename(media_path))
             if ref:
                 refs.append(ref)
     return refs
+
+
+def _shared(message):
+    """The keys of a message's share object, one per line, named as stored."""
+    share = message.get('share')
+    if not isinstance(share, dict):
+        return _fix(share)
+    return '\n'.join(f'{_fix(key)}: {_fix(value)}' for key, value in share.items())
 
 
 def _reactions(message):
@@ -801,7 +813,7 @@ def _reactions(message):
 def facebookArchiveMessages(context):
     data_headers = (
         ('Timestamp', 'datetime'), 'Sender', 'Thread', 'Message', ('Media', 'media'),
-        'Participants', 'Reactions', 'Source File')
+        'Shared', 'Participants', 'Reactions', 'Source File')
     data_list = []
     source_paths = []
     for file_found in context.get_files_found():
@@ -809,8 +821,7 @@ def facebookArchiveMessages(context):
         normalized = file_found.replace('\\', '/')
         if not _MESSAGE_FILE.fullmatch(os.path.basename(normalized)):
             continue
-        marker = '/your_facebook_activity/'
-        if marker not in normalized:
+        if not facebook_export.is_facebook(context, file_found):
             continue
         loaded = _load(file_found)
         if not isinstance(loaded, dict):
@@ -818,7 +829,6 @@ def facebookArchiveMessages(context):
         messages = loaded.get('messages')
         if not isinstance(messages, list):
             continue
-        export_root = file_found[:file_found.replace('\\', '/').index(marker)]
         participants = ', '.join(
             _fix(p.get('name', '')) for p in loaded.get('participants') or []
             if isinstance(p, dict))
@@ -829,7 +839,7 @@ def facebookArchiveMessages(context):
             data_list.append((
                 convert_unix_ts_to_utc(timestamp / 1000) if timestamp else '',
                 _fix(message.get('sender_name', '')), thread, _fix(message.get('content', '')),
-                _thread_media(message, export_root), participants, _reactions(message),
+                _thread_media(context, message, file_found), _shared(message), participants, _reactions(message),
                 context.get_relative_path(file_found)))
             rows += 1
         if rows:

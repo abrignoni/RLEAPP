@@ -1,49 +1,65 @@
-def _meta(name, paths, icon, multiline_columns=None, notes="", updated="2026-12-21"):
+def _meta(name, paths, icon, multiline_columns=None, notes="", updated="2026-12-24",
+          output_types="standard"):
     meta = {"name": f"Kik - {name}",
             "description": f"{name} from a Kik law enforcement return.",
             "author": "@AlexisBrignoni", "creation_date": "2021-08-17",
             "last_update_date": updated, "requirements": "none",
             "category": "Kik", "notes": notes, "paths": paths,
-            "output_types": "standard", "artifact_icon": icon}
+            "output_types": output_types, "artifact_icon": icon}
     if multiline_columns:
         meta["multiline_columns"] = multiline_columns
     return meta
 
 
-_MEDIA_NOTES = ("Content is the file in the same return whose name, with or without its extension, is the "
+_ZONE_NOTE = ("A Timestamp stored as digits is read as Unix time. A date and time in ISO form is "
+              "converted to UTC from the zone it gives, or read as UTC when it gives none. Any other form is kept as stored, as text. Columns are taken by their "
+              "position in the line, and a line with too few of them is not reported or logged. No source "
+              "for the UTC reading or for the layout is recorded here.")
+
+_MEDIA_NOTES = ("Content is the file whose name, with or without its extension, is the "
                 "Content ID, looked for under the folder that holds the logs folder. When the input holds "
-                "one such log, the only file of that name anywhere in the matched files is used too. It "
-                "is blank when no file or several files fit.")
+                "one such log, and no file under that folder fits, the only file of that name "
+                "anywhere in the matched files is used. Such a file is not shown to belong to the same "
+                "return. Content is blank when no file or several files fit. " + _ZONE_NOTE)
 
 __artifacts_v2__ = {
-    "kikBind": _meta("Bind", ('*/logs/bind.txt',), "log-in"),
+    "kikBind": _meta("Bind", ('*/logs/bind.txt',), "log-in", notes=_ZONE_NOTE),
     "kikChatPlatformSentReceived": _meta("Chat Platform Sent Received",
-                                         ('*/logs/chat_platform_sent_received.txt',), "repeat"),
+                                         ('*/logs/chat_platform_sent_received.txt',), "repeat",
+                                         notes=_ZONE_NOTE),
     "kikChatPlatformSent": _meta("Chat Platform Sent", ('*/logs/chat_platform_sent.txt', '*/content/*'), "send",
                                  notes=_MEDIA_NOTES),
     "kikChatSentReceived": _meta("Chat Sent Received", ('*/logs/chat_sent_received.txt',),
-                                 "message-square"),
-    "kikChatSent": _meta("Chat Sent", ('*/logs/chat_sent.txt',), "message-circle"),
+                                 "message-square", notes=_ZONE_NOTE),
+    "kikChatSent": _meta("Chat Sent", ('*/logs/chat_sent.txt',), "message-circle",
+                          notes=_ZONE_NOTE),
     "kikAbuseReport": _meta("Abuse Report", ('*/logs/*abuse',), "alert-triangle",
-                            multiline_columns=["Data"], updated="2026-12-24",
-                            notes="Report From is the third word of the report's header line. "
-                                  "Data is the lines that follow it. A report header with no "
-                                  "lines after it is not reported. Timestamp is the date and "
-                                  "time in the header line. It is shown as UTC, but any zone "
-                                  "written in that line is not read, so the zone is not "
-                                  "established."),
-    "kikFriendAdded": _meta("Friend Added", ('*/logs/friend_added.txt',), "user-plus"),
+                            multiline_columns=["Data"], output_types=['html', 'tsv', 'lava'],
+                            notes="Report Header (as stored) is the whole header line. Report From is its third "
+                                  "word. That it names the person who made the report is not "
+                                  "established here. Report Time (as stored) is the text after the "
+                                  "header's fourth word. What the time refers to and its zone, "
+                                  "when none is given, are not established here, so it is not "
+                                  "converted and not in the timeline. Data is the lines that "
+                                  "follow the header. Lines before the first header are listed "
+                                  "with no header."),
+    "kikFriendAdded": _meta("Friend Added", ('*/logs/friend_added.txt',), "user-plus",
+                             notes=_ZONE_NOTE),
     "kikGroupReceiveMsgPlatform": _meta("Group Receive Msg Platform",
                                         ('*/logs/group_receive_msg_platform.txt', '*/content/*'),
                                         "download", notes=_MEDIA_NOTES),
-    "kikGroupReceiveMsg": _meta("Group Receive Msg", ('*/logs/group_receive_msg.txt',), "users"),
+    "kikGroupReceiveMsg": _meta("Group Receive Msg", ('*/logs/group_receive_msg.txt',), "users",
+                                notes=_ZONE_NOTE),
     "kikGroupSendMsgPlatform": _meta("Group Send Msg Platform",
                                      ('*/logs/group_send_msg_platform.txt', '*/content/*'),
                                      "upload", notes=_MEDIA_NOTES),
-    "kikGroupSendMsg": _meta("Group Send Msg", ('*/logs/group_send_msg.txt',), "users"),
+    "kikGroupSendMsg": _meta("Group Send Msg", ('*/logs/group_send_msg.txt',), "users",
+                             notes=_ZONE_NOTE),
     "kikTextMessageData": _meta("Text Message Data",
-                                ('*/content/text-msg-data/*data-text.csv',), "file-text"),
-    "kikBinds": _meta("Binds", ('*/content/text-msg-data/*binds.csv',), "link"),
+                                ('*/content/text-msg-data/*data-text.csv',), "file-text",
+                                notes=_ZONE_NOTE),
+    "kikBinds": _meta("Binds", ('*/content/text-msg-data/*binds.csv',), "link",
+                      notes=_ZONE_NOTE),
 }
 
 import csv
@@ -210,7 +226,7 @@ def kikGroupReceiveMsgPlatform(context):
 def kikGroupReceiveMsg(context):
     headers = (('Timestamp', 'datetime'), 'User', 'Value', 'Other User', 'Info 1', 'Info 2')
     return _tab(context, 'group_receive_msg.txt', headers,
-                lambda item: (_ts(item[6]), item[1], item[2], item[3], item[4], item[5]), 6)
+                lambda item: (_ts(item[6]), item[1], item[2], item[3], item[4], item[5]), 7)
 
 
 @artifact_processor
@@ -234,22 +250,25 @@ def kikAbuseReport(context):
     data_list = []
     sources = _sources(context, lambda base: base.endswith('abuse'))
     for file_found in sources:
-        timestamp = report_from = ''
+        header = report_time = report_from = ''
+        in_report = False
         lines = []
         with open(file_found, encoding='unicode_escape') as f:
             for line in f:
                 if line.startswith('-------Report'):
-                    if lines:
-                        data_list.append((_ts(timestamp), report_from, '\n'.join(lines)))
+                    if in_report or lines:
+                        data_list.append((report_time, report_from, header, '\n'.join(lines)))
                         lines = []
+                    in_report = True
                     parts = line.split(' ')
                     report_from = parts[2] if len(parts) > 2 else ''
-                    timestamp = (parts[4].strip('(') + ' ' + parts[5]) if len(parts) > 5 else ''
+                    header = line.strip()
+                    report_time = ' '.join(parts[4:]).strip()
                 else:
                     lines.append(line.removesuffix('\n'))
-            if lines:
-                data_list.append((_ts(timestamp), report_from, '\n'.join(lines)))
-    data_headers = (('Timestamp', 'datetime'), 'Report From', 'Data')
+            if in_report or lines:
+                data_list.append((report_time, report_from, header, '\n'.join(lines)))
+    data_headers = ('Report Time (as stored)', 'Report From', 'Report Header (as stored)', 'Data')
     return data_headers, data_list, '\n'.join(sources)
 
 

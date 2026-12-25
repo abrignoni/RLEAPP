@@ -7,17 +7,20 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "Only message_1.json of each thread folder is read; check the folder for "
-                 "further message_N.json files. Media is looked up by the path the record names, "
-                 "in the folders from the JSON file up to its archive folder (the one above "
-                 "content, messages or the personal information folder, and above any "
-                 "your_..._activity folder) and no higher. If it is not there, a file elsewhere "
-                 "is used only when it is the one file found with that path and the folder the "
-                 "path starts from holds none of the JSON files this artifact reads. Such a file "
-                 "is not shown to belong to the record's archive. Only the photos and videos of "
-                 "a message are looked up. Other media keys, such as audio, are not reported. A "
-                 "Facebook export in the same input that has a messages/message_requests folder "
-                 "is also read, and its threads are listed here. Check Source File.",
+        "notes": "Only message_1.json of each thread folder is read; check the folder for further "
+                 "message_N.json files. Media is looked up by the path the record names, in the "
+                 "folders from the JSON file up to its archive folder (the one above content, "
+                 "messages or the personal information folder, and above any your_..._activity "
+                 "folder) and no higher. If it is not there, a file elsewhere is used only when it "
+                 "is the one file found with that path and the folder the path starts from holds "
+                 "none of the JSON files this artifact reads. Such a file is not shown to belong to "
+                 "the record's archive. Only the photos and videos of a message are looked up. Other "
+                 "media keys, such as audio, are not reported. Threads in a messages folder directly "
+                 "under your_facebook_activity are treated as a Facebook export and are not listed "
+                 "here. The path of the input folder, as it was given, counts too. Facebook Archive "
+                 "- Messages lists them, without the message type, unsent flag, thread type and "
+                 "participant status. Threads from any other export with a messages/message_requests "
+                 "folder are still listed. Check Source File.",
         "paths": ('*/messages/message_requests/*'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",
@@ -29,11 +32,16 @@ import os
 import json
 
 from scripts.ilapfuncs import artifact_processor, utf8_in_extended_ascii, check_in_media, convert_unix_ts_to_utc
+from scripts.facebook_export import is_facebook
 from scripts.instagram_media import ArchiveMedia
 
 @artifact_processor
 def instagramMessageReq(context):
-    files_found = context.get_files_found()
+    # A Facebook "Download Your Information" export has the same messages/message_requests layout,
+    # under your_facebook_activity. Facebook Archive - Messages reports those threads.
+    files_found = [
+        path for path in context.get_files_found()
+        if not is_facebook(context, path)]
     data_list = []
     source_paths = set()
     archive_media = ArchiveMedia(files_found, [

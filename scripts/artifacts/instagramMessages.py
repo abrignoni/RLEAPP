@@ -8,15 +8,20 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "Only message_1.json of each thread folder is read; check the folder for "
-                 "further message_N.json files. Media is looked up by the path the record names, "
-                 "in the folders from the JSON file up to its archive folder (the one above "
-                 "content, messages or the personal information folder, and above any "
-                 "your_..._activity folder) and no higher. If it is not there, a file elsewhere "
-                 "is used only when it is the one file found with that path and the folder the "
-                 "path starts from holds none of the JSON files this artifact reads. Such a file "
-                 "is not shown to belong to the record's archive. Only the photos and videos of "
-                 "a message are looked up. Other media keys, such as audio, are not reported.",
+        "notes": "Only message_1.json of each thread folder is read; check the folder for further "
+                 "message_N.json files. Media is looked up by the path the record names, in the "
+                 "folders from the JSON file up to its archive folder (the one above content, "
+                 "messages or the personal information folder, and above any your_..._activity "
+                 "folder) and no higher. If it is not there, a file elsewhere is used only when it "
+                 "is the one file found with that path and the folder the path starts from holds "
+                 "none of the JSON files this artifact reads. Such a file is not shown to belong to "
+                 "the record's archive. Only the photos and videos of a message are looked up. Other "
+                 "media keys, such as audio, are not reported. Threads in a messages folder directly "
+                 "under your_facebook_activity are treated as a Facebook export and are not listed "
+                 "here. The path of the input folder, as it was given, counts too. Facebook Archive "
+                 "- Messages lists them, without the message type, unsent flag, thread type and "
+                 "participant status. Threads from any other export with a messages/inbox folder are "
+                 "still listed. Check Source File.",
         "paths": ('*/messages/inbox/*'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",
@@ -28,6 +33,7 @@ import os
 import json
 
 from scripts.ilapfuncs import artifact_processor, utf8_in_extended_ascii, check_in_media, convert_unix_ts_to_utc
+from scripts.facebook_export import is_facebook
 from scripts.instagram_media import ArchiveMedia
 
 @artifact_processor
@@ -37,7 +43,7 @@ def instagramMessages(context):
     source_paths = set()
     archive_media = ArchiveMedia(files_found, [
         path for path in files_found if os.path.basename(str(path)).startswith('message_1.json')
-        and 'your_facebook_activity' not in str(path).replace('\\', '/')])
+        and not is_facebook(context, path)])
     for file_found in files_found:
         file_found = str(file_found)
 
@@ -47,7 +53,7 @@ def instagramMessages(context):
         # messages/inbox layout, under your_facebook_activity. Those threads
         # belong to the Facebook Archive module, so skip them here rather than
         # reporting Facebook messages under the Instagram category.
-        if 'your_facebook_activity' in file_found.replace('\\', '/'):
+        if is_facebook(context, file_found):
             continue
 
         if filename.startswith('message_1.json'):

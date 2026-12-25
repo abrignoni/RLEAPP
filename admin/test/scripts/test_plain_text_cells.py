@@ -67,12 +67,12 @@ class PlainTextCellsTest(unittest.TestCase):
         path.write_text(json.dumps(value), encoding='utf-8')
         return path
 
-    def run_artifact(self, module_name, function_name, *paths):
+    def run_artifact(self, module_name, function_name, *paths, seeker=None):
         """The artifact's TSV rows, checked against LAVA, and its page."""
         module = importlib.import_module(f'scripts.artifacts.{module_name}')
         report_folder = pathlib.Path(self.output_params.output_folder_base, '_HTML', 'Probe Category')
         report_folder.mkdir(parents=True, exist_ok=True)
-        seeker = types.SimpleNamespace(file_infos={}, directory=self.tmpdir)
+        seeker = seeker or types.SimpleNamespace(file_infos={}, directory=self.tmpdir)
         with mock.patch.object(module, 'logfunc', create=True):
             getattr(module, function_name)([str(path) for path in paths], str(report_folder), seeker, True)
         pages = list(pathlib.Path(self.tmpdir).rglob('*.temphtml'))
@@ -120,6 +120,14 @@ class PlainTextCellsTest(unittest.TestCase):
             self.tearDown()
             self.setUp()
 
+    def test_facebook_requests_are_not_instagram(self):
+        thread = {'participants': [{'name': 'One'}], 'messages': [
+            {'sender_name': 'One', 'timestamp_ms': 1700000000000, 'content': 'x'}]}
+        paths = [self.json_source(f'{root}/messages/message_requests/t/message_1.json', thread)
+                 for root in ('fb/your_facebook_activity', 'ig')]
+        rows, _ = self.run_artifact('instagramMessageReq', 'instagramMessageReq', *paths)
+        self.assertEqual([row['Source File'].replace('\\', '/').split('/')[-5] for row in rows], ['ig'])
+
     def test_instagram_profile_changes(self):
         path = self.json_source('account_information/profile_changes.json', {'profile_profile_change': [
             {'title': 'Name', 'string_map_data': {'Changed': {'value': AMPERSAND, 'timestamp': 1700000000},
@@ -135,6 +143,16 @@ class PlainTextCellsTest(unittest.TestCase):
         rows, page = self.run_artifact('facebookArchive', 'facebookArchiveMessages', path)
         self.assert_cell(rows, 'Reactions', 'One <1>: A&B\nTwo: C\nThree: D', page)
 
+    def test_facebook_shared_link(self):
+        path = self.json_source('your_facebook_activity/messages/message_requests/t/message_1.json', {
+            'participants': [{'name': 'One'}], 'title': 't', 'messages': [
+                {'sender_name': 'One', 'timestamp_ms': 1700000000000,
+                 'share': {'link': 'https://example.com/?a=1&b=2', 'share_text': 'x'}},
+                {'sender_name': 'One', 'timestamp_ms': 1700000001000, 'content': 'y'}]})
+        rows, page = self.run_artifact('facebookArchive', 'facebookArchiveMessages', path)
+        self.assert_cell(rows, 'Shared', 'link: https://example.com/?a=1&b=2\nshare_text: x', page)
+        self.assertEqual(rows[1]['Shared'], '')
+
     def test_icloud_exif(self):
         exif = Image.Exif()
         exif[305], exif[271] = 'made up', AMPERSAND
@@ -149,10 +167,15 @@ class PlainTextCellsTest(unittest.TestCase):
     def test_kik_abuse_report(self):
         path = self.source('logs/x_abuse')
         path.write_text('-------Report by one at (2023-11-14 22:13:20 UTC)\nfirst & <1>\nsecond\n'
-                        '-------Report by two at (2023-11-15 22:13:20 UTC)\nthird\n', encoding='utf-8')
+                        '-------Report by two at (2023-11-15 22:13:20 -0500)-------\n'
+                        '-------Report by three at (2023-11-16 22:13:20)\nthird\n', encoding='utf-8')
         rows, page = self.run_artifact('kikReturns', 'kikAbuseReport', path)
         self.assert_cell(rows, 'Data', 'first & <1>\nsecond', page)
-        self.assertEqual([row['Data'] for row in rows], ['first & <1>\nsecond', 'third'])
+        self.assertEqual([row['Data'] for row in rows], ['first & <1>\nsecond', '', 'third'])
+        self.assertEqual([(row['Report Time (as stored)'], row['Report From']) for row in rows], [
+            ('(2023-11-14 22:13:20 UTC)', 'one'), ('(2023-11-15 22:13:20 -0500)-------', 'two'),
+            ('(2023-11-16 22:13:20)', 'three')])
+        self.assertEqual(rows[0]['Report Header (as stored)'], '-------Report by one at (2023-11-14 22:13:20 UTC)')
 
     def test_kik_picture_url(self):
         path = self.source('package/subscriber-data-x_1.pdf')
