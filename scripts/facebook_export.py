@@ -1,44 +1,56 @@
 """Where a file sits in a Facebook "Download Your Information" export.
 
-The export keeps its content under your_facebook_activity, in the same messages layout an
-Instagram export uses, so that folder is what tells the two apart. When the folder input is
-your_facebook_activity itself, or a folder inside it, the staged paths no longer carry the name.
-It is then taken from the input folder's own path, which the seeker also matches patterns on.
+The export keeps its threads in your_facebook_activity/messages, laid out like an Instagram
+export's messages folder, so that pair of folders is what tells the two apart. It is also what
+the Facebook artifact's search pattern needs, so a thread is left out of the Instagram artifacts
+only when the Facebook one reads it. When the folder input is inside the export, the staged paths
+no longer carry those names. They are then taken from the input folder's own path, which the
+folder seeker matches patterns on too.
 """
 import os
 
 ACTIVITY_FOLDER = 'your_facebook_activity'
 
 
-def input_prefix(context):
-    """The input folder's path from your_facebook_activity down, or '' when it is not in one.
+def _parts(path):
+    return [part for part in str(path).replace('\\', '/').split('/') if part]
 
-    Only the folder seeker has a directory.
-    """
+
+def _input_parts(context):
+    """The input folder's whole path. Only the folder seeker has a directory."""
     directory = getattr(context.get_seeker(), 'directory', None)
-    if not directory:
-        return ''
-    parts = os.path.abspath(str(directory)).replace('\\', '/').split('/')
-    return '/'.join(parts[parts.index(ACTIVITY_FOLDER):]) if ACTIVITY_FOLDER in parts else ''
+    return _parts(os.path.abspath(str(directory))) if directory else []
+
+
+def _activity_index(parts):
+    """The position of the last your_facebook_activity that directly holds messages, or None."""
+    found = [index for index, pair in enumerate(zip(parts, parts[1:])) if pair == (ACTIVITY_FOLDER, 'messages')]
+    return found[-1] if found else None
 
 
 def is_facebook(context, path):
-    """True when path, a staged file, was under your_facebook_activity."""
-    relative = str(context.get_relative_path(str(path))).replace('\\', '/')
-    return ACTIVITY_FOLDER in relative.split('/') or bool(input_prefix(context))
+    """True when path, a staged file, was in your_facebook_activity/messages."""
+    return _activity_index(_input_parts(context) + _parts(context.get_relative_path(str(path)))) is not None
 
 
 def media_path(context, path, uri):
-    """Where the file a record in path names by uri is staged. uri starts at the export's root."""
-    normalized = str(path).replace('\\', '/')
-    relative = str(context.get_relative_path(str(path))).replace('\\', '/')
-    prefix = input_prefix(context)
-    if ACTIVITY_FOLDER in relative.split('/'):
-        start = len(normalized) - len(relative) if normalized.endswith(relative) else 0
-        root = str(path)[:normalized.index(f'/{ACTIVITY_FOLDER}/', max(start - 1, 0))]
-    elif prefix and normalized.endswith('/' + relative) and uri.startswith(prefix + '/'):
-        root = str(path)[:-len(relative) - 1]
-        uri = uri[len(prefix) + 1:]
+    """Where the file that a record in path names by uri is staged, or '' when it is outside the
+    input. uri starts at the folder that holds your_facebook_activity."""
+    path = str(path)
+    inside = _parts(context.get_relative_path(path))
+    staged = _parts(path)
+    if staged[-len(inside):] != inside:
+        # Staged under another name than the evidence's: go by the staged path alone.
+        inside, above = staged, []
     else:
+        above = _input_parts(context)
+    index = _activity_index(above + inside)
+    if index is None:
         return ''
-    return os.path.join(root, uri.replace('/', os.sep))
+    wanted = (above + inside)[:index] + _parts(uri)
+    if wanted[:len(above)] != above or '..' in wanted:
+        return ''
+    root = path
+    for _ in inside:
+        root = os.path.dirname(root)
+    return os.path.join(root, *wanted[len(above):])

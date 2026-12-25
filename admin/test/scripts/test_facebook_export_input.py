@@ -27,7 +27,9 @@ class FacebookExportInputTest(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.root = pathlib.Path(folder.name)
+        self.root = pathlib.Path(folder.name) / 'evidence'
+        self.output = pathlib.Path(folder.name) / 'reports'
+        self.output.mkdir()
         self.addCleanup(Context.clear)
         saved = {name: getattr(OutputParameters, name) for name in vars(OutputParameters)
                  if name.startswith('screen_output_file_path')}
@@ -49,7 +51,7 @@ class FacebookExportInputTest(unittest.TestCase):
 
     def run_input(self, directory):
         """{artifact: (rows, media files checked in)} for a folder input."""
-        output = pathlib.Path(tempfile.mkdtemp(dir=self.root))
+        output = pathlib.Path(tempfile.mkdtemp(dir=self.output))
         params = OutputParameters(str(output))
         results = {}
         with mock.patch('scripts.search_files.logfunc'):
@@ -81,6 +83,22 @@ class FacebookExportInputTest(unittest.TestCase):
                 self.assertEqual(self.run_input(directory), {
                     'facebookArchiveMessages': (2, photos), 'instagramMessageReq': (0, []),
                     'instagramMessages': (0, [])})
+
+    def test_the_folder_name_twice_in_the_path(self):
+        root = self.export('your_facebook_activity/fb', 'your_facebook_activity')
+        for directory in (root / 'your_facebook_activity', root, root.parent.parent):
+            with self.subTest(input=str(directory.relative_to(self.root))):
+                self.assertEqual(self.run_input(directory), {
+                    'facebookArchiveMessages': (2, [b'photo inbox', b'photo message_requests']),
+                    'instagramMessageReq': (0, []), 'instagramMessages': (0, [])})
+
+    def test_an_instagram_export_kept_under_that_folder_name(self):
+        root = self.export('case/your_facebook_activity/ig', 'your_instagram_activity')
+        for directory in (root, root.parent, root.parent.parent):
+            with self.subTest(input=str(directory.relative_to(self.root))):
+                self.assertEqual(self.run_input(directory), {
+                    'facebookArchiveMessages': (0, []), 'instagramMessageReq': (1, [b'photo message_requests']),
+                    'instagramMessages': (1, [b'photo inbox'])})
 
     def test_an_instagram_export_is_still_instagram(self):
         for activity in ('your_instagram_activity', ''):
