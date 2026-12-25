@@ -28,6 +28,7 @@ import os
 import json
 
 from scripts.ilapfuncs import artifact_processor, utf8_in_extended_ascii, check_in_media, convert_unix_ts_to_utc
+from scripts.facebook_export import is_facebook
 from scripts.instagram_media import ArchiveMedia
 
 @artifact_processor
@@ -37,7 +38,7 @@ def instagramMessages(context):
     source_paths = set()
     archive_media = ArchiveMedia(files_found, [
         path for path in files_found if os.path.basename(str(path)).startswith('message_1.json')
-        and 'your_facebook_activity' not in str(path).replace('\\', '/')])
+        and not is_facebook(context, path)])
     for file_found in files_found:
         file_found = str(file_found)
 
@@ -47,7 +48,7 @@ def instagramMessages(context):
         # messages/inbox layout, under your_facebook_activity. Those threads
         # belong to the Facebook Archive module, so skip them here rather than
         # reporting Facebook messages under the Instagram category.
-        if 'your_facebook_activity' in file_found.replace('\\', '/'):
+        if is_facebook(context, file_found):
             continue
 
         if filename.startswith('message_1.json'):

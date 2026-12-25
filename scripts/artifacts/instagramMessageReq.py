@@ -19,9 +19,8 @@ __artifacts_v2__ = {
                  "Threads under a your_facebook_activity folder are treated as a Facebook "
                  "export and are not listed here. Facebook Archive - Messages lists them, without "
                  "the message type, unsent flag, thread type and participant status. Threads from "
-                 "any other export with a messages/message_requests folder are still listed, as are "
-                 "those of a your_facebook_activity folder selected as the input itself, which "
-                 "Facebook Archive - Messages does not read. Check Source File.",
+                 "any other export with a messages/message_requests folder are still listed. Check "
+                 "Source File.",
         "paths": ('*/messages/message_requests/*'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",
@@ -33,6 +32,7 @@ import os
 import json
 
 from scripts.ilapfuncs import artifact_processor, utf8_in_extended_ascii, check_in_media, convert_unix_ts_to_utc
+from scripts.facebook_export import is_facebook
 from scripts.instagram_media import ArchiveMedia
 
 @artifact_processor
@@ -41,7 +41,7 @@ def instagramMessageReq(context):
     # under your_facebook_activity. Facebook Archive - Messages reports those threads.
     files_found = [
         path for path in context.get_files_found()
-        if 'your_facebook_activity' not in str(context.get_relative_path(path)).replace('\\', '/').split('/')]
+        if not is_facebook(context, path)]
     data_list = []
     source_paths = set()
     archive_media = ArchiveMedia(files_found, [

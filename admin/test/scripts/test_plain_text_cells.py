@@ -67,12 +67,12 @@ class PlainTextCellsTest(unittest.TestCase):
         path.write_text(json.dumps(value), encoding='utf-8')
         return path
 
-    def run_artifact(self, module_name, function_name, *paths):
+    def run_artifact(self, module_name, function_name, *paths, seeker=None):
         """The artifact's TSV rows, checked against LAVA, and its page."""
         module = importlib.import_module(f'scripts.artifacts.{module_name}')
         report_folder = pathlib.Path(self.output_params.output_folder_base, '_HTML', 'Probe Category')
         report_folder.mkdir(parents=True, exist_ok=True)
-        seeker = types.SimpleNamespace(file_infos={}, directory=self.tmpdir)
+        seeker = seeker or types.SimpleNamespace(file_infos={}, directory=self.tmpdir)
         with mock.patch.object(module, 'logfunc', create=True):
             getattr(module, function_name)([str(path) for path in paths], str(report_folder), seeker, True)
         pages = list(pathlib.Path(self.tmpdir).rglob('*.temphtml'))

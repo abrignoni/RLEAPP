@@ -377,6 +377,7 @@ import json
 import os
 import re
 
+from scripts import facebook_export
 from scripts.ilapfuncs import (artifact_processor, utf8_in_extended_ascii,
                                convert_unix_ts_to_utc, check_in_media, logfunc)
 
@@ -766,7 +767,7 @@ def facebookArchivePayments(context):
     return data_headers, data_list, file_found
 
 
-def _thread_media(message, export_root):
+def _thread_media(context, message, file_found):
     """Resolve a DYI message's media items to on-disk paths and check them in.
 
     Returns a list of checked-in media references, which the report renders as a
@@ -782,7 +783,7 @@ def _thread_media(message, export_root):
     if isinstance(sticker, dict) and sticker.get('uri'):
         items.append(sticker['uri'])
     for uri in items:
-        media_path = os.path.join(export_root, uri.replace('/', os.sep))
+        media_path = facebook_export.media_path(context, file_found, uri)
         if os.path.exists(media_path):
             ref = check_in_media(media_path, os.path.basename(media_path))
             if ref:
@@ -818,8 +819,7 @@ def facebookArchiveMessages(context):
         normalized = file_found.replace('\\', '/')
         if not _MESSAGE_FILE.fullmatch(os.path.basename(normalized)):
             continue
-        marker = '/your_facebook_activity/'
-        if marker not in normalized:
+        if not facebook_export.is_facebook(context, file_found):
             continue
         loaded = _load(file_found)
         if not isinstance(loaded, dict):
@@ -827,7 +827,6 @@ def facebookArchiveMessages(context):
         messages = loaded.get('messages')
         if not isinstance(messages, list):
             continue
-        export_root = file_found[:file_found.replace('\\', '/').index(marker)]
         participants = ', '.join(
             _fix(p.get('name', '')) for p in loaded.get('participants') or []
             if isinstance(p, dict))
@@ -838,7 +837,7 @@ def facebookArchiveMessages(context):
             data_list.append((
                 convert_unix_ts_to_utc(timestamp / 1000) if timestamp else '',
                 _fix(message.get('sender_name', '')), thread, _fix(message.get('content', '')),
-                _thread_media(message, export_root), _shared(message), participants, _reactions(message),
+                _thread_media(context, message, file_found), _shared(message), participants, _reactions(message),
                 context.get_relative_path(file_found)))
             rows += 1
         if rows:
