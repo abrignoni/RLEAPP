@@ -17,9 +17,9 @@ def _parts(path):
 
 
 def _input_parts(context):
-    """The input folder's whole path. Only the folder seeker has a directory."""
-    directory = getattr(context.get_seeker(), 'directory', None)
-    return _parts(os.path.abspath(str(directory))) if directory else []
+    """The input folder's path as it was given, which is the form the folder seeker matches
+    patterns on. Only that seeker has a directory."""
+    return _parts(getattr(context.get_seeker(), 'directory', None) or '')
 
 
 def _activity_index(parts):
@@ -37,20 +37,19 @@ def media_path(context, path, uri):
     """Where the file that a record in path names by uri is staged, or '' when it is outside the
     input. uri starts at the folder that holds your_facebook_activity."""
     path = str(path)
-    inside = _parts(context.get_relative_path(path))
-    staged = _parts(path)
-    if staged[-len(inside):] != inside:
+    above, inside = _input_parts(context), _parts(context.get_relative_path(path))
+    if _parts(path)[-len(inside):] != inside:
         # Staged under another name than the evidence's: go by the staged path alone.
-        inside, above = staged, []
-    else:
-        above = _input_parts(context)
+        above, inside = [], _parts(path)
     index = _activity_index(above + inside)
-    if index is None:
+    wanted = _parts(uri)
+    if index is None or '..' in wanted:
         return ''
-    wanted = (above + inside)[:index] + _parts(uri)
-    if wanted[:len(above)] != above or '..' in wanted:
+    outside = above[index:]
+    if wanted[:len(outside)] != outside:
         return ''
+    # Climbing from path keeps its drive or share, which its parts do not.
     root = path
-    for _ in inside:
+    for _ in range(len(inside) - max(index - len(above), 0)):
         root = os.path.dirname(root)
-    return os.path.join(root, *wanted[len(above):])
+    return os.path.join(root, *wanted[len(outside):])

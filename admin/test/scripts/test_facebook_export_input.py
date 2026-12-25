@@ -4,14 +4,19 @@ The search patterns match the input folder's whole path, so your_facebook_activi
 folder inside it, selected as the input is found, but its name is not in the staged paths.
 """
 import json
+import ntpath
+import os
 import pathlib
+import posixpath
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
 
+from scripts import facebook_export  # noqa: E402
 from scripts.artifacts import facebookArchive, instagramMessageReq, instagramMessages  # noqa: E402
 from scripts.context import Context  # noqa: E402
 from scripts.ilapfuncs import OutputParameters  # noqa: E402
@@ -91,6 +96,35 @@ class FacebookExportInputTest(unittest.TestCase):
                 self.assertEqual(self.run_input(directory), {
                     'facebookArchiveMessages': (2, [b'photo inbox', b'photo message_requests']),
                     'instagramMessageReq': (0, []), 'instagramMessages': (0, [])})
+
+    def test_relative_inputs_are_reported_once(self):
+        activity = self.export('fb', 'your_facebook_activity') / 'your_facebook_activity'
+        self.addCleanup(os.chdir, os.getcwd())
+        for folder, given in ((activity.parent, 'your_facebook_activity'), (activity, 'messages'), (activity, '.'),
+                              (activity / 'messages', '../../your_facebook_activity/messages')):
+            with self.subTest(given=given):
+                os.chdir(folder)
+                results = self.run_input(given)
+                facebook, *instagram = [results[name] for name in ARTIFACTS]
+                if 'your_facebook_activity' in given:
+                    self.assertEqual((facebook, instagram), (
+                        (2, [b'photo inbox', b'photo message_requests']), [(0, []), (0, [])]))
+                else:  # The name is not in the path the patterns are matched on.
+                    self.assertEqual((facebook[0], [rows for rows, _ in instagram]), (0, [1, 1]))
+
+    def test_media_of_a_folder_staged_under_another_name(self):
+        for paths, path, root in (
+                (ntpath, r'C:\case\data\fb_export', r'C:\case\data\fb_export'),
+                (ntpath, r'\\?\C:\case\data\fb_export', r'\\?\C:\case\data\fb_export'),
+                (posixpath, '/case/data/fb_export', '/case/data/fb_export')):
+            context = types.SimpleNamespace(
+                get_seeker=lambda: None,
+                get_relative_path=lambda _: 'fb:export/your_facebook_activity/messages/inbox/t/message_1.json')
+            staged = paths.join(path, 'your_facebook_activity', 'messages', 'inbox', 't', 'message_1.json')
+            with self.subTest(path=path), mock.patch.object(facebook_export.os, 'path', paths):
+                self.assertEqual(
+                    facebook_export.media_path(context, staged, 'your_facebook_activity/messages/a.jpg'),
+                    paths.join(root, 'your_facebook_activity', 'messages', 'a.jpg'))
 
     def test_an_instagram_export_kept_under_that_folder_name(self):
         root = self.export('case/your_facebook_activity/ig', 'your_instagram_activity')

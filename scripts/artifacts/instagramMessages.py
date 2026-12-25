@@ -18,10 +18,10 @@ __artifacts_v2__ = {
                  "the record's archive. Only the photos and videos of a message are looked up. Other "
                  "media keys, such as audio, are not reported. Threads in a messages folder directly "
                  "under your_facebook_activity are treated as a Facebook export and are not listed "
-                 "here. The path of the input folder counts too. Facebook Archive - Messages lists "
-                 "them, without the message type, unsent flag, thread type and participant status. "
-                 "Threads from any other export with a messages/inbox folder are still listed. Check "
-                 "Source File.",
+                 "here. The path of the input folder, as it was given, counts too. Facebook Archive "
+                 "- Messages lists them, without the message type, unsent flag, thread type and "
+                 "participant status. Threads from any other export with a messages/inbox folder are "
+                 "still listed. Check Source File.",
         "paths": ('*/messages/inbox/*'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",
