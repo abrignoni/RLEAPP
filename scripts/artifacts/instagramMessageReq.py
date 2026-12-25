@@ -4,15 +4,24 @@ __artifacts_v2__ = {
         "description": "Parses Instagram message requests from each thread's message_1.json in an Instagram data archive",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-08-30",
-        "last_update_date": "2026-12-08",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
         "notes": "Only message_1.json of each thread folder is read; check the folder for "
-                 "further message_N.json files. Media is looked up by the path the record names, in the folders from the JSON file up to its archive folder (the one above content, messages or the personal information folder, and above any your_..._activity folder) and no higher. If it is not there, a file elsewhere is used only when it is the one file found with that path and the folder the path starts from holds none of the JSON files this artifact reads. Such a file is not shown to belong to the record's archive.",
+                 "further message_N.json files. Media is looked up by the path the record names, "
+                 "in the folders from the JSON file up to its archive folder (the one above "
+                 "content, messages or the personal information folder, and above any "
+                 "your_..._activity folder) and no higher. If it is not there, a file elsewhere "
+                 "is used only when it is the one file found with that path and the folder the "
+                 "path starts from holds none of the JSON files this artifact reads. Such a file "
+                 "is not shown to belong to the record's archive. Only the photos and videos of "
+                 "a message are looked up. Other media keys, such as audio, are not reported. A "
+                 "Facebook export in the same input that has a messages/message_requests folder "
+                 "is also read, and its threads are listed here. Check Source File.",
         "paths": ('*/messages/message_requests/*'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",
-        "html_columns": ['Media','Reactions'],
+        "multiline_columns": ['Reactions'],
     }
 }
 
@@ -20,7 +29,6 @@ import os
 import json
 
 from scripts.ilapfuncs import artifact_processor, utf8_in_extended_ascii, check_in_media, convert_unix_ts_to_utc
-from scripts.html_safe import esc
 from scripts.instagram_media import ArchiveMedia
 
 @artifact_processor
@@ -57,7 +65,7 @@ def instagramMessageReq(context):
             
             
             for x in deserialized['messages']:
-                agregator_reac = ''
+                reaction_lines = []
                 media_items = []
                 share_info = ''
                 
@@ -82,25 +90,12 @@ def instagramMessageReq(context):
                 
                 reactions = x.get('reactions', '')
                 if reactions:
-                    counter = 0
-                    agregator_reac = agregator_reac + ('<table>')
                     for reac in reactions:
-                        if counter == 0:
-                            agregator_reac = agregator_reac +('<tr>')
                         reaction = reac.get('reaction', '')
                         reaction = utf8_in_extended_ascii(reaction)[1]
                         actor = reac.get('actor', '')
                         actor = utf8_in_extended_ascii(actor)[1]
-                            
-                        counter = counter + 1
-                        agregator_reac = agregator_reac + f'<td>{esc(reaction)}<br>{esc(actor)}</td>'
-                        #hacer uno que no tenga html
-                        if counter == 2:
-                            counter = 0
-                            agregator_reac = agregator_reac + ('</tr>')
-                    if counter == 1:
-                        agregator_reac = agregator_reac + ('</tr>')
-                    agregator_reac = agregator_reac + ('</table><br>')
+                        reaction_lines.append(f'{reaction} - {actor}')
                 
                 timestamp = convert_unix_ts_to_utc(timestamp) if timestamp else ''
                 content = x.get('content', '' )
@@ -130,7 +125,7 @@ def instagramMessageReq(context):
                             if ref:
                                 media_items.append(ref)
                 
-                data_list.append((timestamp, title, names, sender_name, content, media_items, agregator_reac, is_unsent, msg_type, thread_type, is_still_participant, context.get_relative_path(file_found)))
+                data_list.append((timestamp, title, names, sender_name, content, media_items, '\n'.join(reaction_lines), is_unsent, msg_type, thread_type, is_still_participant, context.get_relative_path(file_found)))
     
     data_headers = (('Timestamp', 'datetime'), 'Thread Title', 'Participants', 'Sender', 'Content', ('Media','media'), 'Reactions', 'Is Unsent', 'Type', 'Thread Type', 'Is Still Participant','Source File')
     return data_headers, data_list, '\n'.join(sorted(source_paths))

@@ -59,12 +59,12 @@ def write_fixture(root):
                          '<one>;two', '', token, ident))
             for name in token.split(';'):
                 expected[direction].append((None, '2025-12-01 12:00:00', direction,
-                                            '+12025550101', '&lt;one&gt;<br>two',
+                                            '+12025550101', '<one>\ntwo',
                                             selected, name, status, ident, csv_rel))
         rows.append(('2025-12-01 12:00:00', 'mms', direction, '', '', '',
                      'smil.png;null.png;text0.png;a.smi;b.sml;c.txt;0', 'ignored'))
         expected[direction].append((None, '2025-12-02 12:00:00', direction, '+12025550101',
-                                    '&lt;one&gt;<br>two', f'{base}/2025-12-02/second.png',
+                                    '<one>\ntwo', f'{base}/2025-12-02/second.png',
                                     'second.png', 'linked', 'second', second_rel))
     rows.append(('2025-12-01 12:00:00', 'sms', 'in', '', '', '', 'same.png', 'sms'))
     second = [('2025-12-02 12:00:00', 'mms', d, '+12025550101', '<one>;two', '',

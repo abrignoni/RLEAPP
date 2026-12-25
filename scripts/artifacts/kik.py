@@ -17,7 +17,7 @@ __artifacts_v2__ = {
         "description": "Profile picture URLs and original/scaled MD5 values from the subscriber PDF, paired by their order in the extracted text",
         "author": "@OneSixForensics",
         "creation_date": "2026-05-08",
-        "last_update_date": "2026-06-25",
+        "last_update_date": "2026-12-24",
         "requirements": "pdfminer.six",
         "category": "Kik",
         "notes": "Located at package/subscriber-data-<username>_<id>.pdf. URLs and MD5 values "
@@ -25,7 +25,6 @@ __artifacts_v2__ = {
                  "the PDF.",
         "paths": ('*/package/subscriber-data-*.pdf',),
         "output_types": ['html', 'tsv', 'lava'],
-        "html_columns": ['Profile Pic URL'],
         "artifact_icon": "photo"
     },
     "kik_subscriber_events": {
@@ -254,7 +253,6 @@ import re
 from datetime import datetime, timedelta, timezone
 
 from scripts.ilapfuncs import artifact_processor, check_in_media, logfunc
-from scripts.html_safe import safe_url
 
 try:
     from pdfminer.high_level import extract_text as pdf_extract_text
@@ -456,7 +454,7 @@ def kik_subscriber_pics(context):
             orig_md5 = pic_orig_md5s[i].upper() if i < len(pic_orig_md5s) else ''
             scaled_md5 = pic_scaled_md5s[i].upper() if i < len(pic_scaled_md5s) else ''
             data_list.append((
-                safe_url(url),
+                url,
                 orig_md5, scaled_md5, rel_source
             ))
 

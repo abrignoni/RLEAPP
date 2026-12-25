@@ -1,0 +1,110 @@
+{
+  "metadata": {
+    "module_name": "synchronoss",
+    "artifact_name": "Synchronoss - MMS Media Received",
+    "function_name": "synchronoss_mms_received",
+    "case_number": "caseSYNTH001",
+    "number_of_columns": 10,
+    "number_of_rows": 6,
+    "total_data_size_bytes": 1333,
+    "media_checkins": 4,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/synchronoss/testdata.synchronoss.synchronoss_mms_received.caseSYNTH001.zip",
+    "start_time": "2026-12-25T02:52:42.665863+00:00",
+    "end_time": "2026-12-25T02:52:42.703776+00:00",
+    "run_time_seconds": 0.0007429122924804688,
+    "last_commit": {
+      "hash": "202183301d67bfc69fe73e95c18f9ef66fc3691b",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-24T21:52:33-05:00",
+      "message": "Store plain text in the cells that carried HTML"
+    }
+  },
+  "headers": [
+    "Date",
+    "Date (as stored)",
+    "Direction",
+    "Sender",
+    "Recipients",
+    "Media",
+    "Filename",
+    "Link Status",
+    "Message ID",
+    "Source File"
+  ],
+  "data": [
+    [
+      1764550800,
+      "2025-12-01T01:00:00.000Z",
+      "in",
+      "+12085552222",
+      "+12085550000",
+      "mock_hash_for_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg",
+      "linked",
+      "1764550800000:d3",
+      "SYNTH001LCIDHASH/messages/20251201.csv"
+    ],
+    [
+      1764551100,
+      "2025-12-01T01:05:00.000Z",
+      "in",
+      "+12085552222",
+      "+12085550000",
+      "mock_hash_for_recording000000.amr",
+      "recording000000.amr",
+      "linked",
+      "1764551100000:d4",
+      "SYNTH001LCIDHASH/messages/20251201.csv"
+    ],
+    [
+      1764554400,
+      "2025-12-01T02:00:00.000Z",
+      "in",
+      "+12085553333",
+      "+12085550000\n+12085554444\n+12085555555",
+      "mock_hash_for_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.jpg",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.jpg",
+      "linked",
+      "1764554400000:d5",
+      "SYNTH001LCIDHASH/messages/20251201.csv"
+    ],
+    [
+      1764572400,
+      "2025-12-01T07:00:00.000Z",
+      "in",
+      "+12085552222",
+      "+12085550000",
+      "",
+      "9999999999999999999999999999999999999999999999999999999999999999.jpg",
+      "referenced; file not in daily folder",
+      "1764572400000:d14",
+      "SYNTH001LCIDHASH/messages/20251201.csv"
+    ],
+    [
+      1764669600,
+      "2025-12-02T10:00:00.000Z",
+      "in",
+      "+12085551111",
+      "+12085550000",
+      "mock_hash_for_dup.jpg",
+      "dup.jpg",
+      "linked",
+      "1764669600000:d13",
+      "SYNTH001LCIDHASH/messages/20251202.csv"
+    ],
+    [
+      1764752400,
+      "2025-12-03T09:00:00.000Z",
+      "in",
+      "+12085559999",
+      "+12085550000",
+      "",
+      "dup.jpg",
+      "not linked; name present in 2 date folders, none matching message date 2025-12-03; manual review required",
+      "1764752400000:d12",
+      "SYNTH001LCIDHASH/messages/20251201.csv"
+    ]
+  ]
+}

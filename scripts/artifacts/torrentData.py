@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "file's directory, file name and length.",
         "author": "@AlexisBrignoni",
         "creation_date": "2023-09-27",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "bencoding",
         "category": "Other Files",
         "notes": "Info Hash is the SHA-1, in upper case, of the bytes of the info dictionary as "
@@ -14,12 +14,13 @@ __artifacts_v2__ = {
                  "each listed file gives one line: Directory is every path component before the "
                  "last, joined with '/', and File is the last. For a torrent with a length key "
                  "and no files list, one line gives the torrent name as File and that length. "
-                 "Reference: BitTorrent.org, "
-                 "'BEP 3: The BitTorrent Protocol Specification', "
+                 "Files listed only in a version 2 file tree (BEP 52) are not read, and Path is "
+                 "blank for such a torrent. "
+                 "Reference: BitTorrent.org, 'BEP 3: The BitTorrent Protocol Specification', "
                  "https://www.bittorrent.org/beps/bep_0003.html",
         "paths": ('*/*.torrent',),
         "output_types": ['html', 'tsv', 'lava'],
-        "html_columns": ["Path"],
+        "multiline_columns": ["Path"],
         "artifact_icon": "cloud-download",
     }
 }
@@ -29,7 +30,6 @@ import hashlib
 import bencoding
 
 from scripts.ilapfuncs import artifact_processor
-from scripts.html_safe import esc
 
 
 def _decode(value):
@@ -105,14 +105,11 @@ def torrentData(context):
             path_parts = fileinfo.get(b'path', [])
             dirr = '/'.join(str(_decode(part)) for part in path_parts[:-1])
             filen = _decode(path_parts[-1]) if path_parts else ''
-            rows.append(f'<tr><td>{esc(dirr)}</td><td>{esc(filen)}</td><td>{esc(length)}</td></tr>')
+            rows.append(f'Directory: {dirr}, File: {filen}, Length: {length}')
         if b'files' not in info and b'length' in info:
-            rows.append(f'<tr><td></td><td>{esc(torrentname)}</td>'
-                        f'<td>{esc(info.get(b"length", ""))}</td></tr>')
-        path_table = ('<table><tr><th>Directory</th><th>File</th><th>Length</th></tr>'
-                      + ''.join(rows) + '</table>') if rows else ''
+            rows.append(f'Directory: , File: {torrentname}, Length: {info.get(b"length", "")}')
 
-        data_list.append((torrentname, info_hash, path_table))
+        data_list.append((torrentname, info_hash, '\n'.join(rows)))
 
     data_headers = ('Torrent Name', 'Info Hash', 'Path')
     return data_headers, data_list, context.get_relative_path(source_path)

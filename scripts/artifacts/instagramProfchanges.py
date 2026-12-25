@@ -4,14 +4,16 @@ __artifacts_v2__ = {
         "description": "Parses profile changes from an Instagram data archive (profile_changes.json)",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-08-20",
-        "last_update_date": "2026-12-08",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "",
+        "notes": "An entry with no title is not reported. Items lists each stored label, key and "
+                 "value, one per line. Values whose key contains the word timestamp are "
+                 "converted to UTC.",
         "paths": ('*/account_information/profile_changes.json',
                   '*/personal_information/profile_changes.json'),
         "output_types": ['html', 'tsv', 'lava'],
-        "html_columns": ["Items"],
+        "multiline_columns": ["Items"],
         "artifact_icon": "brand-instagram",
     }
 }
@@ -20,7 +22,6 @@ import os
 import json
 
 from scripts.ilapfuncs import artifact_processor, convert_unix_ts_to_utc
-from scripts.html_safe import esc
 
 
 @artifact_processor
@@ -38,7 +39,7 @@ def instagramProfchanges(context):
                 if not x.get('title'):
                     continue
                 title = x.get('title', '')
-                aggregator = ''
+                items = []
                 for section in ('media_map_data', 'string_map_data'):
                     block = x.get(section)
                     if not block:
@@ -47,8 +48,8 @@ def instagramProfchanges(context):
                         for c, d in z.items():
                             if d and 'timestamp' in c:
                                 d = convert_unix_ts_to_utc(d)
-                            aggregator += f'{esc(y)} - {esc(c)} - {esc(d)} <br>'
-                data_list.append((title, aggregator, context.get_relative_path(file_found)))
+                            items.append(f"{y} - {c} - {'' if d is None else d}")
+                data_list.append((title, '\n'.join(items), context.get_relative_path(file_found)))
 
     data_headers = ('Title', 'Items', 'Source File')
     return data_headers, data_list, '\n'.join(sorted(source_paths))

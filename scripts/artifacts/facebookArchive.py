@@ -307,31 +307,37 @@ __artifacts_v2__ = {
         "description": "Messenger threads from a Facebook Download Your Information export",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-22",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Meta (Facebook, Instagram, WhatsApp)",
-        "notes": "Read from the files named message_<number>.json under your_facebook_activity/messages "
-                 "in a Facebook Download Your Information (DYI) export, so every numbered message file "
-                 "of a thread is read. Rows are in the order the files are supplied and, within a file, "
-                 "in stored order; they are not sorted by time. Reading more than one numbered file of "
-                 "a thread was not exercised on the tested export. The read is not limited to "
-                 "particular folders under messages. This is the DYI message shape (participants as name objects, title, and "
-                 "messages with sender_name, timestamp_ms and content), which is distinct from the "
-                 "camelCase Messenger export that the Facebook Messenger module reads. The Facebook and "
-                 "Instagram DYI message trees have the same layout and are told apart by the "
-                 "your_facebook_activity path, so this artifact reads only the Facebook side. Timestamp "
-                 "is Unix milliseconds. Sender and message text are repaired from the export's "
-                 "Latin-1-escaped UTF-8. Thread is the thread title where present, otherwise the thread "
-                 "folder name. Participants lists the thread's members. Media renders the photos, "
-                 "videos, gifs, audio, files and stickers a message carries, resolved from each item's "
-                 "uri relative to the export root and checked in from disk. Reactions joins each "
-                 "reaction with the actor who left it. Direction is not asserted because the export "
-                 "does not mark which participant is the account owner. Field mapping was done against "
-                 "a private sample; no sample data is recorded for it.",
+        "notes": "Read from the files named message_<number>.json under "
+                 "your_facebook_activity/messages in a Facebook Download Your Information (DYI) "
+                 "export, including every numbered file of a thread. A file that cannot be read "
+                 "as JSON is skipped and not logged. Rows are in the order the files are "
+                 "supplied and, within a file, in stored order; they are not sorted by time. "
+                 "Reading more than one numbered file of a thread was not exercised on the "
+                 "tested export. The read is not limited to particular folders under messages. "
+                 "This is the DYI message shape (participants as name objects, title, and "
+                 "messages with sender_name, timestamp_ms and content), which is distinct from "
+                 "the camelCase Messenger export that the Facebook Messenger module reads. "
+                 "Instagram exports can use the same messages folder layout. This artifact reads "
+                 "only files under your_facebook_activity. Timestamp is the stored timestamp_ms "
+                 "value, read as Unix milliseconds and shown in UTC. Sender, message text, "
+                 "thread title, participants and reactions are repaired from the export's "
+                 "Latin-1-escaped UTF-8. Thread is the thread title where present, otherwise the "
+                 "thread folder name. Participants lists the names in the file's participants "
+                 "list. Media renders the photos, videos, gifs, audio, files and stickers a "
+                 "message carries, resolved from each item's uri relative to the export root and "
+                 "checked in from disk. An item whose file is not found at that path is not "
+                 "shown and not logged, so a blank Media cell does not mean the message had no "
+                 "media. Reactions joins each reaction with the actor who left it. Direction is "
+                 "not reported. The fields read from the message files do not show which "
+                 "participant is the account owner. Field mapping was done against a private "
+                 "sample; no sample data is recorded for it.",
         "paths": ('*/your_facebook_activity/messages/*',),
         "output_types": "standard",
         "artifact_icon": "brand-messenger",
-        "html_columns": ['Media', 'Reactions'],
+        "multiline_columns": ['Reactions'],
         "data_views": {
             "conversation": {
                 "conversationDiscriminatorColumn": "Thread",
@@ -372,7 +378,6 @@ import re
 
 from scripts.ilapfuncs import (artifact_processor, utf8_in_extended_ascii,
                                convert_unix_ts_to_utc, check_in_media, logfunc)
-from scripts.html_safe import esc
 
 _MSG_MEDIA_KEYS = ('photos', 'videos', 'gifs', 'audio_files', 'files')
 _MESSAGE_FILE = re.compile(r'message_\d+\.json')
@@ -788,9 +793,8 @@ def _reactions(message):
     out = []
     for reaction in message.get('reactions') or []:
         if isinstance(reaction, dict):
-            out.append(f"{esc(_fix(reaction.get('actor', '')))}: "
-                       f"{esc(_fix(reaction.get('reaction', '')))}")
-    return '<br>'.join(out)
+            out.append(f"{_fix(reaction.get('actor', ''))}: {_fix(reaction.get('reaction', ''))}")
+    return '\n'.join(out)
 
 
 @artifact_processor
