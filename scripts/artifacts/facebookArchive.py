@@ -323,21 +323,22 @@ __artifacts_v2__ = {
                  "Instagram exports can use the same messages folder layout. This artifact reads "
                  "only files under your_facebook_activity. Timestamp is the stored timestamp_ms "
                  "value, read as Unix milliseconds and shown in UTC. Sender, message text, "
-                 "thread title, participants and reactions are repaired from the export's "
-                 "Latin-1-escaped UTF-8. Thread is the thread title where present, otherwise the "
+                 "thread title, participants, shared details and reactions are repaired from the "
+                 "export's Latin-1-escaped UTF-8. Thread is the thread title where present, otherwise the "
                  "thread folder name. Participants lists the names in the file's participants "
                  "list. Media renders the photos, videos, gifs, audio, files and stickers a "
                  "message carries, resolved from each item's uri relative to the export root and "
                  "checked in from disk. An item whose file is not found at that path is not "
                  "shown and not logged, so a blank Media cell does not mean the message had no "
-                 "media. Reactions joins each reaction with the actor who left it. Direction is "
+                 "media. Shared lists the keys and values of a message's share object, such as a "
+                 "link. Reactions joins each reaction with the actor who left it. Direction is "
                  "not reported. The fields read from the message files do not show which "
                  "participant is the account owner. Field mapping was done against a private "
                  "sample; no sample data is recorded for it.",
         "paths": ('*/your_facebook_activity/messages/*',),
         "output_types": "standard",
         "artifact_icon": "brand-messenger",
-        "multiline_columns": ['Reactions'],
+        "multiline_columns": ['Shared', 'Reactions'],
         "data_views": {
             "conversation": {
                 "conversationDiscriminatorColumn": "Thread",
@@ -789,6 +790,14 @@ def _thread_media(message, export_root):
     return refs
 
 
+def _shared(message):
+    """The keys of a message's share object, one per line, named as stored."""
+    share = message.get('share')
+    if not isinstance(share, dict):
+        return _fix(share)
+    return '\n'.join(f'{_fix(key)}: {_fix(value)}' for key, value in share.items())
+
+
 def _reactions(message):
     out = []
     for reaction in message.get('reactions') or []:
@@ -800,7 +809,7 @@ def _reactions(message):
 @artifact_processor
 def facebookArchiveMessages(context):
     data_headers = (
-        ('Timestamp', 'datetime'), 'Sender', 'Thread', 'Message', ('Media', 'media'),
+        ('Timestamp', 'datetime'), 'Sender', 'Thread', 'Message', 'Shared', ('Media', 'media'),
         'Participants', 'Reactions', 'Source File')
     data_list = []
     source_paths = []
@@ -829,7 +838,7 @@ def facebookArchiveMessages(context):
             data_list.append((
                 convert_unix_ts_to_utc(timestamp / 1000) if timestamp else '',
                 _fix(message.get('sender_name', '')), thread, _fix(message.get('content', '')),
-                _thread_media(message, export_root), participants, _reactions(message),
+                _shared(message), _thread_media(message, export_root), participants, _reactions(message),
                 context.get_relative_path(file_found)))
             rows += 1
         if rows:
