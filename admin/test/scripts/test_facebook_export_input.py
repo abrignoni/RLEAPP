@@ -112,6 +112,20 @@ class FacebookExportInputTest(unittest.TestCase):
                 else:  # The name is not in the path the patterns are matched on.
                     self.assertEqual((facebook[0], [rows for rows, _ in instagram]), (0, [1, 1]))
 
+    def test_other_spellings_of_the_input(self):
+        root = self.export('fb', 'your_facebook_activity')
+        reported = [(2, [b'photo inbox', b'photo message_requests']), (0, []), (0, [])]
+        for tail in ('/', '/.', '/your_facebook_activity/', '/your_facebook_activity/.//', '/your_facebook_activity/messages/',
+                     '/your_facebook_activity/messages/.', '/your_facebook_activity/messages//',
+                     '/your_facebook_activity/messages/../messages', '/your_facebook_activity/../your_facebook_activity'):
+            with self.subTest(tail=tail):
+                results = self.run_input(f'{root}{tail}')
+                facebook, *instagram = [results[name] for name in ARTIFACTS]
+                if facebook[0]:
+                    self.assertEqual([facebook, *instagram], reported)
+                else:  # The pattern does not match this spelling, so nothing may be left out.
+                    self.assertEqual([rows for rows, _ in instagram], [1, 1])
+
     def test_media_of_a_folder_staged_under_another_name(self):
         for paths, path, root in (
                 (ntpath, r'C:\case\data\fb_export', r'C:\case\data\fb_export'),

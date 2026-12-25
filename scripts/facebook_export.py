@@ -12,44 +12,42 @@ import os
 ACTIVITY_FOLDER = 'your_facebook_activity'
 
 
-def _parts(path):
-    return [part for part in str(path).replace('\\', '/').split('/') if part]
+def _slashed(path):
+    return str(path).replace('\\', '/')
 
 
-def _input_parts(context):
-    """The input folder's path as it was given, which is the form the folder seeker matches
-    patterns on. Only that seeker has a directory."""
-    return _parts(getattr(context.get_seeker(), 'directory', None) or '')
-
-
-def _activity_index(parts):
-    """The position of the last your_facebook_activity that directly holds messages, or None."""
-    found = [index for index, pair in enumerate(zip(parts, parts[1:])) if pair == (ACTIVITY_FOLDER, 'messages')]
-    return found[-1] if found else None
+def _input_folder(context):
+    """The input folder as it was given, or ''. Only the folder seeker has a directory."""
+    return str(getattr(context.get_seeker(), 'directory', None) or '')
 
 
 def is_facebook(context, path):
-    """True when path, a staged file, was in your_facebook_activity/messages."""
-    return _activity_index(_input_parts(context) + _parts(context.get_relative_path(str(path)))) is not None
+    """True when path, a staged file, was in your_facebook_activity/messages.
+
+    This is the text the Facebook artifact's pattern looks for, in the path the seeker matches it
+    on: the input folder exactly as it was given, then the path inside it.
+    """
+    matched = '/'.join(('', _slashed(_input_folder(context)), _slashed(context.get_relative_path(str(path)))))
+    return f'/{ACTIVITY_FOLDER}/messages/' in matched
 
 
 def media_path(context, path, uri):
     """Where the file that a record in path names by uri is staged, or '' when it is outside the
     input. uri starts at the folder that holds your_facebook_activity."""
-    path = str(path)
-    above, inside = _input_parts(context), _parts(context.get_relative_path(path))
-    if _parts(path)[-len(inside):] != inside:
-        # Staged under another name than the evidence's: go by the staged path alone.
-        above, inside = [], _parts(path)
-    index = _activity_index(above + inside)
-    wanted = _parts(uri)
-    if index is None or '..' in wanted:
+    given = _input_folder(context)
+    above = [part for part in _slashed(os.path.abspath(given)).split('/') if part] if given else []
+    inside = [part for part in _slashed(context.get_relative_path(str(path))).split('/') if part]
+    parts = above + inside
+    found = [index for index, pair in enumerate(zip(parts, parts[1:])) if pair == (ACTIVITY_FOLDER, 'messages')]
+    wanted = [part for part in uri.split('/') if part]
+    if not found or '..' in wanted:
         return ''
-    outside = above[index:]
+    outside = above[found[-1]:]
     if wanted[:len(outside)] != outside:
         return ''
-    # Climbing from path keeps its drive or share, which its parts do not.
-    root = path
-    for _ in range(len(inside) - max(index - len(above), 0)):
+    # Climbing from the staged file keeps its drive or share, and the name its folder was staged
+    # under when that differs from the evidence's.
+    root = str(path)
+    for _ in range(len(inside) - max(found[-1] - len(above), 0)):
         root = os.path.dirname(root)
     return os.path.join(root, *wanted[len(outside):])
