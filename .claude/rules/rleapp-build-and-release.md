@@ -179,7 +179,8 @@ are notarised, which holds only because of that refusal.
 
 Windows is signed with the owner's Azure account: signing account `leappsigning`,
 certificate profile `leapps-public`, publisher Alexis Brignoni. `sign-windows` signs in with
-GitHub's own OpenID Connect token, so there is no stored key. Azure accepts only the subject
+GitHub's own OpenID Connect token, so there is no stored key. It waits only for
+`build-windows`, which runs the same steps as `build` through a YAML alias. Azure accepts only the subject
 `repo:abrignoni/RLEAPP:environment:signing`, so renaming the repository or the environment
 stops signing. The `signing` environment admits `main` and `v*` tags, and holds
 `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. `AZURE_SIGNING_ACCOUNT`,
