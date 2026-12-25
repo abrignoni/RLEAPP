@@ -19,8 +19,9 @@ __artifacts_v2__ = {
                  "Threads under a your_facebook_activity folder are treated as a Facebook "
                  "export and are not listed here. Facebook Archive - Messages lists them, without "
                  "the message type, unsent flag, thread type and participant status. Threads from "
-                 "any other export with a messages/message_requests folder are still listed. Check "
-                 "Source File.",
+                 "any other export with a messages/message_requests folder are still listed, as are "
+                 "those of a your_facebook_activity folder selected as the input itself, which "
+                 "Facebook Archive - Messages does not read. Check Source File.",
         "paths": ('*/messages/message_requests/*'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "brand-instagram",

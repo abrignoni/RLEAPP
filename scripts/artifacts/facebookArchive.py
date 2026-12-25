@@ -809,8 +809,8 @@ def _reactions(message):
 @artifact_processor
 def facebookArchiveMessages(context):
     data_headers = (
-        ('Timestamp', 'datetime'), 'Sender', 'Thread', 'Message', 'Shared', ('Media', 'media'),
-        'Participants', 'Reactions', 'Source File')
+        ('Timestamp', 'datetime'), 'Sender', 'Thread', 'Message', ('Media', 'media'),
+        'Shared', 'Participants', 'Reactions', 'Source File')
     data_list = []
     source_paths = []
     for file_found in context.get_files_found():
@@ -838,7 +838,7 @@ def facebookArchiveMessages(context):
             data_list.append((
                 convert_unix_ts_to_utc(timestamp / 1000) if timestamp else '',
                 _fix(message.get('sender_name', '')), thread, _fix(message.get('content', '')),
-                _shared(message), _thread_media(message, export_root), participants, _reactions(message),
+                _thread_media(message, export_root), _shared(message), participants, _reactions(message),
                 context.get_relative_path(file_found)))
             rows += 1
         if rows:
