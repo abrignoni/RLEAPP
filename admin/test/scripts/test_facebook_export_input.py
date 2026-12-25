@@ -114,17 +114,24 @@ class FacebookExportInputTest(unittest.TestCase):
 
     def test_other_spellings_of_the_input(self):
         root = self.export('fb', 'your_facebook_activity')
-        reported = [(2, [b'photo inbox', b'photo message_requests']), (0, []), (0, [])]
-        for tail in ('/', '/.', '/your_facebook_activity/', '/your_facebook_activity/.//', '/your_facebook_activity/messages/',
+        photos = [b'photo inbox', b'photo message_requests']
+        for tail in ('', '/', '//', '/.', '/./', '/your_facebook_activity', '/your_facebook_activity/',
+                     '/your_facebook_activity/messages', '/your_facebook_activity/messages/',
                      '/your_facebook_activity/messages/.', '/your_facebook_activity/messages//',
-                     '/your_facebook_activity/messages/../messages', '/your_facebook_activity/../your_facebook_activity'):
+                     '/your_facebook_activity/messages/../messages', '/your_facebook_activity/../your_facebook_activity/'):
+            with self.subTest(tail=tail):
+                self.assertEqual(self.run_input(f'{root}{tail}'), {
+                    'facebookArchiveMessages': (2, photos), 'instagramMessageReq': (0, []),
+                    'instagramMessages': (0, [])})
+
+    def test_a_spelling_the_facebook_pattern_does_not_match(self):
+        """The Facebook artifact does not find these threads, so the others may not leave them out."""
+        root = self.export('fb', 'your_facebook_activity')
+        for tail in ('/your_facebook_activity//', '/your_facebook_activity/.', '/your_facebook_activity/./'):
             with self.subTest(tail=tail):
                 results = self.run_input(f'{root}{tail}')
-                facebook, *instagram = [results[name] for name in ARTIFACTS]
-                if facebook[0]:
-                    self.assertEqual([facebook, *instagram], reported)
-                else:  # The pattern does not match this spelling, so nothing may be left out.
-                    self.assertEqual([rows for rows, _ in instagram], [1, 1])
+                self.assertEqual({name: rows for name, (rows, _) in results.items()}, {
+                    'facebookArchiveMessages': 0, 'instagramMessageReq': 1, 'instagramMessages': 1})
 
     def test_media_of_a_folder_staged_under_another_name(self):
         for paths, path, root in (

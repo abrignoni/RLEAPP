@@ -25,10 +25,10 @@ def is_facebook(context, path):
     """True when path, a staged file, was in your_facebook_activity/messages.
 
     This is the text the Facebook artifact's pattern looks for, in the path the seeker matches it
-    on: the input folder exactly as it was given, then the path inside it.
+    on: the input folder exactly as it was given, joined with the path inside it.
     """
-    matched = '/'.join(('', _slashed(_input_folder(context)), _slashed(context.get_relative_path(str(path)))))
-    return f'/{ACTIVITY_FOLDER}/messages/' in matched
+    matched = _slashed(os.path.join(_input_folder(context), str(context.get_relative_path(str(path)))))
+    return f'/{ACTIVITY_FOLDER}/messages/' in f'/{matched}'
 
 
 def media_path(context, path, uri):
