@@ -46,12 +46,6 @@ jobs:
         # `platform` goes into the asset names; the architecture there comes from the
         # runner itself, never from these labels.
         include:
-          - os: windows-latest
-            name: windows-x64
-            platform: windows
-          - os: windows-11-arm
-            name: windows-11-arm
-            platform: windows
           - os: macos-latest
             name: macos-apple_silicon
             platform: macos
@@ -75,7 +69,7 @@ jobs:
     # A step's `if` cannot read `secrets`, so whether macOS can be signed is decided here.
     env:
       MACOS_SIGN: ${{ secrets.MACOS_CERT_P12 != '' && 'yes' || '' }}
-    steps:
+    steps: &build_steps
       # A tag must not ship an unsigned Mac build by accident: Gatekeeper refuses its first
       # launch, and an examiner is left clearing a warning on a forensic tool. Checked
       # first, so a tag that cannot be signed stops before a build nobody can publish. A
@@ -306,6 +300,24 @@ jobs:
           path: release-assets/*
           if-no-files-found: error
 
+  # The Windows builds are a job of their own, with the same steps, so signing need not
+  # wait for the slower macOS builds.
+  build-windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x64
+            platform: windows
+          - os: windows-11-arm
+            name: windows-11-arm
+            platform: windows
+    name: build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps: *build_steps
+
   # One job signs for both architectures, because Azure's signing action does not run on
   # Windows on ARM. It checks out no code and runs nothing that was built: it holds the
   # sign-in, which Azure gives only to this repository's `signing` environment, and the
@@ -313,7 +325,7 @@ jobs:
   # can be moved to other code.
   sign-windows:
     name: sign Windows
-    needs: build
+    needs: build-windows
     if: vars.AZURE_SIGNING_ACCOUNT != ''
     runs-on: windows-latest
     environment: signing
@@ -453,7 +465,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [build, check-windows]
+    needs: [build, build-windows, check-windows]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
