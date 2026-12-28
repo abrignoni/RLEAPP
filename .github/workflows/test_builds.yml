@@ -30,6 +30,7 @@ on:
       - 'LICENSES/**'
       # data/ ships in the bundle and gives the build its version
       - 'data/**'
+      - '.github/actions/heicreader-wheel/action.yml'
       - '.github/workflows/test_builds.yml'
 
 permissions:
@@ -70,6 +71,9 @@ jobs:
           # The latest supported Python, and the first with compression.zstd, which a
           # zstd-compressed tar, SquashFS or UBIFS needs.
           python-version: '3.14'
+
+      - name: Restore the heicreader wheel
+        uses: ./.github/actions/heicreader-wheel
 
       - name: Linux, the window's toolkit and a display for its self-check
         # The window imports tkinter, and PyInstaller needs that import to succeed at

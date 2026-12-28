@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/python_runtime_contract.yml'
+      - '.github/actions/heicreader-wheel/action.yml'
       - 'README.md'
       - 'requirements.txt'
       - 'admin/scripts/install_requirements.py'
@@ -46,6 +47,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+
+      - name: Restore the heicreader wheel
+        uses: ./.github/actions/heicreader-wheel
 
       - name: Install runtime dependencies
         run: python admin/scripts/install_requirements.py
