@@ -3,74 +3,56 @@ __artifacts_v2__ = {
         "name": "Discord - Unknown Messages",
         "description": "Messages from the messages/unknown folder of a Discord law enforcement return "
                        "(messages/unknown/*.csv).",
-        "author": "@AlexisBrignoni",
+        "author": "@AlexisBrignoni, @Snoop168, Claude",
         "creation_date": "2021-12-04",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-28",
         "requirements": "none",
         "category": "Discord",
-        "notes": "Columns are assigned by position after the header row is skipped; the header "
-                 "names are not read. ID is taken from the first column and Channel ID from the "
-                 "second, the reverse of the Discord direct message reader. Which order a return "
-                 "uses was not checked: no test return is available, so one of the two orders "
-                 "may be wrong.",
-        "paths": ('*/attachments/*.*', '*/messages/unknown/*.csv'),
+        "notes": "Columns are found by the names in the header row. The first row is read "
+                 "as the header. When it does not name all seven columns used (ID, Channel ID, "
+                 "Author ID, Timestamp, Username, Contents, Attachments), the file is read by "
+                 "position in that order. No source was found for that order, so ID and Channel "
+                 "ID may be swapped in such a file. Media is matched by the attachment ID in the "
+                 "Attachments address, looked for in the first and the third part of the "
+                 "attachment's file name, split at underscores. An empty Media cell beside an "
+                 "Attachments value means no file was attached to the row: none was found, or "
+                 "more than one fit. A row with several attachments can show fewer files than "
+                 "addresses. When the input has only one message file for this artifact, a "
+                 "matching file outside that return's folder can be used. Direction compares "
+                 "Author ID to the id value in user_metadata/user.json: Sent when they are the "
+                 "same, Received for any other author. It is empty when that file is missing, "
+                 "cannot be read or has no id, or when the row has no Author ID. The "
+                 "conversation view does not use it. A Timestamp with no time zone is read as "
+                 "UTC, and an all-digit one as a Unix time with its unit taken from its size. "
+                 "This version was run on made-up files only. The direct message columns, the "
+                 "attachment names and the user.json location come from user reports, which do "
+                 "not give the columns of the server and unknown files.",
+        "paths": ('*/attachments/*.*', '*/messages/unknown/*.csv', '*/user_metadata/user.json'),
         "output_types": "standard",
         "artifact_icon": "help-circle",
+        "data_views": {
+            "conversation": {
+                "conversationDiscriminatorColumn": "Channel ID",
+                "conversationLabelColumn": "Channel ID",
+                "textColumn": "Contents",
+                "timeColumn": "Timestamp",
+                "senderColumn": "Username",
+                "mediaColumn": "Media",
+            }
+        },
     }
 }
 
-import csv
-import os
-from datetime import datetime, timezone
+from scripts.discord_returns import read_messages
+from scripts.ilapfuncs import artifact_processor
 
-from scripts.ilapfuncs import artifact_processor, convert_unix_ts_to_utc, check_in_media
-
-
-def _discord_ts(value):
-    value = (value or '').strip()
-    if not value:
-        return value
-    if value.isdigit():
-        return convert_unix_ts_to_utc(int(value))
-    try:
-        dt = datetime.fromisoformat(value.replace('Z', '+00:00'))
-        return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
-    except ValueError:
-        return value
-
-
-def _media_refs(field):
-    refs = []
-    for part in (field or '').split('\n'):
-        part = part.strip()
-        if not part:
-            continue
-        segs = part.split('/')
-        attachment_id = segs[-2] if len(segs) >= 2 else part
-        ref = check_in_media(attachment_id, attachment_id)
-        if ref:
-            refs.append(ref)
-    return refs
+# The order used for a file whose header row does not name every column.
+UNNAMED = ('ID', 'Channel ID', 'Author ID', 'Timestamp', 'Username', 'Contents', 'Attachments')
 
 
 @artifact_processor
 def discordReturnsunkn(context):
-    data_list = []
-    source_path = ''
-    for file_found in context.get_files_found():
-        file_found = str(file_found)
-        if not file_found.endswith('.csv') or os.path.basename(file_found).startswith('._'):
-            continue
-        source_path = file_found
-        with open(file_found, encoding='utf-8', errors='backslashreplace') as f:
-            reader = csv.reader(f, delimiter=',')
-            next(reader, None)  # header
-            for item in reader:
-                if len(item) < 7:
-                    continue
-                data_list.append((_discord_ts(item[3]), item[4], item[5], _media_refs(item[6]),
-                                  item[0], item[1], item[2]))
-
-    data_headers = (('Timestamp', 'datetime'), 'Username', 'Contents', ('Media', 'media'), 'ID',
-                    'Channel ID', 'Author ID')
-    return data_headers, data_list, context.get_relative_path(source_path)
+    data_list, sources = read_messages(context, UNNAMED)
+    data_headers = (('Timestamp', 'datetime'), 'Username', 'Channel ID', 'Contents', ('Media', 'media'),
+                    'Attachments', 'Direction', 'ID', 'Author ID')
+    return data_headers, data_list, '\n'.join(sources)
