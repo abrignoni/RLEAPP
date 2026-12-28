@@ -18,7 +18,7 @@ from scripts.raw_image import FileSeekerRaw, cli_raw_input, input_text, logical_
 from scripts.ilapfuncs import *
 from scripts.html_safe import esc
 from leapp_functions.app.output import validate_output_folder_available
-from leapp_functions.app.platform import long_path, short_path
+from leapp_functions.app.platform import full_path, long_path, short_path
 from leapp_functions import leapp
 from leapp_functions.app import heic_check
 from time import process_time, gmtime, strftime, perf_counter
@@ -69,7 +69,7 @@ def validate_args(args):
         raise argparse.ArgumentError(None, output_folder_error)
 
     # Validate input_path based on type
-    abs_input_path = os.path.abspath(args.input_path)
+    abs_input_path = full_path(args.input_path)
     if args.t == 'fs': # Filesystem input type
         # Check if input path is a directory
         if not os.path.isdir(abs_input_path):
@@ -278,7 +278,7 @@ def main():
 
     args = parser.parse_args()
     # -i takes one path, or with -t raw the several images of a RAID set
-    args.input_paths = list(args.input_path or [])
+    args.input_paths = [full_path(path) for path in args.input_path or []]
     args.input_path = args.input_paths[0] if args.input_paths else None
     if args.html_row_limit < 0:
         parser.error('--html_row_limit must be 0 or a positive number of rows')
@@ -755,6 +755,7 @@ def crunch_artifacts(
         run_time_HMS = strftime('%H:%M:%S', gmtime(run_time_secs))
         logfunc("Run time (wall clock) = {}".format(run_time_HMS))
         GuiWindow.run_time = run_time_HMS
+        GuiWindow.losses = seeker.losses
 
         # Filtered on the rounded value so the list holds exactly what the per-artifact
         # lines showed as 1.0s or more, with no artifact visible above the cut but missing here.
@@ -772,12 +773,14 @@ def crunch_artifacts(
         # pass 260 characters, which only the prefix opens. What is shown goes without it.
         report.generate_report(out_params.output_folder_base, run_time_secs, run_time_HMS,
                                extracttype, input_path, casedata, profile_filename, icons, lava_only,
-                               stopped_note)
+                               stopped_note, seeker.losses)
         logfunc('Report generation Completed.')
 
         logfunc('')
         report_location = short_path(out_params.output_folder_base)
         logfunc(f'Report location: {report_location}')
+        for loss in seeker.losses:
+            logfunc(f'{loss} The lines above name them.')
 
         return True
     finally:

@@ -37,6 +37,7 @@ import zlib
 from datetime import datetime as _datetime, timedelta as _timedelta, timezone as _timezone
 
 from pathlib import Path
+from leapp_functions.app.platform import full_path as full_input_path
 from scripts.ilapfuncs import *
 from shutil import copy2, copyfileobj
 import zipfile
@@ -689,6 +690,28 @@ class FileSeekerBase:
         # the defaults leave the dest-guard a pass-through.
         self._dest_claims = {}
         self._data_folder_folds_case = False
+        self.copied = {}
+        self._not_staged = set()
+        self._folders_not_listed = 0
+
+    def _say_not_staged(self, key, line):
+        '''Log why a file of the evidence could not be read or written, and remember it.'''
+        logfunc(line)
+        self._not_staged.add(key)
+
+    @property
+    def lost_files(self):
+        '''How many files of the evidence could not be read or written. A file is counted once,
+        and also when a later search did stage it: the artifact before went without it.'''
+        return len(self._not_staged)
+
+    @property
+    def losses(self):
+        '''A sentence for each kind of loss: folders of the evidence that could not be listed, and
+        files that could not be read or written.'''
+        counts = (('Evidence folders that could not be listed', self._folders_not_listed),
+                  ('Evidence files that could not be read or written', self.lost_files))
+        return [f'{what}: {count:,}.' for what, count in counts if count]
 
     # The Windows volume roots of an archive input (windows_volume_roots), set by the
     # tar and zip seekers once they have listed their members.
@@ -769,6 +792,7 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
         self._real_directory = os.path.normcase(os.path.realpath(directory))
         self._links_outside = {}
         self._all_files = []
+        self._folders = set()
         self.data_folder = data_folder
         logfunc('Building files listing...')
         self.build_files_list(directory)
@@ -796,9 +820,11 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
             for item in files_list:
                 self._all_files.append(item.path)
                 if item.is_dir(follow_symlinks=False):
+                    self._folders.add(item.path)
                     self.build_files_list(item.path)
         except OSError as ex:
             logfunc(f'Error reading {directory} ' + str(ex))
+            self._folders_not_listed += 1
 
     def _leaves_input(self, item):
         '''True when item is a symbolic link whose target, with every link on the
@@ -876,6 +902,8 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
                 data_path = self._outside_link_path(item, data_path, source_path)
             elif item not in self.copied or force:
                 try:
+                    if not os.path.islink(item):
+                        os.stat(item)  # says why a file cannot be reached; isfile() does not
                     if os.path.isdir(item):
                         pass
                     elif os.path.isfile(item):
@@ -895,7 +923,11 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
                         logfunc(f"INFO: Item '{item}' is neither a file nor a directory "
                                 "(e.g. symlink not followed, or broken). Skipped.")
                 except OSError as ex:
-                    logfunc(f'Could not copy {item} to {data_path} ' + str(ex))
+                    line = f'Could not copy {item} to {data_path} ' + str(ex)
+                    if item in self._folders:
+                        logfunc(line)
+                    else:
+                        self._say_not_staged(item, line)
             else:
                 data_path = self.copied[item]
             pathlist.append(data_path)
@@ -1282,7 +1314,11 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
                         os.utime(full_path, (member.mtime, member.mtime))
                         self._stage_other_versions(member.name)
                 except OSError as ex:
-                    logfunc(f'Could not write file to filesystem, path was {member.name} ' + str(ex))
+                    line = f'Could not write file to filesystem, path was {member.name} ' + str(ex)
+                    if member.isdir() or member.name in self.copied:  # only its time was not set
+                        logfunc(line)
+                    else:
+                        self._say_not_staged(member.name, line)
                     if member.name not in self.copied:
                         continue  # nothing was written, so there is no file to hand back
             else:
@@ -1311,7 +1347,9 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
                 logfunc(f'INFO: {name} is stored more than once with different content; '
                         f'entry {index} ({member.size} bytes) staged as {dest_path}')
             except OSError as ex:
-                logfunc(f'Could not write file to filesystem, path was {name} (entry {index}) ' + str(ex))
+                self._say_not_staged(
+                    (name, index),
+                    f'Could not write file to filesystem, path was {name} (entry {index}) ' + str(ex))
 
     def cleanup(self):
         self.tar_file.close()
@@ -1999,12 +2037,16 @@ class FileSeekerZip(_IndexedNames, FileSeekerBase):
                     self._set_staged_time(extracted_path, staged, f)
                     self.copied[member] = extracted_path
                 except OSError as ex:
-                    logfunc(f'Could not write file to filesystem, path was {member} ' + str(ex))
+                    line = f'Could not write file to filesystem, path was {member} ' + str(ex)
+                    if member.endswith('/'):
+                        logfunc(line)
+                    else:
+                        self._say_not_staged(member, line)
                     continue
                 except _ZIP_MEMBER_ERRORS as ex:
                     # One corrupt member must not abort the whole run.
                     _remove_partial(dest_path)
-                    logfunc(f'{_zip_member_skip_reason(ex)}: {member} ({ex})')
+                    self._say_not_staged(member, f'{_zip_member_skip_reason(ex)}: {member} ({ex})')
                     continue
                 self._stage_other_versions(member)
             else:
@@ -2033,10 +2075,14 @@ class FileSeekerZip(_IndexedNames, FileSeekerBase):
                 logfunc(f'INFO: {member} is stored more than once with different content; '
                         f'entry {index} ({info.file_size} bytes) staged as {dest_path}')
             except OSError as ex:
-                logfunc(f'Could not write file to filesystem, path was {member} (entry {index}) ' + str(ex))
+                self._say_not_staged(
+                    (member, index),
+                    f'Could not write file to filesystem, path was {member} (entry {index}) ' + str(ex))
             except _ZIP_MEMBER_ERRORS as ex:
                 _remove_partial(dest_path)
-                logfunc(f'{_zip_member_skip_reason(ex)}: {member} (entry {index}) ({ex})')
+                self._say_not_staged(
+                    (member, index),
+                    f'{_zip_member_skip_reason(ex)}: {member} (entry {index}) ({ex})')
 
     def _intended_extract_path(self, member):
         clean_member = sanitize_file_path(member)
@@ -2107,7 +2153,7 @@ class FileSeekerFile(FileSeekerBase):
 
     def __init__(self, file_path, data_folder):
         FileSeekerBase.__init__(self)
-        self.single_file_abs_path = os.path.abspath(file_path)
+        self.single_file_abs_path = full_input_path(file_path)
         self.data_folder = data_folder
 
         if not os.path.isfile(self.single_file_abs_path):
@@ -2193,8 +2239,9 @@ class FileSeekerFile(FileSeekerBase):
                     found_data_paths.append(dest_data_path)
                     # logfunc(f"FileSeekerFile: Matched and copied. Dest: {dest_data_path}")
                 except OSError as ex:
-                    logfunc("FileSeekerFile: Could not copy file "
-                            f"{self.single_file_abs_path} to {dest_data_path}: {str(ex)}")
+                    self._say_not_staged(
+                        self.single_file_abs_path, "FileSeekerFile: Could not copy file "
+                        f"{self.single_file_abs_path} to {dest_data_path}: {str(ex)}")
             else:  # Already copied
                 copied_dest_path = self.copied.get(self.single_file_abs_path)
                 if copied_dest_path:
