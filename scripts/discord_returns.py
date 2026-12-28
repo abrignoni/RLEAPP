@@ -108,7 +108,7 @@ def read_messages(context, fallback=COLUMNS):
     rows = []
     for csv_file in csv_files:
         folder, levels_up = _return_folder(context.get_relative_path(csv_file), 3)
-        account_id = accounts.get(folder)
+        account_id = accounts.get(folder, '')
         with open(csv_file, encoding='utf-8-sig', errors='backslashreplace', newline='') as f:
             reader = csv.reader(f)
             positions = _positions(next(reader, []), fallback)
@@ -124,7 +124,7 @@ def read_messages(context, fallback=COLUMNS):
                     direction = 'Sent' if author_id.strip() == account_id else 'Received'
                 rows.append((_timestamp(timestamp), username, channel_id, contents,
                              attachments.references(field, csv_file, levels_up - 1), field,
-                             direction, message_id, author_id))
+                             direction, account_id, message_id, author_id))
         if short:
             logfunc(f'{context.get_relative_path(csv_file)}: {short} rows with too few columns skipped')
     return rows, csv_files

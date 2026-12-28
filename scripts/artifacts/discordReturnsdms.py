@@ -8,24 +8,28 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-28",
         "requirements": "none",
         "category": "Discord",
-        "notes": "Columns are found by the names in the header row. The first row is read "
-                 "as the header. When it does not name all seven columns used (Channel ID, ID, "
-                 "Author ID, Timestamp, Username, Contents, Attachments), the file is read by "
-                 "position in that order. That order was not checked for such a file. Media is "
-                 "matched by the attachment ID in the Attachments address, looked for in the "
-                 "first and the third part of the attachment's file name, split at underscores. "
-                 "An empty Media cell beside an Attachments value means no file was attached to "
-                 "the row: none was found, or more than one fit. A row with several attachments "
-                 "can show fewer files than addresses. When the input has only one message file "
-                 "for this artifact, a matching file outside that return's folder can be used. "
-                 "Direction compares Author ID to the id value in user_metadata/user.json: Sent "
-                 "when they are the same, Received for any other author. It is empty when that "
-                 "file is missing, cannot be read or has no id, or when the row has no Author "
-                 "ID. The conversation view does not use it. A Timestamp with no time zone is "
-                 "read as UTC, and an all-digit one as a Unix time with its unit taken from its "
-                 "size. This version was run on made-up files only. The direct message columns, "
-                 "the attachment names and the user.json location come from user reports, which "
-                 "do not give the columns of the server and unknown files.",
+        "notes": "Columns are found by the names in the header row. The first row is read as the "
+                 "header. When it does not name all seven columns used (Channel ID, ID, Author "
+                 "ID, Timestamp, Username, Contents, Attachments), the file is read by position "
+                 "in that order. That order was not checked for such a file. Media is matched by "
+                 "the attachment ID in the Attachments address, looked for in the first and the "
+                 "third part of the attachment's file name, split at underscores. An empty Media "
+                 "cell beside an Attachments value means no file was attached to the row: none "
+                 "was found, or more than one file of the same name fit. Files of different "
+                 "names that hold the same attachment ID are taken as one attachment, and one of "
+                 "them is shown. A row with several attachments can show fewer files than "
+                 "addresses. When the input has only one message file for this artifact, a "
+                 "matching file outside that return's folder can be used. Account ID is the id "
+                 "value in the return's user_metadata/user.json. It is the same on every row of "
+                 "a return, and tells the returns apart when one message is in two of them. "
+                 "Direction compares Author ID to it: Sent when they are the same, Received for "
+                 "any other author. Both are empty when that file is missing, cannot be read or "
+                 "has no id, and Direction is also empty when the row has no Author ID. The "
+                 "conversation view does not use Direction. A Timestamp with no time zone is read as "
+                 "UTC, and an all-digit one as a Unix time with its unit taken from its size. "
+                 "This version was run on made-up files only. The direct message columns, the "
+                 "attachment names and the user.json location come from user reports, which do "
+                 "not give the columns of the server and unknown files.",
         "paths": ('*/attachments/*.*', '*/messages/dms/*.csv', '*/user_metadata/user.json'),
         "output_types": "standard",
         "artifact_icon": "message-circle",
@@ -50,5 +54,5 @@ from scripts.ilapfuncs import artifact_processor
 def discordReturnsdms(context):
     data_list, sources = read_messages(context)
     data_headers = (('Timestamp', 'datetime'), 'Username', 'Channel ID', 'Contents', ('Media', 'media'),
-                    'Attachments', 'Direction', 'ID', 'Author ID')
+                    'Attachments', 'Direction', 'Account ID', 'ID', 'Author ID')
     return data_headers, data_list, '\n'.join(sources)

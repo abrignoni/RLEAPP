@@ -82,8 +82,8 @@ class DiscordReturns(unittest.TestCase):
                            [self.row('3' * 18, OWNER, ADDRESS.format(CHANNEL, '4' * 18, 'x.jpg'))])
             self.write(f'{name}/attachments/{CHANNEL}/{OWNER}/{CHANNEL}_{"3" * 18}_{"4" * 18}_x.jpg', name.encode())
             self.write(f'{name}/content/user_metadata/user.json', json.dumps({'id': owner}).encode())
-        self.assertEqual([(row['Direction'], row['Media']) for row in self.run_on()],
-                         [('Sent', [b'one']), ('Received', [b'two'])])
+        self.assertEqual([(row['Direction'], row['Account ID'], row['Media']) for row in self.run_on()],
+                         [('Sent', OWNER, [b'one']), ('Received', OTHER, [b'two'])])
 
     def test_attachment_without_a_file_stays_on_the_row(self):
         address = ADDRESS.format(CHANNEL, '4' * 18, 'x.jpg')
