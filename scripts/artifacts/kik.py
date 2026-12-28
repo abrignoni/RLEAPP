@@ -252,6 +252,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 
+from leapp_functions.app.platform import short_path
 from scripts.ilapfuncs import artifact_processor, check_in_media, logfunc
 
 try:
@@ -275,14 +276,6 @@ _TS_FORMATS = (
 )
 
 
-def _clean_path(path):
-    """Strip Windows extended-length path prefix if present (\\\\?\\)."""
-    p = str(path)
-    if p.startswith('\\\\?\\'):
-        return p[4:]
-    return p
-
-
 def _open_csv(file_found):
     """Return (headers, rows) for a CSV file, stripping BOM if present."""
     rows = []
@@ -295,7 +288,7 @@ def _open_csv(file_found):
             for row in reader:
                 rows.append({k.strip(): v for k, v in row.items()})
     except Exception as e:  # pylint: disable=broad-except
-        logfunc(f'Kik parser CSV read error ({file_found}): {e}')
+        logfunc(f'Kik parser CSV read error ({short_path(file_found)}): {e}')
     return headers, rows
 
 
@@ -347,7 +340,7 @@ def _iter_unique_files(context, basename_filter):
     basename_filter, deduplicated by real path."""
     seen = set()
     for file_found in context.get_files_found():
-        file_found = _clean_path(str(file_found))
+        file_found = str(file_found)
         if not basename_filter(os.path.basename(file_found)):
             continue
         real_path = os.path.realpath(file_found)
@@ -376,7 +369,7 @@ def _get_pdf_text(file_found):
     try:
         text = pdf_extract_text(file_found) or ''
     except Exception as e:  # pylint: disable=broad-except
-        logfunc(f'Kik subscriber PDF read error ({file_found}): {e}')
+        logfunc(f'Kik subscriber PDF read error ({short_path(file_found)}): {e}')
     _PDF_TEXT_CACHE[file_found] = text
     return text
 
@@ -572,10 +565,10 @@ def _media_files(context):
     """{(content folder, file name): file} for the files of each package's medias folder."""
     lookup = {}
     for found in context.get_files_found():
-        path = _clean_path(found)
+        path = str(found)
         content, separator, _ = path.replace('\\', '/').rpartition('/medias/')
         if separator and os.path.isfile(path):
-            lookup[(content, os.path.basename(path))] = str(found)
+            lookup[(content, os.path.basename(path))] = path
     return lookup
 
 

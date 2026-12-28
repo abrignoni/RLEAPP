@@ -199,6 +199,7 @@ from datetime import datetime, timedelta, timezone
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
+from leapp_functions.app.platform import short_path
 from scripts.ilapfuncs import artifact_processor, logfunc, check_in_media
 
 
@@ -263,14 +264,6 @@ def _rel(context, path):
     return str(context.get_relative_path(path)).replace('\\', '/')
 
 
-def _clean_path(path):
-    """Strip Windows extended-length path prefix if present (\\\\?\\)."""
-    p = str(path)
-    if p.startswith('\\\\?\\'):
-        return p[4:]
-    return p
-
-
 _CLF_MONTHS = {'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
                'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12}
 
@@ -332,13 +325,13 @@ def _time_order(row):
 
 def _dedupe(files_found):
     """
-    Yield (raw_path, cleaned_path) for each unique real file in files_found.
+    Yield (path as found, path as text) for each unique real file in files_found.
     Case-insensitive globbing and overlapping patterns can surface the same
     file more than once; os.path.realpath collapses those duplicates.
     """
     seen = set()
     for raw in files_found:
-        cf = _clean_path(str(raw))
+        cf = str(raw)
         real = os.path.realpath(cf)
         if real in seen:
             continue
@@ -358,7 +351,7 @@ def _open_csv(file_found):
             for row in reader:
                 rows.append({k.strip(): v for k, v in row.items()})
     except (OSError, csv.Error, UnicodeError) as e:
-        logfunc(f'Synchronoss CSV read error ({file_found}): {e}')
+        logfunc(f'Synchronoss CSV read error ({short_path(file_found)}): {e}')
     return headers, rows
 
 
@@ -380,7 +373,7 @@ def _open_xlsx(file_found, accept=None):
     try:
         workbook = load_workbook(file_found, read_only=True, data_only=True)
     except (OSError, InvalidFileException, KeyError, ValueError) as e:
-        logfunc(f'Synchronoss workbook read error ({file_found}): {e}')
+        logfunc(f'Synchronoss workbook read error ({short_path(file_found)}): {e}')
         return headers, rows
     try:
         sheet = workbook.worksheets[0]
@@ -520,7 +513,7 @@ def synchronoss_calls(context):
 def _date_from_media_path(path):
     """Return the date-folder name from an MMS media path, e.g.
     '.../mms/in/2025-12-01/image000000.jpg' -> '2025-12-01'."""
-    parts = _clean_path(path).replace('\\', '/').split('/')
+    parts = str(path).replace('\\', '/').split('/')
     # Read only the folders below the last "mms" folder, so a folder named "in" or
     # "out" higher up the path (the examiner's own folders) is never taken.
     mms = [i for i, part in enumerate(parts) if part.lower() == 'mms']
@@ -728,7 +721,7 @@ def synchronoss_mms_unlinked(context):
             if not resolved and len(candidates) == 1:
                 resolved = candidates[0]
             if resolved:
-                referenced.add(os.path.realpath(_clean_path(resolved)))
+                referenced.add(os.path.realpath(resolved))
 
     data_headers = (
         'Date Folder', 'Direction', ('Media', 'media'),
@@ -781,7 +774,7 @@ def synchronoss_contacts(context):
             with open(cf, 'r', encoding='utf-8-sig', errors='replace') as fh:
                 data = json.load(fh)
         except (OSError, ValueError, UnicodeError) as e:
-            logfunc(f'Synchronoss contacts JSON parse error ({cf}): {e}')
+            logfunc(f'Synchronoss contacts JSON parse error ({short_path(cf)}): {e}')
             continue
 
         contacts = data.get('contacts', {}).get('contact', [])
@@ -968,7 +961,7 @@ def _sha256_file(path):
             for chunk in iter(lambda: fh.read(1024 * 1024), b''):
                 digest.update(chunk)
     except OSError as e:
-        logfunc(f'Synchronoss quarantine hash error ({path}): {e}')
+        logfunc(f'Synchronoss quarantine hash error ({short_path(path)}): {e}')
         return ''
     return digest.hexdigest()
 
