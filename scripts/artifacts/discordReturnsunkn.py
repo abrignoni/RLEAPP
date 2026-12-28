@@ -26,7 +26,7 @@ __artifacts_v2__ = {
                  "Author ID to it: Sent when they are the same, Received for any other author. "
                  "Both are empty when that file is missing, cannot be read or has no id, and "
                  "Direction is also empty when the row has no Author ID. The conversation view "
-                 "does not use it. A Timestamp with no time zone is read as UTC, and an "
+                 "does not use Direction. A Timestamp with no time zone is read as UTC, and an "
                  "all-digit one as a Unix time with its unit taken from its size. This version "
                  "was run on made-up files only. The direct message columns, the attachment "
                  "names and the user.json location come from user reports, which do not give the "
