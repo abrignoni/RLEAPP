@@ -20,8 +20,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
 | 161 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 59 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
-| 37 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
+| 56 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
+| 34 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
 | 24 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 5 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
 | 4 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
@@ -187,6 +187,14 @@ Imported as a module by 5 artifact module(s), whose uses of its names are not co
 | ---: | --- | --- | --- |
 | 5 | class `ReturnMedia` | `ReturnMedia(context, record_paths)` | Media lookup for one artifact run. |
 | | `ReturnMedia.find` | `find(self, name, record_path, levels_up=0, any_extension=False)` | Return the found file a record in record_path names, or None. |
+
+## `scripts.discord_returns`
+
+`scripts/discord_returns.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 3 | `read_messages` | `read_messages(context, fallback=COLUMNS)` | Return the message rows of every CSV file found, and the files they came from. |
 
 ## `scripts.facebook_export`
 
