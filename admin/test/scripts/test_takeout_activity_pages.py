@@ -55,7 +55,7 @@ class TimeTests(unittest.TestCase):
 class PageTests(unittest.TestCase):
     def test_my_activity_entry(self):
         captions = ('<b>Products:</b><br>&emsp;Search<br><b>Locations:</b><br>&emsp;At '
-                    '<a href="https://www.google.com/maps/@?api=1&map_action=map&center=1.5,-2.5&zoom=11">this general '
+                    '<a href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=1.5,-2.5&amp;zoom=11">this general '
                     'area</a> - From your device<br><b>Details:</b><br>&emsp;From IP 192.0.2.1<br>'
                     '<b>Why is this here?</b><br>&emsp;x')
         page = outer('Search', 'Searched for\u00a0<a href="https://example.com/q">cats</a><br>'
@@ -68,18 +68,21 @@ class PageTests(unittest.TestCase):
         row = rows[0]
         self.assertEqual(row['Timestamp'], datetime(2001, 1, 2, 18, 3, 4, tzinfo=timezone.utc))
         self.assertEqual([row[name] for name in ('Service', 'Activity', 'Link', 'Further Text', 'Details', 'Latitude',
-                                                 'Longitude', 'Recording', 'Export Folder')],
+                                                 'Longitude', 'Media', 'Export Folder')],
                          ['Search', 'Searched for cats', 'https://example.com/q', '', 'From IP 192.0.2.1', 1.5, -2.5,
-                          'a.mp3', 'Takeout'])
+                          ['a.mp3'], 'Takeout'])
         self.assertIn('this general area', row['Location'])
-        self.assertEqual(log, [])
+        self.assertEqual(log, ['My Activity Entries: 1 files beside the pages are not named by any entry'])
 
     def test_reply_after_the_time_and_a_time_not_read(self):
-        page = (outer('Gemini Apps', 'Prompted hello<br>Jan 2, 2001, 1:03:04 PM EST<p>Hi there</p><br>')
+        page = (outer('Gemini Apps', 'Prompted hello<br>Jan 2, 2001, 1:03:04 PM EST<p>See <a href="https://example.com/">this</a></p>'
+                      '<img src="b.png"><img src="https://example.com/c.png"><br>')
                 + outer('Gemini Apps', 'Prompted again<br>hier um 13:03<br>'))
-        rows, log = run(module.takeoutMyActivityEntries, {'T/My Activity/Gemini Apps/MyActivity.html': page})
+        rows, log = run(module.takeoutMyActivityEntries, {
+            'T/My Activity/Gemini Apps/MyActivity.html': page, 'T/My Activity/Gemini Apps/b.png': 'x'})
+        self.assertEqual([(row['Media Name'], row['Media']) for row in rows], [('b.png', ['b.png']), ('', '')])
         self.assertEqual([(row['Activity'], row['Further Text'], bool(row['Timestamp'])) for row in rows],
-                         [('Prompted hello', 'Hi there', True), ('Prompted again', 'hier um 13:03', False)])
+                         [('Prompted hello', 'See this <https://example.com/>', True), ('Prompted again', 'hier um 13:03', False)])
         self.assertIn('2 entries, 0 not read, 1 with no time read', log[0])
 
     def test_youtube_channel(self):

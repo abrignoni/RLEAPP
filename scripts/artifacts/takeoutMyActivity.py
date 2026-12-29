@@ -19,8 +19,8 @@ __artifacts_v2__ = {
     "takeoutMyActivityEntries": {
         "name": "Google Takeout - My Activity Entries",
         "description": "Entries of the My Activity pages in a Google Takeout (searches, sites, app use, installs, "
-                       "Maps, Assistant and others): time, service, what was done, link, details, location and "
-                       "voice recording.",
+                       "Maps, Assistant and others): time, service, what was done, link, details, location, "
+                       "and voice recordings and images.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-29",
         "last_update_date": "2026-12-29",
@@ -47,15 +47,17 @@ __artifacts_v2__ = {
                  "in angle brackets. It can name the source, such as your device, your places or your past "
                  "activity, so it does not always show where the device was. Latitude and Longitude are the "
                  "point in the first map link, usually the center of the map view. Most pages call it a "
-                 "general area. Do not read it as an exact position. Recording is filled only when the export "
-                 "holds the file that Recording Name gives (12 of 89 in the exports checked). Recording Name "
-                 "and Recording are empty on every row of an export with no voice entries. Export Folder is "
-                 "the folder that holds My Activity. It tells exports apart, and usually holds one value when "
-                 "the input has one export. YouTube entries can also appear in Google Takeout - YouTube "
-                 "History. Only the HTML form is read, not the JSON form Google also offers.",
-        "paths": ('*/My Activity/*/MyActivity.html', '*/My Activity/*/*.mp3'),
+                 "general area. Do not read it as an exact position. Media holds the voice recordings and "
+                 "images that an entry names, when the export holds the file: 12 of the 89 recordings and all "
+                 "4 images in the exports checked. The images are part of Gemini replies. Media Name and "
+                 "Media are empty on every row of an export whose entries name no file. Files beside the "
+                 "pages that no entry names are counted in the run log; there were none. Export Folder is the "
+                 "folder that holds My Activity. It tells exports apart, and usually holds one value when the "
+                 "input has one export. YouTube entries can also appear in Google Takeout - YouTube History. "
+                 "Only the HTML form is read, not the JSON form Google also offers.",
+        "paths": ('*/My Activity/*/*',),
         "output_types": "standard",
-        "multiline_columns": ["Further Text", "Details", "Location"],
+        "multiline_columns": ["Further Text", "Details", "Location", "Media Name"],
         "artifact_icon": "activity",
         "sample_data": {
             "thisisdfir_takeout": "Google Takeout | 5471 rows",
@@ -207,12 +209,13 @@ def _lines(cell):
 
 def _text(nodes, links=False):
     """The text of some nodes, with the address after each link when asked for."""
-    parts = []
-    for node in nodes:
-        parts.append(node.get_text() if node.name else str(node))
-        if links and node.name == 'a' and node.get('href'):
-            parts.append(f' <{node["href"]}>')
-    return _clean(''.join(parts))
+    def read(node):
+        if not node.name:
+            return str(node)
+        text = ''.join(read(child) for child in node.children)
+        return f'{text} <{node["href"]}>' if links and node.name == 'a' and node.get('href') else text
+
+    return _clean(''.join(read(node) for node in nodes))
 
 
 def _sections(cell):
@@ -248,7 +251,7 @@ def _entry(outer):
         body.append(lines[position][1:])
     body.extend(lines[position + 1:])
     first = next((node for node in lines[0] if node.name == 'a'), None)
-    source = cells[1].find('source')
+    media = [tag.get('src', '') for tag in cells[1].find_all('source') + cells[0].find_all('img')]
     return {
         'time': _to_utc(when) if when else None,
         'stored': when.group(0) if when else '',
@@ -256,7 +259,7 @@ def _entry(outer):
         'activity': _text(lines[0]),
         'link': first.get('href', '') if first else '',
         'body': body,
-        'audio': source.get('src', '') if source else '',
+        'media': [name for name in media if name and '//' not in name and not name.startswith('data:')],
         'sections': _sections(cells[2]),
     }
 
@@ -294,23 +297,30 @@ def _coordinates(lines):
 def takeoutMyActivityEntries(context):
     data_list = []
     sources = []
-    recordings = {str(path): path for path in context.get_files_found() if str(path).endswith('.mp3')}
+    beside = {str(path) for path in context.get_files_found()
+              if os.path.isfile(path) and not os.path.basename(path).startswith('.')
+              and os.path.basename(path) != 'MyActivity.html'}
+    linked = set()
     for file_found, entry in _pages(context, ('MyActivity.html',), 'My Activity Entries'):
         if file_found not in sources:
             sources.append(file_found)
         folder = os.path.dirname(file_found)
-        recording = recordings.get(os.path.join(folder, entry['audio'])) if entry['audio'] else None
+        media = [path for path in (os.path.join(folder, name) for name in entry['media']) if path in beside]
+        linked.update(media)
         location = entry['sections'].get('Locations', [])
         data_list.append((
             entry['time'], entry['stored'], _service_name(file_found), entry['title'], entry['activity'],
             entry['link'], '\n'.join(filter(None, (_text(line, links=True) for line in entry['body']))),
             '\n'.join(entry['sections'].get('Details', [])), '\n'.join(location), *_coordinates(location),
-            entry['audio'], check_in_media(recording, entry['audio']) if recording else '',
+            '\n'.join(entry['media']), [check_in_media(path, os.path.basename(path)) for path in media] or '',
             os.path.dirname(os.path.dirname(context.get_relative_path(folder)))))
+
+    if beside - linked:
+        logfunc(f'My Activity Entries: {len(beside - linked)} files beside the pages are not named by any entry')
 
     data_headers = (('Timestamp', 'datetime'), 'Timestamp (as stored)', 'Service', 'App or Site', 'Activity', 'Link',
                     'Further Text', 'Details', 'Location', ('Latitude', 'latitude'), ('Longitude', 'longitude'),
-                    'Recording Name', ('Recording', 'media'), 'Export Folder')
+                    'Media Name', ('Media', 'media'), 'Export Folder')
     return data_headers, data_list, '\n'.join(sources)
 
 
