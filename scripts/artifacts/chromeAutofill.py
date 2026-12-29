@@ -4,13 +4,21 @@ __artifacts_v2__ = {
         "description": "Parses Google Chrome Autofill value information from Takeout",
         "author": "@upintheairsheep & @KevinPagano3",
         "creation_date": "2023-08-18",
-        "last_update_date": "2026-06-27",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Google",
-        "notes": "",
-        "paths": ('*/Chrome/Autofill.json'),
+        "notes": "Reads the Autofill list of Chrome/Autofill.json and, in newer exports, Chrome/Addresses and "
+                 "more.json. The Autofill Profile list, which holds names and addresses, and the Contact Info "
+                 "list are not read.",
+        "paths": ('*/Chrome/Autofill.json', '*/Chrome/Addresses and more.json'),
         "output_types": "standard",
         "artifact_icon": "pencil-minus",
+        "sample_data": {
+            "mvs2025_takeout_20241129": "Google Takeout | 7 rows",
+            "mvs2025_takeout_20241214": "Google Takeout | 0 rows",
+            "mvs2026_takeout_personal": "Google Takeout | 0 rows",
+            "mvs2026_takeout_work": "Google Takeout | 0 rows",
+        },
     }
 }
 
@@ -23,12 +31,12 @@ from scripts.ilapfuncs import artifact_processor, convert_unix_ts_to_utc
 @artifact_processor
 def chromeAutofill(context):
     data_list = []
-    source_path = ''
+    source_paths = []
     for file_found in context.get_files_found():
         file_found = str(file_found)
-        if os.path.basename(file_found) != 'Autofill.json':
+        if os.path.basename(file_found) not in ('Autofill.json', 'Addresses and more.json'):
             continue
-        source_path = file_found
+        source_paths.append(file_found)
         with open(file_found, encoding='utf-8') as f:
             data = json.load(f)
 
@@ -42,4 +50,4 @@ def chromeAutofill(context):
                 data_list.append((timestamp, name, value))
 
     data_headers = (('Usage Timestamp', 'datetime'), 'Field Type', 'Typed Value')
-    return data_headers, data_list, context.get_relative_path(source_path)
+    return data_headers, data_list, '\n'.join(source_paths)
