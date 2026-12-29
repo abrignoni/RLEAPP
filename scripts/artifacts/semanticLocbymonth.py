@@ -23,7 +23,7 @@ __artifacts_v2__ = {
         "description": "Parses activitySegment entries from Google Takeout per-month Semantic Location History JSON files",
         "author": "@AlexisBrignoni",
         "creation_date": "2023-05-28",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Google",
         "notes": "Start/End/Parking coordinates are separate columns. When a segment has "
@@ -123,10 +123,10 @@ def semanticLocationsMonthActivity(context):
             if 'activitySegment' not in record:
                 continue
             seg = record['activitySegment']
-            start_lat = seg['startLocation']['latitudeE7'] / 1e7 if 'startLocation' in seg else ''
-            start_lon = seg['startLocation']['longitudeE7'] / 1e7 if 'startLocation' in seg else ''
-            end_lat = seg['endLocation']['latitudeE7'] / 1e7 if 'endLocation' in seg else ''
-            end_lon = seg['endLocation']['longitudeE7'] / 1e7 if 'endLocation' in seg else ''
+            start_lat = _e7(seg.get('startLocation', {}).get('latitudeE7'))
+            start_lon = _e7(seg.get('startLocation', {}).get('longitudeE7'))
+            end_lat = _e7(seg.get('endLocation', {}).get('latitudeE7'))
+            end_lon = _e7(seg.get('endLocation', {}).get('longitudeE7'))
             duration = seg.get('duration', {})
             activities = seg.get('activities', [])
             high_prob_type = activities[0]['activityType'] if activities else ''

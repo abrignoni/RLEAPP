@@ -69,7 +69,7 @@ __artifacts_v2__ = {
         "description": "Parses Google Chrome bookmarks from Takeout",
         "author": "@stark4n6",
         "creation_date": "2023-08-21",
-        "last_update_date": "2026-06-22",
+        "last_update_date": "2026-12-29",
         "requirements": "beautifulsoup4",
         "category": "Google",
         "notes": "",
@@ -82,7 +82,7 @@ __artifacts_v2__ = {
         "description": "Parses Google Chrome synced device information from Takeout",
         "author": "@stark4n6",
         "creation_date": "2023-08-24",
-        "last_update_date": "2026-06-22",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Google",
         "notes": "",
@@ -190,7 +190,7 @@ __artifacts_v2__ = {
 import bs4
 import datetime
 import json
-from scripts.ilapfuncs import artifact_processor, get_file_path
+from scripts.ilapfuncs import artifact_processor, convert_unix_ts_in_seconds, get_file_path
 
 @artifact_processor
 def chrome_omnibox(context):
@@ -316,7 +316,7 @@ def chrome_bookmarks(context):
             if last_modified == '0' or len(last_modified) == 0:
                 last_modified = ''
             else:    
-                last_modified = datetime.datetime.fromtimestamp(int(last_modified)/1000, datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+                last_modified = datetime.datetime.fromtimestamp(convert_unix_ts_in_seconds(last_modified), datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
             
             data_list.append((add_date,last_modified,title,'',''))
             add_date = ''
@@ -335,7 +335,7 @@ def chrome_bookmarks(context):
             if last_modified == '0' or len(last_modified) == 0:
                 last_modified = ''
             else:    
-                last_modified = datetime.datetime.fromtimestamp(int(last_modified)/1000, datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S')  
+                last_modified = datetime.datetime.fromtimestamp(convert_unix_ts_in_seconds(last_modified), datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S')  
             
             data_list.append((add_date,last_modified,title,url,folder_name))
 
@@ -354,7 +354,8 @@ def chrome_device_info(context):
     if 'Device Info' in data:
         for device in data['Device Info']:
             last_updated_timestamp = device.get('last_updated_timestamp','')
-            last_updated_timestamp = datetime.datetime.fromtimestamp(int(last_updated_timestamp)/1000, datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+            if last_updated_timestamp:
+                last_updated_timestamp = datetime.datetime.fromtimestamp(int(last_updated_timestamp)/1000, datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
             
             manufacturer = device.get('manufacturer','')
             model = device.get('model','')
