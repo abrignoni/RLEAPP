@@ -2,11 +2,14 @@ def _meta(name, basename, icon, html_columns=None):
     meta = {"name": f"Reddit - {name}",
             "description": f"{name} from a Reddit law enforcement return ({basename}).",
             "author": "@AlexisBrignoni", "creation_date": "2023-04-22",
-            "last_update_date": "2026-06-28", "requirements": "none",
+            "last_update_date": "2026-12-29", "requirements": "none",
             "category": "Reddit", "notes": "Source File is the path of the CSV each "
-            "row came from. The file is read with a decoder that treats it as Latin-1 and "
-            "interprets backslash sequences, so non-ASCII characters and backslashes can differ "
-            "from the source file; confirm such text against the CSV.",
+            "row came from. The file is read as UTF-8, and any byte that is not UTF-8 as "
+            "one Latin-1 character. Most backslash escapes are replaced by the character they stand "
+            "for before the file is split into rows and columns. The others stay as escapes. Text "
+            "that holds a backslash or a byte that is not UTF-8 can differ from the source file, and "
+            "an escaped comma, quote or line break can change where a column or row ends. Confirm "
+            "such text against the CSV.",
             "paths": (f'**/{basename}',), "output_types": "standard", "artifact_icon": icon}
     if html_columns:
         meta["html_columns"] = html_columns
@@ -51,6 +54,7 @@ import os
 from datetime import datetime, timezone
 
 from scripts.ilapfuncs import artifact_processor, convert_unix_ts_to_utc
+from scripts.return_text import open_escaped
 
 
 def _ts(value):
@@ -77,7 +81,7 @@ def _csv(context, basename, headers, build_row, min_len):
             continue
         source_path = file_found
         rel = context.get_relative_path(file_found)
-        with open(file_found, encoding='unicode_escape') as f:
+        with open_escaped(file_found) as f:
             reader = csv.reader(f)
             next(reader, None)  # header row
             for row in reader:

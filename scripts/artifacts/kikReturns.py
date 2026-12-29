@@ -1,4 +1,4 @@
-def _meta(name, paths, icon, multiline_columns=None, notes="", updated="2026-12-24",
+def _meta(name, paths, icon, multiline_columns=None, notes="", updated="2026-12-29",
           output_types="standard"):
     meta = {"name": f"Kik - {name}",
             "description": f"{name} from a Kik law enforcement return.",
@@ -68,67 +68,7 @@ from datetime import datetime, timezone
 
 from scripts.ilapfuncs import artifact_processor, convert_unix_ts_to_utc, check_in_media
 from scripts.return_media import ReturnMedia
-
-
-def utf8_in_extended_ascii(input_string, *, raise_on_unexpected=False):
-    """Returns a tuple of bool (whether mis-encoded utf-8 is present) and str (the converted)."""
-    output = []
-    is_in_multibyte = False
-    multibytes_expected = 0
-    multibyte_buffer = []
-    mis_encoded_utf8_present = False
-
-    def handle_bad_data(index, character):
-        if not raise_on_unexpected:
-            output.extend(multibyte_buffer)
-            multibyte_buffer.clear()
-            output.append(character)
-            nonlocal is_in_multibyte
-            is_in_multibyte = False
-            nonlocal multibytes_expected
-            multibytes_expected = 0
-        else:
-            raise ValueError(f"Expected multibyte continuation at index: {index}")
-
-    for idx, char in enumerate(input_string):
-        code_point = ord(char)
-        if code_point <= 0x7f or code_point > 0xf4:
-            if not is_in_multibyte:
-                output.append(char)
-            else:
-                handle_bad_data(idx, char)
-        else:
-            if (code_point & 0xc0) == 0x80:
-                if is_in_multibyte:
-                    multibyte_buffer.append(char)
-                else:
-                    handle_bad_data(idx, char)
-            else:
-                if not is_in_multibyte:
-                    while (code_point & 0x80) != 0:
-                        multibytes_expected += 1
-                        code_point <<= 1
-                    multibyte_buffer.append(char)
-                    is_in_multibyte = True
-                else:
-                    handle_bad_data(idx, char)
-
-        if is_in_multibyte and len(multibyte_buffer) == multibytes_expected:
-            utf_8_character = bytes(ord(x) for x in multibyte_buffer).decode("utf-8")
-            output.append(utf_8_character)
-            multibyte_buffer.clear()
-            is_in_multibyte = False
-            multibytes_expected = 0
-            mis_encoded_utf8_present = True
-
-    if multibyte_buffer:
-        handle_bad_data(len(input_string), "")
-
-    return mis_encoded_utf8_present, "".join(output)
-
-
-def _utf8(value):
-    return utf8_in_extended_ascii(value or '')[1]
+from scripts.return_text import open_escaped
 
 
 def _ts(value):
@@ -156,7 +96,7 @@ def _tab(context, basename, headers, build_row, min_len, media_index=None):
     sources = _sources(context, lambda base: base.startswith(basename))
     media = ReturnMedia(context, sources) if media_index is not None else None
     for file_found in sources:
-        with open(file_found, encoding='unicode_escape') as f:
+        with open_escaped(file_found) as f:
             for item in csv.reader(f, delimiter='\t'):
                 if len(item) < min_len:
                     continue
@@ -253,7 +193,7 @@ def kikAbuseReport(context):
         header = report_time = report_from = ''
         in_report = False
         lines = []
-        with open(file_found, encoding='unicode_escape') as f:
+        with open_escaped(file_found) as f:
             for line in f:
                 if line.startswith('-------Report'):
                     if in_report or lines:
@@ -277,11 +217,11 @@ def kikTextMessageData(context):
     data_list = []
     sources = _sources(context, lambda base: base.endswith('data-text.csv'))
     for file_found in sources:
-        with open(file_found, encoding='unicode_escape') as f:
+        with open_escaped(file_found, byte_escapes=True) as f:
             for item in csv.reader(f, delimiter=','):
                 if len(item) < 10:
                     continue
-                data_list.append((_ts(item[9]), item[4], item[5], _utf8(item[3]), item[6], item[7],
+                data_list.append((_ts(item[9]), item[4], item[5], item[3], item[6], item[7],
                                   item[0]))
     data_headers = (('Timestamp', 'datetime'), 'Sender ID', 'Receiver ID', 'Message', 'IP', 'Port',
                     'Message ID')
@@ -293,7 +233,7 @@ def kikBinds(context):
     data_list = []
     sources = _sources(context, lambda base: base.endswith('binds.csv'))
     for file_found in sources:
-        with open(file_found, encoding='unicode_escape') as f:
+        with open_escaped(file_found) as f:
             for item in csv.reader(f, delimiter=','):
                 if len(item) < 5:
                     continue
