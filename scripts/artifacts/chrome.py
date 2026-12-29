@@ -4,39 +4,65 @@ __artifacts_v2__ = {
         "description": "Parses Google Chrome Omnibox / typed URL value information from Takeout",
         "author": "@stark4n6",
         "creation_date": "2023-08-24",
-        "last_update_date": "2026-06-22",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Google",
-        "notes": "",
-        "paths": "*/Chrome/Omnibox.json",
+        "notes": "Reads the Typed Url list of Chrome/Omnibox.json and, in newer exports, Chrome/History.json. "
+                 "That list was empty in the four History.json files checked, and no Omnibox.json was "
+                 "available, so no entry was seen. Only one file is read, the older name first.",
+        "paths": ("*/Chrome/Omnibox.json", "*/Chrome/History.json"),
         "output_types": "standard",
         "artifact_icon": "search",
+        "sample_data": {
+            "mvs2025_takeout_20241129": "Google Takeout | 0 rows",
+            "mvs2025_takeout_20241214": "Google Takeout | 0 rows",
+            "mvs2026_takeout_personal": "Google Takeout | 0 rows",
+            "mvs2026_takeout_work": "Google Takeout | 0 rows",
+        },
     },
     "chrome_reading_list": {
         "name": "Chrome - Reading List",
         "description": "Parses Google Chrome reading list from Takeout",
         "author": "@stark4n6",
         "creation_date": "2023-08-24",
-        "last_update_date": "2026-06-22",
+        "last_update_date": "2026-12-29",
         "requirements": "beautifulsoup4",
         "category": "Google",
-        "notes": "",
-        "paths": "*/Chrome/ReadingList.html",
+        "notes": "Reads Chrome/ReadingList.html and, in newer exports, Chrome/Reading List.html. The four "
+                 "Reading List.html files checked held no entries, and no ReadingList.html was available, so "
+                 "the layout of an entry and its added time were not seen. Only one file is read, the older "
+                 "name first.",
+        "paths": ("*/Chrome/ReadingList.html", "*/Chrome/Reading List.html"),
         "output_types": "standard",
         "artifact_icon": "list",
+        "sample_data": {
+            "mvs2025_takeout_20241129": "Google Takeout | 0 rows",
+            "mvs2025_takeout_20241214": "Google Takeout | 0 rows",
+            "mvs2026_takeout_personal": "Google Takeout | 0 rows",
+            "mvs2026_takeout_work": "Google Takeout | 0 rows",
+        },
     },
     "chrome_search_engines": {
         "name": "Chrome - Search Engines",
         "description": "Parses Google Chrome Search Engines from Takeout",
         "author": "@stark4n6 & @upintheairsheep",
         "creation_date": "2023-08-17",
-        "last_update_date": "2026-06-22",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Google",
-        "notes": "",
-        "paths": "*/Chrome/SearchEngines.json",
+        "notes": "Reads the Search Engines list of Chrome/SearchEngines.json and, in newer exports, "
+                 "Chrome/Settings.json. The two dates are read as microseconds since 1601-01-01 UTC. A "
+                 "stored date of 0 is shown as empty. Only one file is read, the older name first.",
+        "paths": ("*/Chrome/SearchEngines.json", "*/Chrome/Settings.json"),
         "output_types": "standard",
         "artifact_icon": "search",
+        "sample_data": {
+            "mvs2021_takeout": "Google Takeout | 7 rows",
+            "mvs2025_takeout_20241129": "Google Takeout | 10 rows",
+            "mvs2025_takeout_20241214": "Google Takeout | 0 rows",
+            "mvs2026_takeout_personal": "Google Takeout | 0 rows",
+            "mvs2026_takeout_work": "Google Takeout | 0 rows",
+        },
     },
     "chrome_bookmarks": {
         "name": "Chrome - Bookmarks",
@@ -82,13 +108,26 @@ __artifacts_v2__ = {
         "description": "Parses Google Chrome History from Takeout",
         "author": "@stark4n6",
         "creation_date": "2021-08-20",
-        "last_update_date": "2026-06-22",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Google",
-        "notes": "",
-        "paths": "*/Chrome/BrowserHistory.json",
+        "notes": "Reads Chrome/BrowserHistory.json and, in newer exports, Chrome/History.json. Two of the "
+                 "four History.json files checked had entries, 146 in all. None had a page_transition field, "
+                 "so Page Transition is empty for them. They had a page_transition_qualifier field instead, "
+                 "which held the same value on every entry and is not reported. The Session list in "
+                 "History.json is not read. Only one file is read, the older name first.",
+        "paths": ("*/Chrome/BrowserHistory.json", "*/Chrome/History.json"),
         "output_types": "standard",
         "artifact_icon": "brand-chrome",
+        "sample_data": {
+            "mvs2020_takeout": "Google Takeout | 161 rows",
+            "mvs2021_takeout": "Google Takeout | 222 rows",
+            "mvs2022_takeout": "Google Takeout | 40 rows",
+            "mvs2025_takeout_20241129": "Google Takeout | 143 rows",
+            "mvs2025_takeout_20241214": "Google Takeout | 3 rows",
+            "mvs2026_takeout_personal": "Google Takeout | 0 rows",
+            "mvs2026_takeout_work": "Google Takeout | 0 rows",
+        },
     },
     "chrome_os_settings": {
         "name": "Chrome - OS Settings",
@@ -130,13 +169,21 @@ __artifacts_v2__ = {
         "description": "Parses Google Chrome Autofill value information from Takeout",
         "author": "@stark4n6 & @upintheairsheep",
         "creation_date": "2023-08-18",
-        "last_update_date": "2026-06-22",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Google",
-        "notes": "",
-        "paths": "*/Chrome/Autofill.json",
+        "notes": "Reads the Autofill list of Chrome/Autofill.json and, in newer exports, Chrome/Addresses and "
+                 "more.json. The Autofill Profile list, which holds names and addresses, and the Contact Info "
+                 "list are not read. Only one file is read, the older name first.",
+        "paths": ("*/Chrome/Autofill.json", "*/Chrome/Addresses and more.json"),
         "output_types": "standard",
         "artifact_icon": "pencil-minus",
+        "sample_data": {
+            "mvs2025_takeout_20241129": "Google Takeout | 7 rows",
+            "mvs2025_takeout_20241214": "Google Takeout | 0 rows",
+            "mvs2026_takeout_personal": "Google Takeout | 0 rows",
+            "mvs2026_takeout_work": "Google Takeout | 0 rows",
+        },
     },
 }
 
@@ -149,7 +196,7 @@ from scripts.ilapfuncs import artifact_processor, get_file_path
 def chrome_omnibox(context):
     files_found = context.get_files_found()
     data_list = []
-    file_found = get_file_path(files_found, 'Omnibox.json')
+    file_found = get_file_path(files_found, 'Omnibox.json') or get_file_path(files_found, 'History.json')
 
     with open(file_found, encoding = 'utf-8', mode = 'r') as f:
         data = json.loads(f.read())
@@ -174,7 +221,7 @@ def chrome_omnibox(context):
 def chrome_reading_list(context):
     files_found = context.get_files_found()
     data_list = []
-    file_found = get_file_path(files_found, 'ReadingList.html')
+    file_found = get_file_path(files_found, 'ReadingList.html') or get_file_path(files_found, 'Reading List.html')
 
     with open(file_found, encoding='utf-8') as fp:
         soup = bs4.BeautifulSoup(fp.read(), 'html.parser')
@@ -197,7 +244,7 @@ def chrome_reading_list(context):
 def chrome_search_engines(context):
     files_found = context.get_files_found()
     data_list = []
-    file_found = get_file_path(files_found, 'SearchEngines.json')
+    file_found = get_file_path(files_found, 'SearchEngines.json') or get_file_path(files_found, 'Settings.json')
 
     with open(file_found, encoding = 'utf-8', mode = 'r') as f:
         data = json.loads(f.read())
@@ -207,12 +254,12 @@ def chrome_search_engines(context):
         if sEng_date == 0:
             sEng_date = ''
         else:
-            sEng_date = datetime.datetime.fromtimestamp(int(sEng_date)/1000000, datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S.%f')
+            sEng_date = datetime.datetime.fromtimestamp(int(sEng_date)/1000000-11644473600, datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S.%f')
         sEng_lastModified = site.get('last_modified','')
         if sEng_lastModified == 0:
             sEng_lastModified = ''
         else:
-            sEng_lastModified = datetime.datetime.fromtimestamp(int(sEng_lastModified)/1000000, datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S.%f')
+            sEng_lastModified = datetime.datetime.fromtimestamp(int(sEng_lastModified)/1000000-11644473600, datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S.%f')
         sEng_suggestions_url = site.get('suggestions_url','')
         sEng_favicon_url = site.get('favicon_url','')
         sEng_safeAreplace = site.get('safe_for_autoreplace','')
@@ -349,7 +396,7 @@ def chrome_extensions(context):
 def chrome_history(context):
     files_found = context.get_files_found()
     data_list = []
-    file_found = get_file_path(files_found, 'BrowserHistory.json')
+    file_found = get_file_path(files_found, 'BrowserHistory.json') or get_file_path(files_found, 'History.json')
 
     with open(file_found, encoding = 'utf-8', mode = 'r') as f:
         data = json.loads(f.read())
@@ -363,7 +410,7 @@ def chrome_history(context):
         url = site['url']
         title = site['title']
         timestamp = datetime.datetime.fromtimestamp(int(site['time_usec'])/1000000, datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S.%f')
-        page_transition = site['page_transition']
+        page_transition = site.get('page_transition','')
 
         data_list.append((timestamp, title, url, page_transition))
 
@@ -421,7 +468,7 @@ def chrome_os_settings(context):
 def chrome_autofill(context):
     files_found = context.get_files_found()
     data_list = []
-    file_found = get_file_path(files_found, 'Autofill.json')
+    file_found = get_file_path(files_found, 'Autofill.json') or get_file_path(files_found, 'Addresses and more.json')
 
     with open(file_found, encoding = 'utf-8', mode = 'r') as f:
         data = json.loads(f.read())
