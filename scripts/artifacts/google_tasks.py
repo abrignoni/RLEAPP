@@ -4,12 +4,10 @@ __artifacts_v2__ = {
         "description": "Tasks and task lists from Google Tasks Takeout data (Tasks.json)",
         "author": "@stark4n6",
         "creation_date": "2022-04-28",
-        "last_update_date": "2026-06-01",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Google",
-        "notes": "A task list holding no tasks is reported as one row. On that row only Task "
-                 "List Name comes from the list; the other columns repeat the values of the last "
-                 "task read before it, or are blank, and must be disregarded.",
+        "notes": "A task list holding no tasks is reported as one row with only its Task List Name.",
         "paths": ('*/Tasks/Tasks.json',),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "artifact_icon": "circle-check",
@@ -51,7 +49,7 @@ def google_tasks(context):
         task_notes = ''
         task_starred = ''
         
-        for x in data['items']:
+        for x in data.get('items', []):
             tasklist_title = x.get('title','')
 
             if x.get('items','') != '':
@@ -84,7 +82,7 @@ def google_tasks(context):
                         data_list.append((task_created,task_updated,task_due,task_status,tasklist_title,"",task_title,task_notes,task_type,task_parent_id,task_id,task_starred))
                     
             else:
-                data_list.append((task_created,task_updated,task_due,task_status,tasklist_title,task_parent_title,task_title,task_notes,task_type,task_parent_id,task_id,task_starred))
+                data_list.append(('', '', '', '', tasklist_title, '', '', '', '', '', '', ''))
     
     data_headers = (('Task Created','datetime'),('Task Updated','datetime'),('Task Due','datetime'),'Task Status','Task List Name','Parent Task Name','Task Name','Notes','Task Type','Parent Task ID','Task ID','Favorited')
 
