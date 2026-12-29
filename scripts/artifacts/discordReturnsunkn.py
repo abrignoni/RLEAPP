@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "(messages/unknown/*.csv).",
         "author": "@AlexisBrignoni, @Snoop168, Claude",
         "creation_date": "2021-12-04",
-        "last_update_date": "2026-12-28",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Discord",
         "notes": "Columns are found by the names in the header row. The first row is read as the "
@@ -26,11 +26,18 @@ __artifacts_v2__ = {
                  "Author ID to it: Sent when they are the same, Received for any other author. "
                  "Both are empty when that file is missing, cannot be read or has no id, and "
                  "Direction is also empty when the row has no Author ID. The conversation view "
-                 "does not use Direction. A Timestamp with no time zone is read as UTC, and an "
-                 "all-digit one as a Unix time with its unit taken from its size. This version "
-                 "was run on made-up files only. The direct message columns, the attachment "
-                 "names and the user.json location come from user reports, which do not give the "
-                 "columns of the server and unknown files.",
+                 "does not use Direction, and LAVA draws every message in it on the received "
+                 "side. A Timestamp with no time zone is read as UTC, and an all-digit one as a "
+                 "Unix time with its unit taken from its size. The attachment names come from "
+                 "user reports. A user ran the attachment matching added in December 2026 on a "
+                 "real return and reported that attachments linked in the direct and server "
+                 "messages. That report does not cover the unknown folder. No user report gives "
+                 "the columns of the unknown files, or shows that their attachments link. That "
+                 "return had no user_metadata folder, so Account ID and Direction are empty for "
+                 "it. Sent and Received have been produced only on made-up files. The user.json "
+                 "location and its id value come from code another user wrote for a real return. "
+                 "No return is available as test data. This artifact was also run on made-up "
+                 "files.",
         "paths": ('*/attachments/*.*', '*/messages/unknown/*.csv', '*/user_metadata/user.json'),
         "output_types": "standard",
         "artifact_icon": "help-circle",
