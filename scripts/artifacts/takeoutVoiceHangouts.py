@@ -236,31 +236,37 @@ def googleVoiceMessages(context):
     data_list = []
     sources = []
     files = {str(path) for path in context.get_files_found()}
-    pages = []
+    threads = []
     numbers = {}
     for file_found, page in _voice_pages(context):
         messages = page.select('.hChatLog .message')
-        if messages:
-            title = re.split(r' - (?:Text|Group Conversation) - ', os.path.basename(file_found))[0]
-            other = sorted({_number(message) for message in messages if _text(message.select_one('.sender .fn')) != 'Me'})
-            pages.append((file_found, title, other, messages))
-            numbers.setdefault((os.path.dirname(file_found), title), set()).add(tuple(other))
-    for file_found, title, other, messages in pages:
+        if not messages:
+            continue
         sources.append(file_found)
         folder = os.path.dirname(file_found)
-        # A page with only the owner's messages has no other number. It takes the one its name has elsewhere.
-        known = numbers[folder, title] - {()}
-        if not other and len(known) == 1:
-            other = next(iter(known))
-        export = os.path.dirname(os.path.dirname(os.path.dirname(context.get_relative_path(file_found))))
-        key = ' '.join(filter(None, (export, title, *other)))
+        name = os.path.splitext(os.path.basename(file_found))[0]
+        title = re.split(r' - (?:Text|Group Conversation) - ', name)[0]
+        other = tuple(sorted({_number(message) for message in messages
+                              if _text(message.select_one('.sender .fn')) != 'Me'}))
+        numbers.setdefault((folder, title), set()).add(other)
+        rows = []
         for message in messages:
             sender = message.select_one('.sender')
             media = [_beside(files, folder, image.get('src', '')) for image in message.select('img')]
-            data_list.append((
+            rows.append((
                 _time(message.select_one('.dt')), _text(sender.select_one('.fn')) if sender else '', title,
                 _body(message.select_one('q')), [check_in_media(path, os.path.basename(path)) for path in media if path] or '',
-                _number(message), key))
+                _number(message)))
+        export = os.path.dirname(os.path.dirname(os.path.dirname(context.get_relative_path(file_found))))
+        threads.append((folder, title, name, export, other, rows))
+    for folder, title, name, export, other, rows in threads:
+        # A page with only the owner's messages has no other number. It takes the one its name has on the
+        # other pages, and stays on its own when there is none or more than one.
+        known = numbers[folder, title] - {()}
+        if not other:
+            other = next(iter(known)) if len(known) == 1 else (name,)
+        key = ' '.join(filter(None, (export, title, *other)))
+        data_list.extend((*row, key) for row in rows)
 
     data_headers = (('Timestamp', 'datetime'), 'Sender', 'Conversation', 'Message', ('Media', 'media'),
                     ('Sender Number', 'phonenumber'), 'Conversation Key')
