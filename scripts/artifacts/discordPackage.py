@@ -181,6 +181,7 @@ def discordPackageMessages(context):
     sources = []
     owners = {_package(path, 2): user for path, user in _accounts(context)}
     files = {str(path) for path in context.get_files_found()}
+    names = {}
     for file_found in sorted(files):
         if os.path.basename(file_found) != 'messages.csv':
             continue
@@ -189,15 +190,16 @@ def discordPackageMessages(context):
         package = _package(file_found, 3)
         details = os.path.join(folder, 'channel.json')
         channel = (_json(context, details) if details in files else None) or {}
-        index = os.path.join(package, 'messages', 'index.json')
-        names = (_json(context, index) if index in files else None) or {}
+        if package not in names:
+            index = os.path.join(package, 'messages', 'index.json')
+            names[package] = (_json(context, index) if index in files else None) or {}
         channel_id = str(channel.get('id') or os.path.basename(folder)[1:])
         owner = owners.get(package, {})
         with open(file_found, encoding='utf-8', errors='backslashreplace', newline='') as source:
             for row in csv.DictReader(source):
                 data_list.append((
                     _utc(row.get('Timestamp')), row.get('Contents', ''), '\n'.join((row.get('Attachments') or '').split()),
-                    names.get(channel_id) or '', channel_id, ', '.join(map(str, channel.get('recipients', []))),
+                    names[package].get(channel_id) or '', channel_id, ', '.join(map(str, channel.get('recipients', []))),
                     row.get('ID', ''), owner.get('username', ''), str(owner.get('id', ''))))
 
     data_headers = (('Timestamp', 'datetime'), 'Message', 'Attachments', 'Channel', 'Channel ID', 'Recipient IDs',
@@ -208,14 +210,16 @@ def discordPackageMessages(context):
 @artifact_processor
 def discordPackageEvents(context):
     events = {}
+    seen = Counter()
     sources = []
     unread = 0
     fields = ('ip', 'city', 'region_code', 'country_code', 'isp', 'time_zone', 'os', 'os_version', 'browser', 'device')
     for file_found in context.get_files_found():
         file_found = str(file_found)
         sources.append(file_found)
-        log = os.path.basename(os.path.dirname(file_found))
-        seen = Counter()
+        folder = os.path.dirname(file_found)
+        log = os.path.basename(folder)
+        package = _package(file_found, 3)
         with open(file_found, encoding='utf-8', errors='backslashreplace') as source:
             for line in source:
                 if not line.strip():
@@ -231,12 +235,13 @@ def discordPackageEvents(context):
                                  if event.get(field) not in (None, '', 'null')),
                        str(event.get('channel') or event.get('channel_id') or ''), str(event.get('message_id') or ''),
                        str(event.get('user_id') or ''))
-                # Discord writes one event to several logs. Equal entries of one log stay apart.
-                seen[key] += 1
-                events.setdefault((key, seen[key]), {})[log] = None
+                # Discord writes one event to several logs. Equal entries of one log stay apart, in any of
+                # its files.
+                seen[folder, key] += 1
+                events.setdefault((package, key, seen[folder, key]), {})[log] = None
     if unread:
         logfunc(f'Discord Data Package - Activity Events: {unread} lines not read')
-    data_list = [(*key[:-1], ', '.join(logs), key[-1]) for (key, _), logs in events.items()]
+    data_list = [(*key[:-1], ', '.join(logs), key[-1]) for (_, key, _), logs in events.items()]
 
     data_headers = (('Timestamp', 'datetime'), 'Event', 'IP Address', 'City', 'Region', 'Country', 'Internet Provider',
                     'Time Zone', 'Operating System', 'OS Version', 'Client', 'Device', 'Details', 'Channel ID',

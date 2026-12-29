@@ -55,6 +55,13 @@ class DiscordPackageTests(unittest.TestCase):
                           (WHEN, 'app_opened', '192.0.2.1', 'phone_number: x', '5', 'tns', '1')])
         self.assertEqual(log, ['Discord Data Package - Activity Events: 1 lines not read'])
 
+    def test_equal_events_in_two_files_of_a_log_or_in_two_packages_stay_apart(self):
+        event = json.dumps({'timestamp': '"2001-02-03T04:05:06Z"', 'event_type': 'app_opened'})
+        rows, _ = run(module.discordPackageEvents, {
+            'one/activity/tns/events-0-of-2.json': event, 'one/activity/tns/events-1-of-2.json': event,
+            'one/activity/reporting/events-0-of-1.json': event, 'two/activity/tns/events-0-of-1.json': event})
+        self.assertEqual([row[-2] for row in rows], ['tns, reporting', 'tns', 'tns'])
+
     def test_account_file(self):
         files = {'account/user.json': USER, 'other/account/user.json': {'id': '3', 'email': 'x'}}
         self.assertEqual(run(module.discordPackageSessions, files)[0],
