@@ -30,6 +30,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 3 | `gather_hashes_in_file` | `gather_hashes_in_file(file_found: str, regex: Pattern)` | (no docstring) |
 | 2 | `usergen` | `usergen(report_folder, data_list_usernames)` | (no docstring) |
 | 1 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
+| 1 | `convert_unix_ts_in_seconds` | `convert_unix_ts_in_seconds(ts)` | A Unix timestamp normalised to whole seconds, whatever sub-second unit it is stored in. |
 | 0 | `attach_sqlite_db_readonly` | `attach_sqlite_db_readonly(path, db_name)` | Return the query to attach a sqlite db in read-only mode. |
 | 0 | `check_output_types` | `check_output_types(type, output_types)` | (no docstring) |
 | 0 | `close_screen_log` | `close_screen_log()` | Flush pending run messages and release the HTML log handle. |
@@ -44,7 +45,6 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 0 | `convert_ts_human_to_timezone_offset` | `convert_ts_human_to_timezone_offset(ts, timezone_offset)` | (no docstring) |
 | 0 | `convert_ts_int_to_timezone` | `convert_ts_int_to_timezone(time, time_offset)` | (no docstring) |
 | 0 | `convert_ts_int_to_utc` | `convert_ts_int_to_utc(ts)` | (no docstring) |
-| 0 | `convert_unix_ts_in_seconds` | `convert_unix_ts_in_seconds(ts)` | A Unix timestamp normalised to whole seconds, whatever sub-second unit it is stored in. |
 | 0 | `convert_unix_ts_to_str` | `convert_unix_ts_to_str(ts)` | (no docstring) |
 | 0 | `convert_unix_ts_to_timezone` | `convert_unix_ts_to_timezone(ts, timezone_offset)` | (no docstring) |
 | 0 | `convert_utc_human_to_timezone` | `convert_utc_human_to_timezone(utc_time, time_offset)` | (no docstring) |
