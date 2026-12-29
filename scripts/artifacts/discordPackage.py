@@ -113,8 +113,9 @@ __artifacts_v2__ = {
                  "return read by the other Discord artifacts. One package from January 2024 was available to "
                  "test. One row per field of account/user.json that holds a single value. Fields with no "
                  "value, and the lists and settings, are not shown. The IP address is the one stored in the "
-                 "file; the file does not say when it was used. Account holds one value for each package. The "
-                 "avatar image, the servers folder and the activities folders of the package are not read.",
+                 "file; the file does not say when it was used. Account and Account ID hold one value for "
+                 "each package. The avatar image, the servers folder and the activities folders of the "
+                 "package are not read.",
         "paths": ('*/account/user.json',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
@@ -295,7 +296,7 @@ def discordPackageAccount(context):
         sources.append(file_found)
         for field, value in user.items():
             if value not in (None, '') and not isinstance(value, (list, dict)):
-                data_list.append((user['username'], field, str(value)))
+                data_list.append((user['username'], str(user['id']), field, str(value)))
 
-    data_headers = ('Account', 'Field', 'Value')
+    data_headers = ('Account', 'Account ID', 'Field', 'Value')
     return data_headers, data_list, '\n'.join(sources)

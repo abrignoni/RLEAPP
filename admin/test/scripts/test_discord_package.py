@@ -69,7 +69,7 @@ class DiscordPackageTests(unittest.TestCase):
         self.assertEqual(run(module.discordPackageRelationships, files)[0],
                          [(WHEN, 'other', '', '', '2', 1, 'owner', '1')])
         self.assertEqual(run(module.discordPackageAccount, files)[0],
-                         [('owner', 'id', '1'), ('owner', 'username', 'owner')])
+                         [('owner', '1', 'id', '1'), ('owner', '1', 'username', 'owner')])
 
 
 if __name__ == '__main__':
