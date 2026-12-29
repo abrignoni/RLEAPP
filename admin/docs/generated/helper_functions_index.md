@@ -19,10 +19,10 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 165 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 168 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
 | 56 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
-| 35 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
-| 30 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 37 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
+| 33 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 5 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
 | 4 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
 | 4 | `ipgen` | `ipgen(report_folder, data_list_ipaddress)` | (no docstring) |
@@ -279,3 +279,12 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | | `Context.get_artifact_result` | `get_artifact_result()` | Return the ArtifactResult the current artifact created, or None. |
 | | `Context.get_relative_path` | `get_relative_path(full_path)` | Converts a full on-disk path into one that carries none of the |
 | | `Context.clear` | `clear()` | Resets all context-related class variables to None, effectively |
+
+## Other modules artifacts import
+
+Vendored readers, packages and other artifact modules. "Used by" is the largest number of
+artifact modules importing any one name from it, or the module itself.
+
+| Used by | Module | Kind |
+| ---: | --- | --- |
+| 2 | `scripts.artifacts.applePrivacyExport` | artifact module |
