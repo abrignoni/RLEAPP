@@ -15,7 +15,8 @@ __artifacts_v2__ = {
                  "card that holds only an email address. Other Fields holds any other field of the card, such "
                  "as a birthday or web address. Nickname, Organization, Addresses, Note and Other Fields were "
                  "empty in the exports checked. Categories, photos and a revision time (REV) are not "
-                 "reported. The cards in the exports checked have no times.",
+                 "reported. The cards in the exports checked have no times. Export Folder is the folder that "
+                 "holds the Contacts folder, and usually holds one value when the input has one export.",
         "paths": ('*/Contacts/*/*.vcf',),
         "output_types": ['html', 'tsv', 'lava'],
         "multiline_columns": ["Phone Numbers", "Email Addresses", "Addresses", "Other Fields"],
@@ -47,6 +48,7 @@ __artifacts_v2__ = {
                  "are in the export, and the .html one is not read. One export had one note.",
         "paths": ('*/Keep/*.json',),
         "output_types": "standard",
+        "multiline_columns": ["Text"],
         "artifact_icon": "note",
         "sample_data": {
             "thisisdfir_takeout": "Google Takeout | 0 rows",
@@ -157,7 +159,7 @@ def googleTakeoutContacts(context):
         if name.startswith('.'):
             continue
         sources.append(file_found)
-        export = os.path.dirname(os.path.dirname(file_found))
+        export = os.path.dirname(os.path.dirname(os.path.dirname(context.get_relative_path(file_found))))
         with open(file_found, encoding='utf-8', errors='backslashreplace') as source:
             for _, properties in _components(source.read(), {'VCARD'}):
                 card = _card_record(properties)
@@ -167,10 +169,10 @@ def googleTakeoutContacts(context):
                        card.get('NOTE', ''), '\n'.join(f'{field}: {value}' for field, value in card.items()
                                                         if field not in _CONTACT_FIELDS))
                 cards.setdefault((export, key), {})[os.path.splitext(name)[0]] = None
-    data_list = [(*key, ', '.join(groups)) for (_, key), groups in cards.items()]
+    data_list = [(*key, ', '.join(groups), export) for (export, key), groups in cards.items()]
 
     data_headers = ('Name', 'Nickname', 'Phone Numbers', 'Email Addresses', 'Organization', 'Addresses', 'Note', 'Other Fields',
-                    'Groups')
+                    'Groups', 'Export Folder')
     return data_headers, data_list, '\n'.join(sources)
 
 

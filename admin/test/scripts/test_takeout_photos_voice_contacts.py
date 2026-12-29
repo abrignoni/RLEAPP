@@ -22,7 +22,7 @@ def run(module, function, files):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content if isinstance(content, str) else json.dumps(content), encoding='utf-8')
             paths.append(str(path))
-        context = SimpleNamespace(get_files_found=lambda: paths, get_relative_path=lambda path: path)
+        context = SimpleNamespace(get_files_found=lambda: paths, get_relative_path=lambda path: Path(path).relative_to(folder).as_posix())
         media = mock.patch.object(module, 'check_in_media', create=True, side_effect=lambda path, name: Path(path).name)
         with media, mock.patch.object(module, 'logfunc'):
             headers, rows, _ = getattr(module, function).__wrapped__(context)
@@ -52,11 +52,13 @@ class PhotosTests(unittest.TestCase):
         long = 'x' * 60 + '.jpg'
         rows = run(takeoutGooglePhotos, 'takeoutGooglePhotos', {
             f'{folder}a.jpg.json': item('a.jpg'), f'{folder}a.jpg(1).json': item('a.jpg'),
-            f'{folder}a.jpg(2).json': item('a.jpg'), f'{folder}{long[:46]}.json': item(long), f'{folder}b.json': item('b'),
-            **{f'{folder}{name}': 'x' for name in ('a.jpg', 'a(1).jpg', 'a-edited.jpg', long[:47] + '.jpg', 'b.jpg')}})
+            f'{folder}a.jpg(2).json': item('a.jpg'), f'{folder}{long[:46]}.json': item(long), f'{folder}{long[:46]}(1).json': item(long),
+            f'{folder}b.json': item('b'),
+            **{f'{folder}{name}': 'x' for name in ('a.jpg', 'a(1).jpg', 'a-edited.jpg', long[:47] + '.jpg',
+                                                      long[:47] + '(1).jpg', 'b.jpg')}})
         self.assertEqual([(row['Title'], row['Media'], bool(row['Timestamp'])) for row in rows], [
             ('a.jpg', 'a(1).jpg', True), ('a.jpg', '', True), ('a.jpg', 'a.jpg', True), ('b', 'b.jpg', True),
-            (long, long[:47] + '.jpg', True), ('a-edited.jpg', 'a-edited.jpg', False)])
+            (long, long[:47] + '(1).jpg', True), (long, long[:47] + '.jpg', True), ('a-edited.jpg', 'a-edited.jpg', False)])
 
 
 class VoiceHangoutsTests(unittest.TestCase):
@@ -74,11 +76,20 @@ class VoiceHangoutsTests(unittest.TestCase):
 
     def test_text_message(self):
         page = ('<div class="hChatLog"><div class="message">' + self.TIME.format('dt') + '<cite class="sender">' + self.PARTY
-                + '</cite><q>Hi</q><div><img src="Friend - Text - 1-1"></div></div></div>')
+                + '</cite><q>Hi<br>you</q><div><img src="Friend - Text - 1-1"></div></div></div>')
         name = 'Takeout/Voice/Calls/Friend - Text - 1'
         rows = run(takeoutVoiceHangouts, 'googleVoiceMessages', {f'{name}.html': page, f'{name}-1.jpg': 'x'})
         self.assertEqual([tuple(row.values()) for row in rows],
-                         [(WHEN, 'Friend', 'Friend', 'Hi', ['Friend - Text - 1-1.jpg'], '+15550100')])
+                         [(WHEN, 'Friend', 'Friend', 'Hi\nyou', ['Friend - Text - 1-1.jpg'], '+15550100', 'Takeout Friend +15550100')])
+
+    def test_conversations_with_one_name(self):
+        def page(name, number):
+            return ('<div class="hChatLog"><div class="message">' + self.TIME.format('dt') + '<cite class="sender"><a class="tel" '
+                    f'href="tel:{number}"><span class="fn">{name}</span></a></cite><q>x</q></div></div>')
+        rows = run(takeoutVoiceHangouts, 'googleVoiceMessages', {
+            'one/Voice/Calls/A - Text - 1.html': page('A', '+1'), 'one/Voice/Calls/A - Text - 2.html': page('Me', '+9'),
+            'two/Voice/Calls/A - Text - 1.html': page('A', '+1'), 'two/Voice/Calls/A - Text - 2.html': page('A', '+2')})
+        self.assertEqual([row['Conversation Key'] for row in rows], ['one A +1', 'one A +1', 'two A +1', 'two A +2'])
 
     def test_voice_numbers(self):
         card = 'BEGIN:VCARD\nFN:\nitem1.TEL:+15550100\nitem1.X-ABLabel:Google Voice\nTEL;TYPE=CELL:+15550101\nEND:VCARD\n'
@@ -110,8 +121,8 @@ class PersonalTests(unittest.TestCase):
         rows = run(takeoutContactsKeepHome, 'googleTakeoutContacts', {
             'Takeout/Contacts/All Contacts/All Contacts.vcf': card, 'Takeout/Contacts/My Contacts/My Contacts.vcf': card})
         self.assertEqual([(row['Name'], row['Phone Numbers'], row['Email Addresses'], row['Other Fields'],
-                           row['Groups']) for row in rows],
-                         [('A B', '1 (CELL)', 'a@example.com', 'BDAY: 2001-02-03', 'All Contacts, My Contacts')])
+                           row['Groups'], row['Export Folder']) for row in rows],
+                         [('A B', '1 (CELL)', 'a@example.com', 'BDAY: 2001-02-03', 'All Contacts, My Contacts', 'Takeout')])
 
     def test_keep(self):
         note = {'createdTimestampUsec': SECONDS * 10**6, 'title': 'T', 'isTrashed': False,

@@ -76,19 +76,19 @@ def _media_path(file_found, title, files):
     folder = os.path.dirname(file_found)
     stem = os.path.basename(file_found)[:-len('.json')]
     numbered = re.fullmatch(r'(.*)(\(\d+\))', stem)
-    if numbered:
-        name, extension = os.path.splitext(numbered[1])
-        path = os.path.join(folder, f'{name}{numbered[2]}{extension}')
-        return path if path in files else None
-    for name in (title, stem):
+    number = numbered[2] if numbered else ''
+    name, extension = os.path.splitext(numbered[1] if numbered else '')
+    for name in ((f'{name}{number}{extension}',) if numbered else (title, stem)):
         if os.path.join(folder, name) in files:
             return os.path.join(folder, name)
     title_stem, title_extension = os.path.splitext(title)
     near = []
     for path in files:
         name, extension = os.path.splitext(os.path.basename(path))
-        if os.path.dirname(path) == folder and extension != '.json' and (
-                name == title or (extension == title_extension and len(name) > 40 and title_stem.startswith(name))):
+        if os.path.dirname(path) != folder or extension == '.json' or not name.endswith(number):
+            continue
+        name = name[:len(name) - len(number)]
+        if name == title or (extension == title_extension and len(name) > 40 and title_stem.startswith(name)):
             near.append(path)
     return near[0] if len(near) == 1 else None
 
@@ -117,7 +117,7 @@ def takeoutGooglePhotos(context):
         data_list.append((
             _time(item['photoTakenTime']), _time(item.get('creationTime')),
             _time(item.get('photoLastModifiedTime') or item.get('modificationTime')), item.get('title', ''),
-            check_in_media(media, item.get('title', '')) if media else '',
+            check_in_media(media, os.path.basename(media)) if media else '',
             *((place['latitude'], place['longitude'], place.get('altitude', '')) if located else ('', '', '')),
             item.get('description', ''), (upload.get('deviceFolder') or {}).get('localFolderName', ''),
             upload.get('deviceType', ''), (item.get('appSource') or {}).get('androidPackageName', ''),

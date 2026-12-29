@@ -40,15 +40,17 @@ __artifacts_v2__ = {
         "category": "Google",
         "notes": "One row per message of the text message pages of Voice/Calls. Times are stored with their "
                  "offset from UTC and are shown in UTC. Sender is the name on the page; Me is the owner of "
-                 "the account. Conversation comes from the name of the page's file and holds one value when "
-                 "there is one conversation. Media is the picture that the message names. Other kinds of "
-                 "attachment are not read. Group conversations and other kinds of page were not available to "
-                 "test. One export had this data.",
+                 "the account. Conversation comes from the name of the page's file and Conversation Key adds "
+                 "the export folder and the other party's number, so that two contacts with one name stay "
+                 "apart. Both hold one value when there is one conversation. Media is the picture that the "
+                 "message names. Other kinds of attachment are not read. Group conversations and other kinds "
+                 "of page were not available to test. One export had this data.",
         "paths": ('*/Voice/Calls/*',),
         "output_types": "standard",
+        "multiline_columns": ["Message"],
         "data_views": {
             "conversation": {
-                "conversationDiscriminatorColumn": "Conversation",
+                "conversationDiscriminatorColumn": "Conversation Key",
                 "conversationLabelColumn": "Conversation",
                 "timeColumn": "Timestamp",
                 "senderColumn": "Sender",
@@ -113,7 +115,7 @@ __artifacts_v2__ = {
                  "Events that are not messages are counted in the run log. One export had this data.",
         "paths": ('*/Hangouts/Hangouts.json',),
         "output_types": "standard",
-        "multiline_columns": ["Links", "Attachments"],
+        "multiline_columns": ["Message", "Links", "Attachments"],
         "data_views": {
             "conversation": {
                 "conversationDiscriminatorColumn": "Conversation ID",
@@ -176,6 +178,14 @@ def _text(tag):
     return ' '.join(tag.get_text().split()) if tag else ''
 
 
+def _body(tag):
+    """The text of a message, with its line breaks."""
+    if not tag:
+        return ''
+    return ''.join('\n' if node.name == 'br' else str(node) for node in tag.descendants
+                   if node.name == 'br' or isinstance(node, bs4.NavigableString)).strip()
+
+
 def _number(tag):
     link = tag.select_one('a.tel') if tag else None
     return link.get('href', '')[len('tel:'):] if link else ''
@@ -226,23 +236,34 @@ def googleVoiceMessages(context):
     data_list = []
     sources = []
     files = {str(path) for path in context.get_files_found()}
+    pages = []
+    numbers = {}
     for file_found, page in _voice_pages(context):
         messages = page.select('.hChatLog .message')
-        if not messages:
-            continue
+        if messages:
+            title = re.split(r' - (?:Text|Group Conversation) - ', os.path.basename(file_found))[0]
+            other = sorted({_number(message) for message in messages if _text(message.select_one('.sender .fn')) != 'Me'})
+            pages.append((file_found, title, other, messages))
+            numbers.setdefault((os.path.dirname(file_found), title), set()).add(tuple(other))
+    for file_found, title, other, messages in pages:
         sources.append(file_found)
         folder = os.path.dirname(file_found)
-        title = re.split(r' - (?:Text|Group Conversation) - ', os.path.basename(file_found))[0]
+        # A page with only the owner's messages has no other number. It takes the one its name has elsewhere.
+        known = numbers[folder, title] - {()}
+        if not other and len(known) == 1:
+            other = next(iter(known))
+        export = os.path.dirname(os.path.dirname(os.path.dirname(context.get_relative_path(file_found))))
+        key = ' '.join(filter(None, (export, title, *other)))
         for message in messages:
             sender = message.select_one('.sender')
             media = [_beside(files, folder, image.get('src', '')) for image in message.select('img')]
             data_list.append((
                 _time(message.select_one('.dt')), _text(sender.select_one('.fn')) if sender else '', title,
-                _text(message.select_one('q')), [check_in_media(path, os.path.basename(path)) for path in media if path] or '',
-                _number(message)))
+                _body(message.select_one('q')), [check_in_media(path, os.path.basename(path)) for path in media if path] or '',
+                _number(message), key))
 
     data_headers = (('Timestamp', 'datetime'), 'Sender', 'Conversation', 'Message', ('Media', 'media'),
-                    ('Sender Number', 'phonenumber'))
+                    ('Sender Number', 'phonenumber'), 'Conversation Key')
     return data_headers, data_list, '\n'.join(sources)
 
 
