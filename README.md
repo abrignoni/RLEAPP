@@ -4,6 +4,8 @@
 
 If you want to contribute hit me up on twitter: https://twitter.com/AlexisBrignoni   
 
+Browse the full searchable artifact list at [leapps.org/artifacts](https://leapps.org/artifacts?tool=rleapp) (filter by LEAPP tool).
+
 ## Download
 
 Download a pre-built release, no Python installation required, from
