@@ -207,6 +207,15 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 2 | `is_facebook` | `is_facebook(context, path)` | True when path, a staged file, was in your_facebook_activity/messages. |
 | 0 | `media_path` | `media_path(context, path, uri)` | Where the file that a record in path names by uri is staged, or '' when it is outside the |
 
+## `scripts.return_text`
+
+`scripts/return_text.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 2 | `open_escaped` | `open_escaped(path, byte_escapes=False)` | The file at path as text lines, with its escapes read. See unescape. |
+| 0 | `unescape` | `unescape(data, byte_escapes=False)` | The text of the bytes of a file, with its escapes read. |
+
 ## `scripts.filetype`
 
 `scripts/filetype.py`

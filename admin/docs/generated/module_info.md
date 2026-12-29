@@ -488,7 +488,7 @@ Number of artifacts using **deprecated** 'function' key: 0
 | gabPosts.py | Error evaluating __artifacts_v2__: malformed node or string on line 11: Call(func=Name(id='_meta', ctx=Load()), args=[Constant(value='Posts', kind=Non |
 | kikReturns.py | Error evaluating __artifacts_v2__: malformed node or string on line 26: Call(func=Name(id='_meta', ctx=Load()), args=[Constant(value='Bind', kind=None |
 | netflixArchive.py | Error evaluating __artifacts_v2__: malformed node or string on line 11: Call(func=Name(id='_meta', ctx=Load()), args=[Constant(value='Profiles', kind= |
-| reddit.py | Error evaluating __artifacts_v2__: malformed node or string on line 17: Call(func=Name(id='_meta', ctx=Load()), args=[Constant(value='Chat History', k |
+| reddit.py | Error evaluating __artifacts_v2__: malformed node or string on line 20: Call(func=Name(id='_meta', ctx=Load()), args=[Constant(value='Chat History', k |
 | snapchatAccounthist.py | Error evaluating __artifacts_v2__: malformed node or string on line 11: Call(func=Name(id='_m', ctx=Load()), args=[Constant(value='Display Name Change |
 
 <!-- MODULE_INFO_END -->
