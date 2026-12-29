@@ -88,8 +88,9 @@ class VoiceHangoutsTests(unittest.TestCase):
                     f'href="tel:{number}"><span class="fn">{name}</span></a></cite><q>x</q></div></div>')
         rows = run(takeoutVoiceHangouts, 'googleVoiceMessages', {
             'one/Voice/Calls/A - Text - 1.html': page('A', '+1'), 'one/Voice/Calls/A - Text - 2.html': page('Me', '+9'),
-            'two/Voice/Calls/A - Text - 1.html': page('A', '+1'), 'two/Voice/Calls/A - Text - 2.html': page('A', '+2')})
-        self.assertEqual([row['Conversation Key'] for row in rows], ['one A +1', 'one A +1', 'two A +1', 'two A +2'])
+            'two/Voice/Calls/A - Text - 1.html': page('A', '+1'), 'two/Voice/Calls/A - Text - 2.html': page('A', '+2'),
+            'two/Voice/Calls/A - Text - 3.html': page('Me', '+9')})
+        self.assertEqual([row['Conversation Key'] for row in rows], ['one A +1', 'one A +1', 'two A +1', 'two A +2', 'two A A - Text - 3'])
 
     def test_voice_numbers(self):
         card = 'BEGIN:VCARD\nFN:\nitem1.TEL:+15550100\nitem1.X-ABLabel:Google Voice\nTEL;TYPE=CELL:+15550101\nEND:VCARD\n'
