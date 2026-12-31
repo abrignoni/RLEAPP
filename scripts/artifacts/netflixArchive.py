@@ -20,6 +20,11 @@ __artifacts_v2__ = {
                                  "mail"),
 }
 __artifacts_v2__["netflixProfiles"]["last_update_date"] = "2026-12-07"
+__artifacts_v2__["netflixDevices"]["last_update_date"] = "2026-12-14"
+__artifacts_v2__["netflixDevices"]["notes"] = (
+    "A Devices.csv is read only when its header row has an Esn column (case and spaces "
+    "ignored). Other providers' Devices.csv files, such as Google Play Store's, have none "
+    "and are left to their own artifacts.")
 
 import csv
 import os
@@ -61,12 +66,23 @@ def _ts(value):
         return value
 
 
-def _dynamic(context, basename, user_col=None, user_key=None):
+def _has_column(file_found, name):
+    with open(file_found, encoding='utf-8', errors='backslashreplace') as f:
+        for item in csv.reader(f, delimiter=','):
+            if item:
+                return name in {str(cell).replace('\ufeff', '').replace(' ', '').lower()
+                                for cell in item}
+    return False
+
+
+def _dynamic(context, basename, user_col=None, user_key=None, key_column=None):
     headers, data_list, source_path = [], [], ''
     user_list = []
     for file_found in context.get_files_found():
         file_found = str(file_found)
         if not os.path.basename(file_found).startswith(basename):
+            continue
+        if key_column and not _has_column(file_found, key_column):
             continue
         source_path = file_found
         file_headers = None
@@ -167,7 +183,7 @@ def netflixBillingHistory(context):
 
 @artifact_processor
 def netflixDevices(context):
-    return _dynamic(context, 'Devices.csv')
+    return _dynamic(context, 'Devices.csv', key_column='esn')
 
 
 @artifact_processor
